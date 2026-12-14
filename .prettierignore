@@ -1,0 +1,8 @@
+pnpm-lock.yaml
+**/generated/**
+**/migrations/**
+.next
+dist
+.expo
+CLAUDE.md
+docs/

@@ -1,0 +1,82 @@
+{
+  "tabs": {
+    "home": "Главная",
+    "schedule": "Расписание",
+    "scanner": "Сканер",
+    "memberships": "Абонементы",
+    "profile": "Профиль"
+  },
+  "home": {
+    "nextBooking": "Ближайшая запись",
+    "noBookings": "Записей пока нет",
+    "openSchedule": "Посмотреть расписание",
+    "checkinButton": "Отметиться по QR",
+    "visitsLeft": "Осталось {{left}} из {{total}} занятий",
+    "validUntil": "действует до {{date}}",
+    "reserved_one": "{{count}} занятие забронировано",
+    "reserved_few": "{{count}} занятия забронировано",
+    "reserved_many": "{{count}} занятий забронировано"
+  },
+  "schedule": {
+    "title": "Расписание",
+    "freeSeats": "Свободно {{free}} из {{capacity}}",
+    "noSeats": "Мест нет",
+    "joinWaitlist": "В лист ожидания",
+    "book": "Записаться",
+    "buyMembership": "Купить абонемент"
+  },
+  "scanner": {
+    "hint": "Наведите на QR-код на стойке администратора",
+    "success": "Занятие засчитано, осталось {{left}} из {{total}}"
+  },
+  "memberships": {
+    "title": "Абонементы",
+    "catalog": "Купить",
+    "unlimited": "Безлимит",
+    "status": {
+      "pending_activation": "Не активирован",
+      "active": "Активен",
+      "frozen": "Заморожен",
+      "expired": "Истёк",
+      "cancelled": "Отменён"
+    }
+  },
+  "profile": {
+    "title": "Профиль",
+    "language": "Язык"
+  },
+  "common": {
+    "offline": "Нет соединения",
+    "retry": "Повторить",
+    "cancel": "Отменить"
+  },
+  "errors": {
+    "VALIDATION_FAILED": "Проверьте введённые данные",
+    "UNAUTHORIZED": "Войдите заново",
+    "FORBIDDEN": "Недостаточно прав",
+    "NOT_FOUND": "Не найдено",
+    "CONFLICT": "Данные изменились, обновите экран",
+    "RATE_LIMITED": "Слишком много попыток, подождите минуту",
+    "IDEMPOTENCY_CONFLICT": "Запрос уже обрабатывается",
+    "INTERNAL": "Что-то пошло не так, попробуйте ещё раз",
+    "OTP_INVALID": "Неверный код",
+    "OTP_EXPIRED": "Код устарел, запросите новый",
+    "OTP_TOO_MANY_ATTEMPTS": "Слишком много попыток, запросите новый код",
+    "SESSION_CANCELLED": "Занятие отменено",
+    "BOOKING_CLOSED": "Запись на это занятие закрыта",
+    "NO_SEATS": "Мест нет, можно встать в лист ожидания",
+    "ALREADY_BOOKED": "Вы уже записаны на это занятие",
+    "TOO_MANY_ACTIVE_BOOKINGS": "Слишком много активных записей",
+    "NO_MEMBERSHIP": "Нет подходящего абонемента",
+    "MEMBERSHIP_LIMIT_REACHED": "Достигнут лимит занятий по абонементу",
+    "MEMBERSHIP_INVALID": "Абонемент не действует на дату занятия",
+    "FREEZE_LIMIT_EXCEEDED": "Превышен лимит дней заморозки",
+    "QR_INVALID": "Код не распознан, отсканируйте ещё раз",
+    "QR_EXPIRED": "Код устарел, отсканируйте ещё раз",
+    "NO_BOOKING": "У вас нет записи на ближайшее занятие",
+    "ALREADY_CHECKED_IN": "Вы уже отмечены",
+    "OUT_OF_GEOFENCE": "Отметиться можно только в студии",
+    "ORDER_EXPIRED": "Время на оплату истекло, оформите заказ заново",
+    "PAYMENT_FAILED": "Оплата не прошла"
+  }
+}

@@ -1,0 +1,81 @@
+{
+  "tabs": {
+    "home": "Басты бет",
+    "schedule": "Кесте",
+    "scanner": "Сканер",
+    "memberships": "Абонементтер",
+    "profile": "Профиль"
+  },
+  "home": {
+    "nextBooking": "Жақын жазылу",
+    "noBookings": "Әзірге жазылу жоқ",
+    "openSchedule": "Кестені қарау",
+    "checkinButton": "QR арқылы белгілену",
+    "visitsLeft": "{{total}} сабақтың {{left}} қалды",
+    "validUntil": "{{date}} дейін жарамды",
+    "reserved_one": "{{count}} сабақ брондалған",
+    "reserved_other": "{{count}} сабақ брондалған"
+  },
+  "schedule": {
+    "title": "Кесте",
+    "freeSeats": "{{capacity}} орынның {{free}} бос",
+    "noSeats": "Орын жоқ",
+    "joinWaitlist": "Күту тізіміне",
+    "book": "Жазылу",
+    "buyMembership": "Абонемент сатып алу"
+  },
+  "scanner": {
+    "hint": "Әкімші тұғырындағы QR-кодқа бағыттаңыз",
+    "success": "Сабақ есептелді, {{total}} сабақтың {{left}} қалды"
+  },
+  "memberships": {
+    "title": "Абонементтер",
+    "catalog": "Сатып алу",
+    "unlimited": "Шексіз",
+    "status": {
+      "pending_activation": "Белсендірілмеген",
+      "active": "Белсенді",
+      "frozen": "Тоқтатылған",
+      "expired": "Мерзімі өтті",
+      "cancelled": "Жойылды"
+    }
+  },
+  "profile": {
+    "title": "Профиль",
+    "language": "Тіл"
+  },
+  "common": {
+    "offline": "Байланыс жоқ",
+    "retry": "Қайталау",
+    "cancel": "Бас тарту"
+  },
+  "errors": {
+    "VALIDATION_FAILED": "Енгізілген деректерді тексеріңіз",
+    "UNAUTHORIZED": "Қайта кіріңіз",
+    "FORBIDDEN": "Құқық жеткіліксіз",
+    "NOT_FOUND": "Табылмады",
+    "CONFLICT": "Деректер өзгерді, экранды жаңартыңыз",
+    "RATE_LIMITED": "Әрекет тым көп, бір минут күтіңіз",
+    "IDEMPOTENCY_CONFLICT": "Сұрау өңделуде",
+    "INTERNAL": "Бірдеңе дұрыс болмады, қайталап көріңіз",
+    "OTP_INVALID": "Код қате",
+    "OTP_EXPIRED": "Кодтың мерзімі өтті, жаңасын сұраңыз",
+    "OTP_TOO_MANY_ATTEMPTS": "Әрекет тым көп, жаңа код сұраңыз",
+    "SESSION_CANCELLED": "Сабақ тоқтатылды",
+    "BOOKING_CLOSED": "Бұл сабаққа жазылу жабық",
+    "NO_SEATS": "Орын жоқ, күту тізіміне тұруға болады",
+    "ALREADY_BOOKED": "Сіз бұл сабаққа жазылғансыз",
+    "TOO_MANY_ACTIVE_BOOKINGS": "Белсенді жазылулар тым көп",
+    "NO_MEMBERSHIP": "Сәйкес абонемент жоқ",
+    "MEMBERSHIP_LIMIT_REACHED": "Абонемент бойынша сабақ шегіне жеттіңіз",
+    "MEMBERSHIP_INVALID": "Абонемент сабақ күніне жарамсыз",
+    "FREEZE_LIMIT_EXCEEDED": "Тоқтату күндерінің шегінен асты",
+    "QR_INVALID": "Код танылмады, қайта сканерлеңіз",
+    "QR_EXPIRED": "Кодтың мерзімі өтті, қайта сканерлеңіз",
+    "NO_BOOKING": "Жақын сабаққа жазылуыңыз жоқ",
+    "ALREADY_CHECKED_IN": "Сіз белгілендіңіз",
+    "OUT_OF_GEOFENCE": "Тек студияда белгіленуге болады",
+    "ORDER_EXPIRED": "Төлем уақыты өтті, тапсырысты қайта рәсімдеңіз",
+    "PAYMENT_FAILED": "Төлем өтпеді"
+  }
+}

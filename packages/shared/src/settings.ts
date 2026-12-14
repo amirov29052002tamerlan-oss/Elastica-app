@@ -1,0 +1,62 @@
+import { z } from 'zod';
+
+// Business rules live in the `settings` table and are edited by the owner without a release.
+// This file is the single source of keys, value types and defaults (from CLAUDE.md, "Бизнес-правила").
+// Seed writes these defaults; the API reads the table and falls back to them.
+
+const hhmm = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);
+
+export const settingsSchema = z.object({
+  timezone: z.string().default('Asia/Almaty'),
+
+  booking_window_days: z.number().int().min(1).default(14),
+  booking_close_minutes: z.number().int().min(0).default(0),
+  free_cancel_hours: z.number().min(0).default(12),
+  late_cancel_burns: z.boolean().default(true),
+  no_show_burns: z.boolean().default(true),
+  no_show_after_end_min: z.number().int().min(0).default(30),
+  max_active_bookings: z.number().int().min(1).default(10),
+  reminder_hours: z.number().min(0).default(2),
+
+  checkin_open_min: z.number().int().min(0).default(30),
+  checkin_close_min: z.number().int().min(0).default(15),
+  checkin_mode: z.enum(['kiosk_qr', 'client_qr']).default('kiosk_qr'),
+  checkin_rate_limit_per_min: z.number().int().min(1).default(10),
+  qr_rotate_sec: z.number().int().min(5).default(30),
+  qr_token_ttl_sec: z.number().int().min(10).default(60),
+  geo_check_enabled: z.boolean().default(false),
+  geo_radius_m: z.number().int().min(10).default(200),
+
+  waitlist_enabled: z.boolean().default(true),
+  waitlist_confirm_minutes: z.number().int().min(1).default(30),
+  waitlist_auto_book_hours: z.number().min(0).default(2),
+
+  auto_activate_days: z.number().int().min(1).default(30),
+  order_ttl_minutes: z.number().int().min(1).default(15),
+
+  notify_visits_left: z.number().int().min(0).default(2),
+  notify_expiry_days: z.number().int().min(0).default(3),
+  quiet_hours_start: hhmm.default('22:00'),
+  quiet_hours_end: hhmm.default('09:00'),
+
+  altegio_mode: z.enum(['import', 'mirror', 'off']).default('off'),
+  payment_provider: z
+    .enum(['mock', 'kaspi_manual', 'kaspi_direct', 'kaspi_integrator'])
+    .default('mock'),
+});
+
+export type Settings = z.infer<typeof settingsSchema>;
+export type SettingKey = keyof Settings;
+
+export const DEFAULT_SETTINGS: Settings = settingsSchema.parse({});
+
+export const SETTING_KEYS = Object.keys(settingsSchema.shape) as SettingKey[];
+
+/** Merge stored rows over defaults; unknown keys are ignored, bad values throw. */
+export function resolveSettings(rows: ReadonlyArray<{ key: string; value: unknown }>): Settings {
+  const raw: Record<string, unknown> = {};
+  for (const row of rows) {
+    if (row.key in settingsSchema.shape) raw[row.key] = row.value;
+  }
+  return settingsSchema.parse(raw);
+}

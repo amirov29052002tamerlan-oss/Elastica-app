@@ -1,0 +1,129 @@
+# Local and single-server setup (CLAUDE.md, "Технический стек").
+#   docker compose up -d                 -> postgres, redis, minio, caddy
+#   docker compose --profile app up -d   -> plus api and admin, built from this repo
+# Secrets come from .env (copy .env.example).
+
+name: elastica
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-elastica}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-elastica}
+      POSTGRES_DB: ${POSTGRES_DB:-elastica}
+    ports:
+      - '127.0.0.1:5432:5432'
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./infra/postgres/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ['redis-server', '--appendonly', 'yes']
+    ports:
+      - '127.0.0.1:6379:6379'
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  # MinIO CE is archived upstream and minio/minio is no longer on Docker Hub.
+  # Choose an S3-compatible image the team trusts and set MINIO_IMAGE in .env (see README).
+  minio:
+    image: ${MINIO_IMAGE:?set MINIO_IMAGE in .env, see README}
+    restart: unless-stopped
+    command: ['server', '/data', '--console-address', ':9001']
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-elastica}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-elastica-minio-secret}
+    ports:
+      - '127.0.0.1:9000:9000'
+      - '127.0.0.1:9001:9001'
+    volumes:
+      - miniodata:/data
+    healthcheck:
+      test: ['CMD', 'mc', 'ready', 'local']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  minio-init:
+    image: ${MINIO_IMAGE:?set MINIO_IMAGE in .env, see README} # MinIO server images ship the mc client
+    depends_on:
+      minio:
+        condition: service_healthy
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-elastica}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-elastica-minio-secret}
+      S3_BUCKET: ${S3_BUCKET:-elastica}
+    entrypoint: ['/bin/sh', '/init/create-buckets.sh']
+    volumes:
+      - ./infra/minio/create-buckets.sh:/init/create-buckets.sh:ro
+    restart: 'no'
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - '80:80'
+      - '443:443'
+    environment:
+      API_UPSTREAM: ${API_UPSTREAM:-host.docker.internal:3000}
+      ADMIN_UPSTREAM: ${ADMIN_UPSTREAM:-host.docker.internal:3001}
+    extra_hosts:
+      - 'host.docker.internal:host-gateway'
+    volumes:
+      - ./infra/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddydata:/data
+
+  api:
+    profiles: ['app']
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgresql://${POSTGRES_USER:-elastica}:${POSTGRES_PASSWORD:-elastica}@postgres:5432/${POSTGRES_DB:-elastica}?schema=public
+      REDIS_URL: redis://redis:6379
+      S3_ENDPOINT: http://minio:9000
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    ports:
+      - '127.0.0.1:3000:3000'
+
+  admin:
+    profiles: ['app']
+    build:
+      context: .
+      dockerfile: apps/admin/Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://api.localhost}
+    restart: unless-stopped
+    environment:
+      API_INTERNAL_URL: http://api:3000
+    depends_on:
+      - api
+    ports:
+      - '127.0.0.1:3001:3001'
+
+volumes:
+  pgdata:
+  redisdata:
+  miniodata:
+  caddydata:

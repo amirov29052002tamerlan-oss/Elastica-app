@@ -1,0 +1,16 @@
+# Local: *.localhost resolves to 127.0.0.1 in browsers, Caddy issues local certs.
+# Production: replace hostnames with real domains; Caddy gets Let's Encrypt certs.
+# Upstreams default to the host machine (pnpm dev); with the `app` profile set
+# API_UPSTREAM=api:3000 and ADMIN_UPSTREAM=admin:3001 in .env.
+
+api.localhost {
+	reverse_proxy {$API_UPSTREAM}
+}
+
+admin.localhost {
+	reverse_proxy {$ADMIN_UPSTREAM}
+}
+
+s3.localhost {
+	reverse_proxy minio:9000
+}

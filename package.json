@@ -1,0 +1,29 @@
+{
+  "name": "elastica",
+  "private": true,
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "build": "turbo run build",
+    "dev": "turbo run dev",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "db:generate": "pnpm --filter @elastica/api db:generate",
+    "db:migrate": "pnpm --filter @elastica/api db:migrate",
+    "db:deploy": "pnpm --filter @elastica/api db:deploy",
+    "db:seed": "pnpm --filter @elastica/api db:seed",
+    "db:reset": "pnpm --filter @elastica/api db:reset",
+    "infra:up": "docker compose up -d",
+    "infra:down": "docker compose down"
+  },
+  "devDependencies": {
+    "prettier": "^3.10.3",
+    "turbo": "^2.11.14",
+    "typescript": "~6.0.3"
+  }
+}

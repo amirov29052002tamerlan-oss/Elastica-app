@@ -1,0 +1,693 @@
+// Elastica — Prisma schema (stage 0 draft)
+// Conventions:
+// - every table: id uuid, created_at, updated_at (timestamptz)
+// - money: integer tenge (Int), no fractions
+// - time: UTC timestamptz; studio time zone lives in branches.timezone / settings
+// - external sync: altegio_id (nullable, unique per table)
+// - partial unique indexes (bookings, waitlist) and NULLS NOT DISTINCT on settings
+//   are added by raw SQL in the migration, Prisma cannot express them
+
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "esm"
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ---------- enums ----------
+
+enum Role {
+  client
+  trainer
+  admin
+  owner
+}
+
+enum Locale {
+  ru
+  kk
+}
+
+enum SessionStatus {
+  scheduled
+  cancelled
+  completed
+}
+
+enum BookingStatus {
+  booked
+  attended
+  cancelled
+  late_cancel
+  no_show
+}
+
+enum BookingSource {
+  app
+  admin
+  altegio
+  waitlist
+}
+
+enum WaitlistStatus {
+  waiting
+  offered
+  accepted
+  expired
+  cancelled
+}
+
+enum ActivationMode {
+  on_purchase
+  on_first_visit
+}
+
+enum MembershipStatus {
+  pending_activation
+  active
+  frozen
+  expired
+  cancelled
+}
+
+enum LedgerOp {
+  purchase
+  reserve
+  release
+  debit
+  refund
+  expire
+  manual_adjust
+  freeze
+  unfreeze
+  activate
+  extend
+  cancel
+}
+
+enum OrderStatus {
+  pending
+  paid
+  expired
+  failed
+  refunded
+}
+
+enum PaymentProviderKind {
+  mock
+  kaspi_direct
+  kaspi_integrator
+  kaspi_manual
+  kaspi_qr_pos
+  cash
+  card_pos
+}
+
+enum CheckinMethod {
+  qr
+  manual
+  qr_staff_scan
+}
+
+enum Platform {
+  ios
+  android
+  web
+}
+
+// ---------- org ----------
+
+model Branch {
+  id          String   @id @default(uuid()) @db.Uuid
+  name        String
+  address     String?
+  timezone    String   @default("Asia/Almaty")
+  lat         Decimal? @db.Decimal(9, 6)
+  lng         Decimal? @db.Decimal(9, 6)
+  qrSecretEnc String   @map("qr_secret_enc") // AES-GCM, key from env
+  isActive    Boolean  @default(true) @map("is_active")
+  altegioId   String?  @unique @map("altegio_id")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  rooms        Room[]
+  sessions     ClassSession[]
+  kioskDevices KioskDevice[]
+  checkins     Checkin[]
+  settings     Setting[]
+  banners      Banner[]
+
+  @@map("branches")
+}
+
+model Room {
+  id              String   @id @default(uuid()) @db.Uuid
+  branchId        String   @map("branch_id") @db.Uuid
+  name            String
+  defaultCapacity Int      @map("default_capacity")
+  isActive        Boolean  @default(true) @map("is_active")
+  altegioId       String?  @unique @map("altegio_id")
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt       DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  branch    Branch             @relation(fields: [branchId], references: [id])
+  templates ScheduleTemplate[]
+  sessions  ClassSession[]
+
+  @@index([branchId])
+  @@map("rooms")
+}
+
+// ---------- people ----------
+
+model User {
+  id              String    @id @default(uuid()) @db.Uuid
+  phone           String?   @unique // E.164; null after anonymization
+  firstName       String?   @map("first_name")
+  lastName        String?   @map("last_name")
+  birthDate       DateTime? @map("birth_date") @db.Date
+  locale          Locale    @default(ru)
+  roles           Role[]    @default([client])
+  consentPdAt     DateTime? @map("consent_pd_at") @db.Timestamptz
+  consentPdVer    String?   @map("consent_pd_version")
+  rulesAcceptedAt DateTime? @map("rules_accepted_at") @db.Timestamptz
+  rulesVer        String?   @map("rules_version")
+  isBlocked       Boolean   @default(false) @map("is_blocked")
+  deletedAt       DateTime? @map("deleted_at") @db.Timestamptz // anonymized
+  mergedIntoId    String?   @map("merged_into_id") @db.Uuid
+  altegioId       String?   @unique @map("altegio_id") // altegio client id
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt       DateTime  @updatedAt @map("updated_at") @db.Timestamptz
+
+  trainer         Trainer?
+  pushTokens      PushToken[]
+  refreshTokens   RefreshToken[]
+  bookings        Booking[]
+  waitlistEntries WaitlistEntry[]
+  memberships     Membership[]
+  orders          Order[]
+  checkins        Checkin[]          @relation("CheckinUser")
+  staffCheckins   Checkin[]          @relation("CheckinStaff")
+  ledgerActions   MembershipLedger[]
+  notifications   Notification[]
+  auditActions    AuditLog[]
+  notesAbout      ClientNote[]       @relation("NoteClient")
+  notesWritten    ClientNote[]       @relation("NoteAuthor")
+
+  @@index([lastName, firstName])
+  @@map("users")
+}
+
+model PushToken {
+  id         String   @id @default(uuid()) @db.Uuid
+  userId     String   @map("user_id") @db.Uuid
+  token      String   @unique
+  platform   Platform
+  lastSeenAt DateTime @default(now()) @map("last_seen_at") @db.Timestamptz
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt  DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("push_tokens")
+}
+
+model RefreshToken {
+  id         String    @id @default(uuid()) @db.Uuid
+  userId     String    @map("user_id") @db.Uuid
+  tokenHash  String    @unique @map("token_hash")
+  familyId   String    @map("family_id") @db.Uuid // rotation chain, reuse -> revoke family
+  expiresAt  DateTime  @map("expires_at") @db.Timestamptz
+  revokedAt  DateTime? @map("revoked_at") @db.Timestamptz
+  replacedBy String?   @map("replaced_by") @db.Uuid
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt  DateTime  @updatedAt @map("updated_at") @db.Timestamptz
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([familyId])
+  @@map("refresh_tokens")
+}
+
+model OtpCode {
+  id        String    @id @default(uuid()) @db.Uuid
+  phone     String
+  codeHash  String    @map("code_hash")
+  attempts  Int       @default(0)
+  expiresAt DateTime  @map("expires_at") @db.Timestamptz
+  usedAt    DateTime? @map("used_at") @db.Timestamptz
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@index([phone, createdAt])
+  @@map("otp_codes")
+}
+
+model Trainer {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @unique @map("user_id") @db.Uuid
+  bioRu     String?  @map("bio_ru")
+  bioKk     String?  @map("bio_kk")
+  photoUrl  String?  @map("photo_url")
+  isActive  Boolean  @default(true) @map("is_active")
+  altegioId String?  @unique @map("altegio_id") // altegio staff id
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  user       User               @relation(fields: [userId], references: [id])
+  classTypes TrainerClassType[]
+  templates  ScheduleTemplate[]
+  sessions   ClassSession[]
+
+  @@map("trainers")
+}
+
+model ClientNote {
+  id        String   @id @default(uuid()) @db.Uuid
+  clientId  String   @map("client_id") @db.Uuid
+  authorId  String   @map("author_id") @db.Uuid
+  body      String
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  client User @relation("NoteClient", fields: [clientId], references: [id])
+  author User @relation("NoteAuthor", fields: [authorId], references: [id])
+
+  @@index([clientId])
+  @@map("client_notes")
+}
+
+// ---------- catalog ----------
+
+model ClassType {
+  id            String   @id @default(uuid()) @db.Uuid
+  nameRu        String   @map("name_ru")
+  nameKk        String   @map("name_kk")
+  descriptionRu String?  @map("description_ru")
+  descriptionKk String?  @map("description_kk")
+  whatToBringRu String?  @map("what_to_bring_ru")
+  whatToBringKk String?  @map("what_to_bring_kk")
+  color         String   @default("#C8A2C8")
+  imageUrl      String?  @map("image_url")
+  level         String? // default level; session may override
+  isArchived    Boolean  @default(false) @map("is_archived")
+  altegioId     String?  @unique @map("altegio_id")
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt     DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  trainers        TrainerClassType[]
+  templates       ScheduleTemplate[]
+  sessions        ClassSession[]
+  membershipTypes MembershipTypeClassType[]
+
+  @@map("class_types")
+}
+
+// join tables instead of uuid[] so FKs hold
+model TrainerClassType {
+  trainerId   String @map("trainer_id") @db.Uuid
+  classTypeId String @map("class_type_id") @db.Uuid
+
+  trainer   Trainer   @relation(fields: [trainerId], references: [id], onDelete: Cascade)
+  classType ClassType @relation(fields: [classTypeId], references: [id], onDelete: Cascade)
+
+  @@id([trainerId, classTypeId])
+  @@map("trainer_class_types")
+}
+
+// ---------- schedule ----------
+
+model ScheduleTemplate {
+  id          String    @id @default(uuid()) @db.Uuid
+  classTypeId String    @map("class_type_id") @db.Uuid
+  trainerId   String    @map("trainer_id") @db.Uuid
+  roomId      String    @map("room_id") @db.Uuid
+  weekday     Int // 1 = Monday ... 7 = Sunday (ISO)
+  startTime   String    @map("start_time") // "19:00", studio local time
+  durationMin Int       @map("duration_min")
+  capacity    Int
+  level       String?
+  validFrom   DateTime  @map("valid_from") @db.Date
+  validTo     DateTime? @map("valid_to") @db.Date
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt   DateTime  @updatedAt @map("updated_at") @db.Timestamptz
+
+  classType ClassType      @relation(fields: [classTypeId], references: [id])
+  trainer   Trainer        @relation(fields: [trainerId], references: [id])
+  room      Room           @relation(fields: [roomId], references: [id])
+  sessions  ClassSession[]
+
+  @@map("schedule_templates")
+}
+
+model ClassSession {
+  id           String        @id @default(uuid()) @db.Uuid
+  branchId     String        @map("branch_id") @db.Uuid // denormalized from room
+  templateId   String?       @map("template_id") @db.Uuid
+  classTypeId  String        @map("class_type_id") @db.Uuid
+  trainerId    String        @map("trainer_id") @db.Uuid
+  roomId       String        @map("room_id") @db.Uuid
+  startsAt     DateTime      @map("starts_at") @db.Timestamptz
+  endsAt       DateTime      @map("ends_at") @db.Timestamptz
+  capacity     Int
+  level        String?
+  status       SessionStatus @default(scheduled)
+  cancelReason String?       @map("cancel_reason")
+  altegioId    String?       @unique @map("altegio_id") // altegio activity id
+  createdAt    DateTime      @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt    DateTime      @updatedAt @map("updated_at") @db.Timestamptz
+
+  branch    Branch            @relation(fields: [branchId], references: [id])
+  template  ScheduleTemplate? @relation(fields: [templateId], references: [id])
+  classType ClassType         @relation(fields: [classTypeId], references: [id])
+  trainer   Trainer           @relation(fields: [trainerId], references: [id])
+  room      Room              @relation(fields: [roomId], references: [id])
+  bookings  Booking[]
+  waitlist  WaitlistEntry[]
+
+  // room/trainer double-booking: EXCLUDE USING gist (tstzrange) in raw SQL
+  @@index([branchId, startsAt])
+  @@index([trainerId, startsAt])
+  @@index([roomId, startsAt])
+  @@map("class_sessions")
+}
+
+model Booking {
+  id           String        @id @default(uuid()) @db.Uuid
+  sessionId    String        @map("session_id") @db.Uuid
+  userId       String        @map("user_id") @db.Uuid
+  membershipId String?       @map("membership_id") @db.Uuid // null for paid single visit or admin comp
+  status       BookingStatus @default(booked)
+  source       BookingSource @default(app)
+  cancelledAt  DateTime?     @map("cancelled_at") @db.Timestamptz
+  cancelReason String?       @map("cancel_reason")
+  cancelledBy  String?       @map("cancelled_by") @db.Uuid
+  altegioId    String?       @unique @map("altegio_id") // altegio record id (mirror)
+  createdAt    DateTime      @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt    DateTime      @updatedAt @map("updated_at") @db.Timestamptz
+
+  session    ClassSession       @relation(fields: [sessionId], references: [id])
+  user       User               @relation(fields: [userId], references: [id])
+  membership Membership?        @relation(fields: [membershipId], references: [id])
+  checkin    Checkin?
+  ledger     MembershipLedger[]
+
+  // raw SQL: UNIQUE (session_id, user_id) WHERE status IN ('booked','attended')
+  @@index([sessionId, status])
+  @@index([userId, status])
+  @@map("bookings")
+}
+
+model WaitlistEntry {
+  id           String         @id @default(uuid()) @db.Uuid
+  sessionId    String         @map("session_id") @db.Uuid
+  userId       String         @map("user_id") @db.Uuid
+  status       WaitlistStatus @default(waiting)
+  offeredUntil DateTime?      @map("offered_until") @db.Timestamptz
+  createdAt    DateTime       @default(now()) @map("created_at") @db.Timestamptz // queue order
+  updatedAt    DateTime       @updatedAt @map("updated_at") @db.Timestamptz
+
+  session ClassSession @relation(fields: [sessionId], references: [id])
+  user    User         @relation(fields: [userId], references: [id])
+
+  // raw SQL: UNIQUE (session_id, user_id) WHERE status IN ('waiting','offered')
+  @@index([sessionId, status, createdAt])
+  @@map("waitlist_entries")
+}
+
+// ---------- memberships ----------
+
+model MembershipType {
+  id                String         @id @default(uuid()) @db.Uuid
+  nameRu            String         @map("name_ru")
+  nameKk            String         @map("name_kk")
+  descriptionRu     String?        @map("description_ru")
+  descriptionKk     String?        @map("description_kk")
+  visitsCount       Int?           @map("visits_count") // null = unlimited
+  validityDays      Int            @map("validity_days")
+  priceKzt          Int            @map("price_kzt")
+  maxPerDay         Int?           @map("max_per_day")
+  maxPerWeek        Int?           @map("max_per_week")
+  freezeDaysAllowed Int            @default(0) @map("freeze_days_allowed")
+  activation        ActivationMode @default(on_purchase)
+  isOnlineSale      Boolean        @default(true) @map("is_online_sale")
+  isTrial           Boolean        @default(false) @map("is_trial")
+  badge             String? // "best_value" | "hit"
+  sort              Int            @default(0)
+  isArchived        Boolean        @default(false) @map("is_archived")
+  altegioId         String?        @unique @map("altegio_id")
+  createdAt         DateTime       @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt         DateTime       @updatedAt @map("updated_at") @db.Timestamptz
+
+  classTypes  MembershipTypeClassType[]
+  memberships Membership[]
+  orders      Order[]
+
+  @@map("membership_types")
+}
+
+model MembershipTypeClassType {
+  membershipTypeId String @map("membership_type_id") @db.Uuid
+  classTypeId      String @map("class_type_id") @db.Uuid
+
+  membershipType MembershipType @relation(fields: [membershipTypeId], references: [id], onDelete: Cascade)
+  classType      ClassType      @relation(fields: [classTypeId], references: [id], onDelete: Cascade)
+
+  @@id([membershipTypeId, classTypeId])
+  @@map("membership_type_class_types")
+}
+
+model Membership {
+  id             String           @id @default(uuid()) @db.Uuid
+  userId         String           @map("user_id") @db.Uuid
+  typeId         String           @map("type_id") @db.Uuid
+  visitsTotal    Int?             @map("visits_total") // null = unlimited
+  // cache, recomputed from ledger only; never written directly
+  visitsLeft     Int?             @map("visits_left")
+  reserved       Int              @default(0)
+  startsAt       DateTime?        @map("starts_at") @db.Timestamptz // null until activated
+  expiresAt      DateTime?        @map("expires_at") @db.Timestamptz
+  activateBy     DateTime?        @map("activate_by") @db.Timestamptz // auto-activation deadline
+  status         MembershipStatus @default(active)
+  frozenFrom     DateTime?        @map("frozen_from") @db.Timestamptz
+  frozenUntil    DateTime?        @map("frozen_until") @db.Timestamptz
+  freezeDaysUsed Int              @default(0) @map("freeze_days_used")
+  orderId        String?          @unique @map("order_id") @db.Uuid
+  altegioId      String?          @unique @map("altegio_id") // altegio abonement id
+  createdAt      DateTime         @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt      DateTime         @updatedAt @map("updated_at") @db.Timestamptz
+
+  user     User               @relation(fields: [userId], references: [id])
+  type     MembershipType     @relation(fields: [typeId], references: [id])
+  order    Order?             @relation(fields: [orderId], references: [id])
+  bookings Booking[]
+  ledger   MembershipLedger[]
+
+  @@index([userId, status])
+  @@index([status, expiresAt])
+  @@map("memberships")
+}
+
+model MembershipLedger {
+  id             String   @id @default(uuid()) @db.Uuid
+  membershipId   String   @map("membership_id") @db.Uuid
+  bookingId      String?  @map("booking_id") @db.Uuid
+  op             LedgerOp
+  deltaVisits    Int      @default(0) @map("delta_visits")
+  deltaReserved  Int      @default(0) @map("delta_reserved")
+  deltaDays      Int      @default(0) @map("delta_days") // freeze / extend
+  actorId        String?  @map("actor_id") @db.Uuid // null = system job
+  comment        String?
+  idempotencyKey String?  @unique @map("idempotency_key")
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  membership Membership @relation(fields: [membershipId], references: [id])
+  booking    Booking?   @relation(fields: [bookingId], references: [id])
+  actor      User?      @relation(fields: [actorId], references: [id])
+
+  @@index([membershipId, createdAt])
+  @@map("membership_ledger")
+}
+
+// ---------- payments ----------
+
+model Order {
+  id                String              @id @default(uuid()) @db.Uuid
+  number            String              @unique // short, human-readable, e.g. "E-48213"
+  userId            String              @map("user_id") @db.Uuid
+  membershipTypeId  String              @map("membership_type_id") @db.Uuid
+  amountKzt         Int                 @map("amount_kzt") // copied from price at creation
+  status            OrderStatus         @default(pending)
+  provider          PaymentProviderKind
+  providerPaymentId String?             @map("provider_payment_id")
+  paymentUrl        String?             @map("payment_url")
+  expiresAt         DateTime            @map("expires_at") @db.Timestamptz
+  paidAt            DateTime?           @map("paid_at") @db.Timestamptz
+  paidLate          Boolean             @default(false) @map("paid_late") // paid after expiry -> review
+  soldById          String?             @map("sold_by_id") @db.Uuid // staff for in-studio sale
+  idempotencyKey    String?             @unique @map("idempotency_key")
+  createdAt         DateTime            @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt         DateTime            @updatedAt @map("updated_at") @db.Timestamptz
+
+  user           User           @relation(fields: [userId], references: [id])
+  membershipType MembershipType @relation(fields: [membershipTypeId], references: [id])
+  membership     Membership?
+  events         PaymentEvent[]
+
+  @@unique([provider, providerPaymentId])
+  @@index([userId, createdAt])
+  @@index([status, expiresAt])
+  @@map("orders")
+}
+
+model PaymentEvent {
+  id          String              @id @default(uuid()) @db.Uuid
+  orderId     String?             @map("order_id") @db.Uuid // null if order not matched
+  provider    PaymentProviderKind
+  rawPayload  Json                @map("raw_payload")
+  signatureOk Boolean             @map("signature_ok")
+  receivedAt  DateTime            @default(now()) @map("received_at") @db.Timestamptz
+  createdAt   DateTime            @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt   DateTime            @updatedAt @map("updated_at") @db.Timestamptz
+
+  order Order? @relation(fields: [orderId], references: [id])
+
+  @@index([orderId])
+  @@map("payment_events")
+}
+
+// ---------- check-in ----------
+
+model KioskDevice {
+  id              String    @id @default(uuid()) @db.Uuid
+  branchId        String    @map("branch_id") @db.Uuid
+  name            String
+  deviceTokenHash String    @unique @map("device_token_hash")
+  lastSeenAt      DateTime? @map("last_seen_at") @db.Timestamptz
+  isActive        Boolean   @default(true) @map("is_active")
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt       DateTime  @updatedAt @map("updated_at") @db.Timestamptz
+
+  branch   Branch    @relation(fields: [branchId], references: [id])
+  checkins Checkin[]
+
+  @@map("kiosk_devices")
+}
+
+model Checkin {
+  id        String        @id @default(uuid()) @db.Uuid
+  bookingId String        @unique @map("booking_id") @db.Uuid // one check-in per booking
+  userId    String        @map("user_id") @db.Uuid
+  branchId  String        @map("branch_id") @db.Uuid
+  deviceId  String?       @map("device_id") @db.Uuid
+  method    CheckinMethod
+  staffId   String?       @map("staff_id") @db.Uuid
+  createdAt DateTime      @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime      @updatedAt @map("updated_at") @db.Timestamptz
+
+  booking Booking      @relation(fields: [bookingId], references: [id])
+  user    User         @relation("CheckinUser", fields: [userId], references: [id])
+  staff   User?        @relation("CheckinStaff", fields: [staffId], references: [id])
+  branch  Branch       @relation(fields: [branchId], references: [id])
+  device  KioskDevice? @relation(fields: [deviceId], references: [id])
+
+  @@index([branchId, createdAt])
+  @@index([userId, createdAt])
+  @@map("checkins")
+}
+
+// ---------- content & comms ----------
+
+model Notification {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  type      String
+  title     String
+  body      String
+  data      Json?
+  sentAt    DateTime? @map("sent_at") @db.Timestamptz
+  readAt    DateTime? @map("read_at") @db.Timestamptz
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@index([userId, createdAt])
+  @@map("notifications")
+}
+
+model Banner {
+  id        String    @id @default(uuid()) @db.Uuid
+  branchId  String?   @map("branch_id") @db.Uuid // null = all branches
+  titleRu   String    @map("title_ru")
+  titleKk   String    @map("title_kk")
+  imageUrl  String    @map("image_url")
+  link      String?
+  startsAt  DateTime? @map("starts_at") @db.Timestamptz
+  endsAt    DateTime? @map("ends_at") @db.Timestamptz
+  sort      Int       @default(0)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz
+
+  branch Branch? @relation(fields: [branchId], references: [id])
+
+  @@map("banners")
+}
+
+model LegalDocument {
+  id          String    @id @default(uuid()) @db.Uuid
+  kind        String // "privacy" | "offer" | "studio_rules" | "pd_consent"
+  version     String
+  bodyRu      String    @map("body_ru")
+  bodyKk      String    @map("body_kk")
+  publishedAt DateTime? @map("published_at") @db.Timestamptz
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt   DateTime  @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@unique([kind, version])
+  @@map("legal_documents")
+}
+
+// ---------- system ----------
+
+model Setting {
+  id        String   @id @default(uuid()) @db.Uuid
+  key       String
+  value     Json
+  branchId  String?  @map("branch_id") @db.Uuid // null = global default
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  branch Branch? @relation(fields: [branchId], references: [id])
+
+  // raw SQL migration recreates this index as UNIQUE NULLS NOT DISTINCT,
+  // so a global (branch_id = NULL) key cannot be stored twice
+  @@unique([key, branchId], map: "settings_key_branch_key")
+  @@map("settings")
+}
+
+model AuditLog {
+  id        String   @id @default(uuid()) @db.Uuid
+  actorId   String?  @map("actor_id") @db.Uuid // null = system
+  entity    String
+  entityId  String   @map("entity_id")
+  action    String
+  before    Json?
+  after     Json?
+  reason    String?
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  actor User? @relation(fields: [actorId], references: [id])
+
+  @@index([entity, entityId])
+  @@index([actorId, createdAt])
+  @@map("audit_log")
+}

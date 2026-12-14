@@ -1,0 +1,56 @@
+// Single error contract for the API: { code, message, details }.
+// Clients translate `code` via i18n key `errors.<CODE>`; `message` is for logs/devs.
+
+export const ERROR_CODES = [
+  // generic
+  'VALIDATION_FAILED',
+  'UNAUTHORIZED',
+  'FORBIDDEN',
+  'NOT_FOUND',
+  'CONFLICT',
+  'RATE_LIMITED',
+  'IDEMPOTENCY_CONFLICT',
+  'INTERNAL',
+  // auth
+  'OTP_INVALID',
+  'OTP_EXPIRED',
+  'OTP_TOO_MANY_ATTEMPTS',
+  // booking
+  'SESSION_CANCELLED',
+  'BOOKING_CLOSED',
+  'NO_SEATS',
+  'ALREADY_BOOKED',
+  'TOO_MANY_ACTIVE_BOOKINGS',
+  'NO_MEMBERSHIP',
+  'MEMBERSHIP_LIMIT_REACHED',
+  // memberships
+  'MEMBERSHIP_INVALID',
+  'FREEZE_LIMIT_EXCEEDED',
+  // check-in
+  'QR_INVALID',
+  'QR_EXPIRED',
+  'NO_BOOKING',
+  'ALREADY_CHECKED_IN',
+  'OUT_OF_GEOFENCE',
+  // payments
+  'ORDER_EXPIRED',
+  'PAYMENT_FAILED',
+] as const;
+
+export type ErrorCode = (typeof ERROR_CODES)[number];
+
+export interface ApiError {
+  code: ErrorCode;
+  message: string;
+  details?: Record<string, unknown>;
+}
+
+export function isApiError(value: unknown): value is ApiError {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    'code' in value &&
+    typeof (value as { code: unknown }).code === 'string' &&
+    (ERROR_CODES as readonly string[]).includes((value as { code: string }).code)
+  );
+}
