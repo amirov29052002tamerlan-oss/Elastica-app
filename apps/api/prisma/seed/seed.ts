@@ -12,7 +12,9 @@ import { encryptSecret, sha256 } from '../../src/common/crypto.js';
 import {
   BRANCH,
   CLASS_TYPES,
+  CLASS_TYPE_GOALS,
   CLIENTS,
+  GOALS,
   MEMBERSHIP_TYPES,
   ROOMS,
   STAFF,
@@ -38,6 +40,9 @@ function rng(seed: number) {
 }
 
 const TABLES = [
+  'user_goals',
+  'class_type_goals',
+  'goals',
   'audit_log',
   'settings',
   'legal_documents',
@@ -134,9 +139,16 @@ export async function seed(
   }
 
   // ---- class types, trainers ----
+  const goals: Record<string, { id: string }> = {};
+  for (const g of GOALS) goals[g.code] = await prisma.goal.create({ data: g });
   const classTypes: Record<string, { id: string }> = {};
   for (const { key, ...ct } of CLASS_TYPES) {
-    classTypes[key] = await prisma.classType.create({ data: ct });
+    classTypes[key] = await prisma.classType.create({
+      data: {
+        ...ct,
+        goals: { create: (CLASS_TYPE_GOALS[key] ?? []).map((c) => ({ goalId: goals[c]!.id })) },
+      },
+    });
   }
   const trainers: Record<string, { id: string }> = {};
   for (const t of TRAINERS) {

@@ -1,0 +1,42 @@
+{
+  "name": "@elastica/api-client",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./openapi.json": "./openapi.json",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "openapi.json"
+  ],
+  "scripts": {
+    "generate": "orval --config orval.config.ts",
+    "build": "pnpm generate && tsc -p tsconfig.build.json",
+    "typecheck": "pnpm generate && tsc --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run"
+  },
+  "peerDependencies": {
+    "@tanstack/react-query": "^5.0.0"
+  },
+  "devDependencies": {
+    "@elastica/config": "workspace:*",
+    "@tanstack/react-query": "^5.108.7",
+    "@types/node": "^24.0.0",
+    "eslint": "^10.17.0",
+    "orval": "^8.53.0",
+    "typescript": "~6.0.3",
+    "vitest": "^4.1.2"
+  },
+  "dependencies": {
+    "@elastica/shared": "workspace:*"
+  }
+}

@@ -77,6 +77,60 @@
     "ALREADY_CHECKED_IN": "Вы уже отмечены",
     "OUT_OF_GEOFENCE": "Отметиться можно только в студии",
     "ORDER_EXPIRED": "Время на оплату истекло, оформите заказ заново",
-    "PAYMENT_FAILED": "Оплата не прошла"
+    "PAYMENT_FAILED": "Оплата не прошла",
+    "ACCOUNT_BLOCKED": "Аккаунт заблокирован, свяжитесь со студией",
+    "PROFILE_INCOMPLETE": "Заполните профиль и примите согласие, чтобы продолжить",
+    "LATE_CANCEL_CONFIRM_REQUIRED": "До занятия меньше {{hours}} ч: при отмене занятие будет списано",
+    "BOOKING_NOT_CANCELLABLE": "Эту запись уже нельзя отменить",
+    "WAITLIST_DISABLED": "Лист ожидания отключён",
+    "SEATS_AVAILABLE": "Есть свободные места, можно записаться",
+    "ALREADY_IN_WAITLIST": "Вы уже в листе ожидания",
+    "OFFER_EXPIRED": "Время на подтверждение истекло",
+    "SCHEDULE_CONFLICT": "Зал или тренер в это время заняты",
+    "CAPACITY_BELOW_BOOKED": "Вместимость меньше числа записавшихся",
+    "FREEZE_NOT_ALLOWED": "Этот абонемент нельзя заморозить",
+    "FREEZE_HAS_BOOKINGS": "На эти даты есть записи, сначала отмените их"
+  },
+  "notifications": {
+    "booking_confirmed": {
+      "title": "Вы записаны",
+      "body": "{{classType}}, {{time}}. Ждём вас!"
+    },
+    "reminder": {
+      "title": "Скоро занятие",
+      "body": "{{classType}} начнётся в {{time}}. Не забудьте отметиться по QR."
+    },
+    "session_cancelled": {
+      "title": "Занятие отменено",
+      "body": "{{classType}}, {{time}} отменено студией. Занятие вернулось на абонемент."
+    },
+    "session_moved": {
+      "title": "Занятие перенесено",
+      "body": "{{classType}} теперь {{time}}."
+    },
+    "waitlist_offer": {
+      "title": "Освободилось место",
+      "body": "{{classType}}, {{time}}. Подтвердите запись за {{minutes}} мин."
+    },
+    "waitlist_booked": {
+      "title": "Вы записаны из листа ожидания",
+      "body": "{{classType}}, {{time}}. Ждём вас!"
+    },
+    "waitlist_buy_membership": {
+      "title": "Освободилось место",
+      "body": "{{classType}}, {{time}}. Чтобы записаться, нужен подходящий абонемент."
+    },
+    "visits_left_low": {
+      "title": "Абонемент заканчивается",
+      "body": "Осталось занятий: {{left}}. Продлите абонемент заранее."
+    },
+    "membership_expiring": {
+      "title": "Абонемент скоро истечёт",
+      "body": "Абонемент действует до {{date}}. Неиспользованные занятия сгорят."
+    },
+    "booking_no_show": {
+      "title": "Пропуск занятия",
+      "body": "{{classType}}, {{time}}: отметки не было, занятие списано."
+    }
   }
 }

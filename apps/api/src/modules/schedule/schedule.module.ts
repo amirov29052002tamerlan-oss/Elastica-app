@@ -1,5 +1,12 @@
-import { Module } from '@nestjs/common';
+import { Global, Module } from '@nestjs/common';
+import { ScheduleController } from './schedule.controller.js';
+import { ScheduleService } from './schedule.service.js';
+import { SeatEvents } from './seat-events.js';
 
-// Stage 0: empty module, filled in later stages (see CLAUDE.md, "Этапы разработки").
-@Module({})
+@Global()
+@Module({
+  controllers: [ScheduleController],
+  providers: [ScheduleService, SeatEvents],
+  exports: [ScheduleService, SeatEvents],
+})
 export class ScheduleModule {}

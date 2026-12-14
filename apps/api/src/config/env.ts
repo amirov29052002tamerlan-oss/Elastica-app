@@ -18,6 +18,16 @@ const envSchema = z.object({
     .refine((v) => Buffer.from(v, 'base64').length === 32, 'Must be 32 bytes, base64'),
 
   OTP_PROVIDER: z.enum(['mock', 'sms', 'whatsapp']).default('mock'),
+  // The mock prints codes to the log: refused with NODE_ENV=production unless explicitly allowed.
+  OTP_ALLOW_MOCK_IN_PRODUCTION: z
+    .enum(['true', 'false'])
+    .default('false')
+    .transform((v) => v === 'true'),
+  // Repeatable background jobs (BullMQ). Off in tests, which call the jobs directly.
+  JOBS_ENABLED: z
+    .enum(['true', 'false'])
+    .default('true')
+    .transform((v) => v === 'true'),
 
   S3_ENDPOINT: z.string().url().default('http://localhost:9000'),
   S3_REGION: z.string().default('kz-almaty-1'),

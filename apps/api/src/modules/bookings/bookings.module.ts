@@ -1,5 +1,11 @@
-import { Module } from '@nestjs/common';
+import { Global, Module } from '@nestjs/common';
+import { BookingsController } from './bookings.controller.js';
+import { BookingsService } from './bookings.service.js';
 
-// Stage 0: empty module, filled in later stages (see CLAUDE.md, "Этапы разработки").
-@Module({})
+@Global()
+@Module({
+  controllers: [BookingsController],
+  providers: [BookingsService],
+  exports: [BookingsService],
+})
 export class BookingsModule {}

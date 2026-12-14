@@ -1,5 +1,12 @@
-import { Module } from '@nestjs/common';
+import { Global, Module } from '@nestjs/common';
+import { AuditService } from '../audit/audit.service.js';
+import { SettingsController } from './settings.controller.js';
+import { SettingsService } from './settings.service.js';
 
-// Stage 0: empty module, filled in later stages (see CLAUDE.md, "Этапы разработки").
-@Module({})
+@Global()
+@Module({
+  controllers: [SettingsController],
+  providers: [SettingsService, AuditService],
+  exports: [SettingsService, AuditService],
+})
 export class SettingsModule {}

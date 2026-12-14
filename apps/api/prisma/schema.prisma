@@ -197,6 +197,7 @@ model User {
   auditActions    AuditLog[]
   notesAbout      ClientNote[]       @relation("NoteClient")
   notesWritten    ClientNote[]       @relation("NoteAuthor")
+  goals           UserGoal[]
 
   @@index([lastName, firstName])
   @@map("users")
@@ -305,8 +306,48 @@ model ClassType {
   templates       ScheduleTemplate[]
   sessions        ClassSession[]
   membershipTypes MembershipTypeClassType[]
+  goals           ClassTypeGoal[]
 
   @@map("class_types")
+}
+
+// Client goals (flexibility, posture, ...) for matching classes; edited in admin.
+model Goal {
+  id        String   @id @default(uuid()) @db.Uuid
+  code      String   @unique // stable key: flexibility, posture, weight_loss, tone, relax
+  nameRu    String   @map("name_ru")
+  nameKk    String   @map("name_kk")
+  sort      Int      @default(0)
+  isActive  Boolean  @default(true) @map("is_active")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  users      UserGoal[]
+  classTypes ClassTypeGoal[]
+
+  @@map("goals")
+}
+
+model UserGoal {
+  userId String @map("user_id") @db.Uuid
+  goalId String @map("goal_id") @db.Uuid
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  goal Goal @relation(fields: [goalId], references: [id], onDelete: Cascade)
+
+  @@id([userId, goalId])
+  @@map("user_goals")
+}
+
+model ClassTypeGoal {
+  classTypeId String @map("class_type_id") @db.Uuid
+  goalId      String @map("goal_id") @db.Uuid
+
+  classType ClassType @relation(fields: [classTypeId], references: [id], onDelete: Cascade)
+  goal      Goal      @relation(fields: [goalId], references: [id], onDelete: Cascade)
+
+  @@id([classTypeId, goalId])
+  @@map("class_type_goals")
 }
 
 // join tables instead of uuid[] so FKs hold
@@ -379,18 +420,19 @@ model ClassSession {
 }
 
 model Booking {
-  id           String        @id @default(uuid()) @db.Uuid
-  sessionId    String        @map("session_id") @db.Uuid
-  userId       String        @map("user_id") @db.Uuid
-  membershipId String?       @map("membership_id") @db.Uuid // null for paid single visit or admin comp
-  status       BookingStatus @default(booked)
-  source       BookingSource @default(app)
-  cancelledAt  DateTime?     @map("cancelled_at") @db.Timestamptz
-  cancelReason String?       @map("cancel_reason")
-  cancelledBy  String?       @map("cancelled_by") @db.Uuid
-  altegioId    String?       @unique @map("altegio_id") // altegio record id (mirror)
-  createdAt    DateTime      @default(now()) @map("created_at") @db.Timestamptz
-  updatedAt    DateTime      @updatedAt @map("updated_at") @db.Timestamptz
+  id             String        @id @default(uuid()) @db.Uuid
+  sessionId      String        @map("session_id") @db.Uuid
+  userId         String        @map("user_id") @db.Uuid
+  membershipId   String?       @map("membership_id") @db.Uuid // null for paid single visit or admin comp
+  status         BookingStatus @default(booked)
+  source         BookingSource @default(app)
+  cancelledAt    DateTime?     @map("cancelled_at") @db.Timestamptz
+  cancelReason   String?       @map("cancel_reason")
+  cancelledBy    String?       @map("cancelled_by") @db.Uuid
+  reminderSentAt DateTime?     @map("reminder_sent_at") @db.Timestamptz
+  altegioId      String?       @unique @map("altegio_id") // altegio record id (mirror)
+  createdAt      DateTime      @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt      DateTime      @updatedAt @map("updated_at") @db.Timestamptz
 
   session    ClassSession       @relation(fields: [sessionId], references: [id])
   user       User               @relation(fields: [userId], references: [id])
@@ -464,24 +506,25 @@ model MembershipTypeClassType {
 }
 
 model Membership {
-  id             String           @id @default(uuid()) @db.Uuid
-  userId         String           @map("user_id") @db.Uuid
-  typeId         String           @map("type_id") @db.Uuid
-  visitsTotal    Int?             @map("visits_total") // null = unlimited
+  id               String           @id @default(uuid()) @db.Uuid
+  userId           String           @map("user_id") @db.Uuid
+  typeId           String           @map("type_id") @db.Uuid
+  visitsTotal      Int?             @map("visits_total") // null = unlimited
   // cache, recomputed from ledger only; never written directly
-  visitsLeft     Int?             @map("visits_left")
-  reserved       Int              @default(0)
-  startsAt       DateTime?        @map("starts_at") @db.Timestamptz // null until activated
-  expiresAt      DateTime?        @map("expires_at") @db.Timestamptz
-  activateBy     DateTime?        @map("activate_by") @db.Timestamptz // auto-activation deadline
-  status         MembershipStatus @default(active)
-  frozenFrom     DateTime?        @map("frozen_from") @db.Timestamptz
-  frozenUntil    DateTime?        @map("frozen_until") @db.Timestamptz
-  freezeDaysUsed Int              @default(0) @map("freeze_days_used")
-  orderId        String?          @unique @map("order_id") @db.Uuid
-  altegioId      String?          @unique @map("altegio_id") // altegio abonement id
-  createdAt      DateTime         @default(now()) @map("created_at") @db.Timestamptz
-  updatedAt      DateTime         @updatedAt @map("updated_at") @db.Timestamptz
+  visitsLeft       Int?             @map("visits_left")
+  reserved         Int              @default(0)
+  startsAt         DateTime?        @map("starts_at") @db.Timestamptz // null until activated
+  expiresAt        DateTime?        @map("expires_at") @db.Timestamptz
+  activateBy       DateTime?        @map("activate_by") @db.Timestamptz // auto-activation deadline
+  status           MembershipStatus @default(active)
+  frozenFrom       DateTime?        @map("frozen_from") @db.Timestamptz
+  frozenUntil      DateTime?        @map("frozen_until") @db.Timestamptz
+  freezeDaysUsed   Int              @default(0) @map("freeze_days_used")
+  expiryNotifiedAt DateTime?        @map("expiry_notified_at") @db.Timestamptz
+  orderId          String?          @unique @map("order_id") @db.Uuid
+  altegioId        String?          @unique @map("altegio_id") // altegio abonement id
+  createdAt        DateTime         @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt        DateTime         @updatedAt @map("updated_at") @db.Timestamptz
 
   user     User               @relation(fields: [userId], references: [id])
   type     MembershipType     @relation(fields: [typeId], references: [id])
