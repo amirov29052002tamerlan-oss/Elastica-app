@@ -31,6 +31,23 @@ export const STAFF = [
   },
 ] as const;
 
+/** Client goals for class matching (codes are stable; names are edited in the admin). */
+export const GOALS = [
+  { code: 'flexibility', nameRu: 'Гибкость', nameKk: 'Икемділік', sort: 1 },
+  { code: 'posture', nameRu: 'Осанка', nameKk: 'Дене қалпы', sort: 2 },
+  { code: 'weight_loss', nameRu: 'Похудение', nameKk: 'Салмақ тастау', sort: 3 },
+  { code: 'tone', nameRu: 'Тонус', nameKk: 'Тонус', sort: 4 },
+  { code: 'relax', nameRu: 'Расслабление', nameKk: 'Демалу', sort: 5 },
+] as const;
+
+/** Which goals each class type serves (by class type key). */
+export const CLASS_TYPE_GOALS: Record<string, Array<(typeof GOALS)[number]['code']>> = {
+  stretch: ['flexibility', 'relax'],
+  pilates: ['posture', 'tone'],
+  functional: ['weight_loss', 'tone'],
+  splits: ['flexibility'],
+};
+
 export const CLASS_TYPES = [
   {
     key: 'stretch',

@@ -6,3 +6,4 @@ export * from './money.js';
 export * from './theme/tokens.js';
 export * from './schemas/common.js';
 export * from './i18n/index.js';
+export * from './schemas/api.js';

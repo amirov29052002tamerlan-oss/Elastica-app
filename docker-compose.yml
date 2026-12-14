@@ -98,6 +98,8 @@ services:
       DATABASE_URL: postgresql://${POSTGRES_USER:-elastica}:${POSTGRES_PASSWORD:-elastica}@postgres:5432/${POSTGRES_DB:-elastica}?schema=public
       REDIS_URL: redis://redis:6379
       S3_ENDPOINT: http://s3:9000
+      # local stack only: codes go to the api log until an SMS gateway is connected
+      OTP_ALLOW_MOCK_IN_PRODUCTION: ${OTP_ALLOW_MOCK_IN_PRODUCTION:-true}
     depends_on:
       postgres:
         condition: service_healthy

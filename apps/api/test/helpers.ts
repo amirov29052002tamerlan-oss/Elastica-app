@@ -19,5 +19,7 @@ export function testEnv(): NodeJS.ProcessEnv {
     QR_SECRET_ENC_KEY: TEST_QR_KEY,
     S3_ACCESS_KEY: 'test',
     S3_SECRET_KEY: 'test',
+    REDIS_URL: inject('redisUrl'),
+    JOBS_ENABLED: 'false',
   };
 }

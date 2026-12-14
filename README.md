@@ -1,7 +1,8 @@
 # Elastica
 
 Booking app for the Elastica studio: mobile app for clients (Expo), web admin (Next.js) and API (NestJS + PostgreSQL).
-The full spec is in [CLAUDE.md](CLAUDE.md); the stage 0 review and decisions are in [docs/stage0-plan.md](docs/stage0-plan.md).
+The full spec is in [CLAUDE.md](CLAUDE.md); the stage 0 review and decisions are in [docs/stage0-plan.md](docs/stage0-plan.md),
+stage 1 (domain and API) in [docs/stage1-plan.md](docs/stage1-plan.md).
 
 ## Layout
 
@@ -9,7 +10,8 @@ The full spec is in [CLAUDE.md](CLAUDE.md); the stage 0 review and decisions are
 apps/api        NestJS 12, Prisma 7, PostgreSQL 16  (REST + Swagger at /docs)
 apps/admin      Next.js 16 App Router, Tailwind 4, shadcn/ui
 apps/mobile     Expo SDK 58, Expo Router
-packages/shared zod schemas, enums, error codes, settings defaults, i18n (ru, kk), design tokens
+packages/shared zod schemas (API requests and responses), enums, error codes, settings defaults, i18n (ru, kk), design tokens
+packages/api-client  generated from the API's OpenAPI document (orval): typed fetch functions + TanStack Query hooks
 packages/config shared ESLint presets
 infra/          Caddy, Postgres init, local S3 (SeaweedFS) scripts
 ```
@@ -32,6 +34,9 @@ pnpm dev                        # api :3000, admin :3001, Expo dev server
 - API: http://localhost:3000/health, Swagger: http://localhost:3000/docs
 - Admin: http://localhost:3001 (through Caddy: https://admin.localhost)
 - Mobile: scan the Expo QR with Expo Go or a dev build.
+- Sign in: `POST /auth/otp/request` with a phone, then `POST /auth/otp/verify`. Until an SMS/WhatsApp gateway
+  is chosen, `OTP_PROVIDER=mock` prints the code to the API log (refused with `NODE_ENV=production`
+  unless `OTP_ALLOW_MOCK_IN_PRODUCTION=true`, which only the local docker stack sets).
 
 To run api and admin in containers as well: `docker compose --profile app up -d --build`,
 and set `API_UPSTREAM=api:3000`, `ADMIN_UPSTREAM=admin:3001` in `.env` so Caddy proxies to them.
@@ -52,14 +57,45 @@ objects under `public/` are readable anonymously. The API talks plain S3, so swi
 the two changes only the `S3_*` variables. (MinIO was the original choice, but MinIO CE is archived
 and its images are no longer published.)
 
+## API (stage 1)
+
+Modules in `apps/api/src/modules`: `auth` (phone OTP, JWT access 15 min + rotating refresh 30 days,
+roles checked by global guards), `settings` (business rules from the `settings` table, branch overrides),
+`schedule` (sessions with free seats, templates, staff changes), `bookings` (row lock on the session,
+membership picked by earliest expiry, free / late cancellation), `memberships` (the ledger is the only
+way to change a balance; freeze, expiry, activation, manual adjust), `waitlist` (offers with a timer,
+auto-booking close to the start), `notifications` (stored in the user's language; push is a mock until
+stage 3), `jobs` (BullMQ: reminders, no-shows, expiry, unfreeze, auto-activation, waitlist offers,
+sessions from templates).
+
+Every mutating request may send `Idempotency-Key`: a repeat replays the first response (Redis, 24 h).
+Errors are `{ code, message, details }`, codes in `packages/shared/src/errors.ts` with ru/kk texts.
+
+After changing a controller or a schema, refresh the client:
+
+```bash
+pnpm --filter @elastica/api openapi           # writes packages/api-client/openapi.json
+pnpm --filter @elastica/api-client generate   # regenerates src/generated (also part of build/typecheck)
+```
+
+A unit test fails when `openapi.json` is out of date.
+
 ## Checks
 
 ```bash
 pnpm lint
 pnpm typecheck
-pnpm test          # api integration tests start Postgres with Testcontainers (needs Docker)
+pnpm test          # api integration tests start Postgres and Redis with Testcontainers (needs Docker)
 pnpm format:check
 ```
+
+Without Docker, point the integration tests at a local server instead (a database is created and dropped per run):
+
+```bash
+TEST_DATABASE_URL=postgresql://postgres@localhost:5432/postgres TEST_REDIS_URL=redis://localhost:6379 pnpm --filter @elastica/api test
+```
+
+`pnpm --filter @elastica/api test` also reports coverage and fails below 80% on the domain services.
 
 CI (`.github/workflows/ci.yml`) runs the same, checks that migrations match `schema.prisma`,
 and builds the api and admin Docker images.

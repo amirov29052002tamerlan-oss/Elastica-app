@@ -39,6 +39,11 @@ export const settingsSchema = z.object({
   quiet_hours_start: hhmm.default('22:00'),
   quiet_hours_end: hhmm.default('09:00'),
 
+  otp_ttl_sec: z.number().int().min(30).default(300),
+  otp_max_attempts: z.number().int().min(1).default(5),
+  otp_resend_sec: z.number().int().min(0).default(60),
+  otp_max_per_hour: z.number().int().min(1).default(5),
+
   altegio_mode: z.enum(['import', 'mirror', 'off']).default('off'),
   payment_provider: z
     .enum(['mock', 'kaspi_manual', 'kaspi_direct', 'kaspi_integrator'])

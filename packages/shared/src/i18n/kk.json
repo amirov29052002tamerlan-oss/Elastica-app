@@ -76,6 +76,60 @@
     "ALREADY_CHECKED_IN": "Сіз белгілендіңіз",
     "OUT_OF_GEOFENCE": "Тек студияда белгіленуге болады",
     "ORDER_EXPIRED": "Төлем уақыты өтті, тапсырысты қайта рәсімдеңіз",
-    "PAYMENT_FAILED": "Төлем өтпеді"
+    "PAYMENT_FAILED": "Төлем өтпеді",
+    "ACCOUNT_BLOCKED": "Аккаунт бұғатталған, студияға хабарласыңыз",
+    "PROFILE_INCOMPLETE": "Жалғастыру үшін профильді толтырып, келісім беріңіз",
+    "LATE_CANCEL_CONFIRM_REQUIRED": "Сабаққа {{hours}} сағаттан аз қалды: бас тартсаңыз, сабақ есептен шығарылады",
+    "BOOKING_NOT_CANCELLABLE": "Бұл жазылудан енді бас тарту мүмкін емес",
+    "WAITLIST_DISABLED": "Күту тізімі өшірілген",
+    "SEATS_AVAILABLE": "Бос орындар бар, жазылуға болады",
+    "ALREADY_IN_WAITLIST": "Сіз күту тізіміндесіз",
+    "OFFER_EXPIRED": "Растау уақыты өтіп кетті",
+    "SCHEDULE_CONFLICT": "Бұл уақытта зал немесе жаттықтырушы бос емес",
+    "CAPACITY_BELOW_BOOKED": "Сыйымдылық жазылғандар санынан аз",
+    "FREEZE_NOT_ALLOWED": "Бұл абонементті тоқтатуға болмайды",
+    "FREEZE_HAS_BOOKINGS": "Бұл күндерге жазылулар бар, алдымен олардан бас тартыңыз"
+  },
+  "notifications": {
+    "booking_confirmed": {
+      "title": "Сіз жазылдыңыз",
+      "body": "{{classType}}, {{time}}. Сізді күтеміз!"
+    },
+    "reminder": {
+      "title": "Сабақ жақында",
+      "body": "{{classType}} {{time}}-да басталады. QR арқылы белгілеуді ұмытпаңыз."
+    },
+    "session_cancelled": {
+      "title": "Сабақ тоқтатылды",
+      "body": "{{classType}}, {{time}} студия тарапынан тоқтатылды. Сабақ абонементке қайтарылды."
+    },
+    "session_moved": {
+      "title": "Сабақ ауыстырылды",
+      "body": "{{classType}} енді {{time}}."
+    },
+    "waitlist_offer": {
+      "title": "Орын босады",
+      "body": "{{classType}}, {{time}}. Жазылуды {{minutes}} мин ішінде растаңыз."
+    },
+    "waitlist_booked": {
+      "title": "Сіз күту тізімінен жазылдыңыз",
+      "body": "{{classType}}, {{time}}. Сізді күтеміз!"
+    },
+    "waitlist_buy_membership": {
+      "title": "Орын босады",
+      "body": "{{classType}}, {{time}}. Жазылу үшін сәйкес абонемент қажет."
+    },
+    "visits_left_low": {
+      "title": "Абонемент аяқталуда",
+      "body": "Қалған сабақтар: {{left}}. Абонементті алдын ала ұзартыңыз."
+    },
+    "membership_expiring": {
+      "title": "Абонемент мерзімі бітуде",
+      "body": "Абонемент {{date}} дейін жарамды. Пайдаланылмаған сабақтар күйіп кетеді."
+    },
+    "booking_no_show": {
+      "title": "Сабақ өткізілді",
+      "body": "{{classType}}, {{time}}: белгі болмады, сабақ есептен шығарылды."
+    }
   }
 }
