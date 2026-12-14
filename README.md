@@ -11,7 +11,7 @@ apps/admin      Next.js 16 App Router, Tailwind 4, shadcn/ui
 apps/mobile     Expo SDK 58, Expo Router
 packages/shared zod schemas, enums, error codes, settings defaults, i18n (ru, kk), design tokens
 packages/config shared ESLint presets
-infra/          Caddy, Postgres init, MinIO bucket script
+infra/          Caddy, Postgres init, local S3 (SeaweedFS) scripts
 ```
 
 ## Requirements
@@ -21,9 +21,9 @@ Node 22.13+, pnpm 10 (`corepack enable`), Docker with Compose.
 ## Run locally
 
 ```bash
-cp .env.example .env            # fill MINIO_IMAGE, see "Object storage" below
+cp .env.example .env
 pnpm install
-docker compose up -d            # postgres, redis, minio, caddy
+docker compose up -d            # postgres, redis, s3, caddy
 pnpm db:deploy                  # apply migrations
 pnpm db:seed                    # demo data: wipes the database
 pnpm dev                        # api :3000, admin :3001, Expo dev server
@@ -46,9 +46,11 @@ Kiosk device token: `demo-kiosk-token-change-me`. The seed refuses to run with `
 
 ### Object storage
 
-MinIO Community Edition is archived upstream and the official `minio/minio` images are no longer
-published on Docker Hub. Set `MINIO_IMAGE` in `.env` to an S3-compatible image the team has
-approved. The API talks plain S3, so the server can be swapped without code changes.
+Production stores trainer photos and banners in the hosting provider's S3 in Kazakhstan.
+Locally, docker-compose runs SeaweedFS (S3 API on :9000) and creates the `S3_BUCKET` bucket;
+objects under `public/` are readable anonymously. The API talks plain S3, so switching between
+the two changes only the `S3_*` variables. (MinIO was the original choice, but MinIO CE is archived
+and its images are no longer published.)
 
 ## Checks
 

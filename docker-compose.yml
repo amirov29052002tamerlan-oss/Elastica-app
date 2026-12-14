@@ -1,5 +1,5 @@
 # Local and single-server setup (CLAUDE.md, "Технический стек").
-#   docker compose up -d                 -> postgres, redis, minio, caddy
+#   docker compose up -d                 -> postgres, redis, s3, caddy
 #   docker compose --profile app up -d   -> plus api and admin, built from this repo
 # Secrets come from .env (copy .env.example).
 
@@ -38,38 +38,37 @@ services:
       timeout: 3s
       retries: 20
 
-  # MinIO CE is archived upstream and minio/minio is no longer on Docker Hub.
-  # Choose an S3-compatible image the team trusts and set MINIO_IMAGE in .env (see README).
-  minio:
-    image: ${MINIO_IMAGE:?set MINIO_IMAGE in .env, see README}
+  # Local S3-compatible storage (SeaweedFS) for trainer photos and banners.
+  # Production uses the hosting provider's S3 in Kazakhstan: only S3_* variables change.
+  s3:
+    image: chrislusf/seaweedfs:latest
     restart: unless-stopped
-    command: ['server', '/data', '--console-address', ':9001']
+    entrypoint: ['/bin/sh', '/init/entrypoint.sh']
     environment:
-      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-elastica}
-      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-elastica-minio-secret}
+      S3_ACCESS_KEY: ${S3_ACCESS_KEY:-elastica}
+      S3_SECRET_KEY: ${S3_SECRET_KEY:-elastica-s3-secret}
+      S3_BUCKET: ${S3_BUCKET:-elastica}
     ports:
       - '127.0.0.1:9000:9000'
-      - '127.0.0.1:9001:9001'
     volumes:
-      - miniodata:/data
+      - ./infra/s3/entrypoint.sh:/init/entrypoint.sh:ro
+      - s3data:/data
     healthcheck:
-      test: ['CMD', 'mc', 'ready', 'local']
+      test: ['CMD-SHELL', 'wget -q -O /dev/null http://127.0.0.1:9333/cluster/status || exit 1']
       interval: 5s
       timeout: 3s
-      retries: 20
+      retries: 30
 
-  minio-init:
-    image: ${MINIO_IMAGE:?set MINIO_IMAGE in .env, see README} # MinIO server images ship the mc client
+  s3-init:
+    image: chrislusf/seaweedfs:latest
     depends_on:
-      minio:
+      s3:
         condition: service_healthy
     environment:
-      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-elastica}
-      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-elastica-minio-secret}
       S3_BUCKET: ${S3_BUCKET:-elastica}
-    entrypoint: ['/bin/sh', '/init/create-buckets.sh']
+    entrypoint: ['/bin/sh', '/init/create-bucket.sh']
     volumes:
-      - ./infra/minio/create-buckets.sh:/init/create-buckets.sh:ro
+      - ./infra/s3/create-bucket.sh:/init/create-bucket.sh:ro
     restart: 'no'
 
   caddy:
@@ -98,7 +97,7 @@ services:
       NODE_ENV: production
       DATABASE_URL: postgresql://${POSTGRES_USER:-elastica}:${POSTGRES_PASSWORD:-elastica}@postgres:5432/${POSTGRES_DB:-elastica}?schema=public
       REDIS_URL: redis://redis:6379
-      S3_ENDPOINT: http://minio:9000
+      S3_ENDPOINT: http://s3:9000
     depends_on:
       postgres:
         condition: service_healthy
@@ -125,5 +124,5 @@ services:
 volumes:
   pgdata:
   redisdata:
-  miniodata:
+  s3data:
   caddydata:

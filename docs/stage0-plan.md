@@ -18,7 +18,7 @@
 6. **Деньги: «тиын/тенге».** Это две разные единицы. Поле называется `price_kzt`. *Предлагаю* целые тенге, тиын не используем.
 7. **Seed.** Не указано число залов и филиалов, нужны ли учётки персонала, какие абонементы у 20 учениц. *Предлагаю:* 1 филиал, 2 зала; owner, admin и 2 тренера с телефонами; у 14 из 20 учениц есть активный абонемент в разных статусах (активен, заморожен, не активирован, почти истёк); на ближайшие дни есть записи и лист ожидания.
 
-8a. **MinIO.** MinIO Community Edition заархивирован, официальные образы `minio/minio` больше не публикуются на Docker Hub. В `docker-compose.yml` образ задаётся переменной `MINIO_IMAGE`; выбор (форк сообщества, другой S3-совместимый сервер или S3 у хостера в РК) остаётся за студией.
+8a. **MinIO.** MinIO Community Edition заархивирован, официальные образы `minio/minio` больше не публикуются. **Решено (14.12):** в проде S3 хостера в РК, локально SeaweedFS (официальный образ `chrislusf/seaweedfs`, S3 API). Код API работает с обычным S3, меняются только переменные `S3_*`.
 
 ### 1.2. Модель данных
 
@@ -99,11 +99,11 @@ elastica/
 ├─ .nvmrc                       # 22
 ├─ .env.example
 ├─ .gitignore
-├─ docker-compose.yml           # postgres, redis, minio, caddy (+ profile app: api, admin)
+├─ docker-compose.yml           # postgres, redis, s3 (SeaweedFS), caddy (+ profile app: api, admin)
 ├─ infra/
 │  ├─ caddy/Caddyfile
 │  ├─ postgres/init.sql         # расширения: pgcrypto, btree_gist, citext
-│  └─ minio/create-buckets.sh
+│  └─ s3/ (entrypoint.sh, create-bucket.sh)
 ├─ .github/workflows/ci.yml     # lint, typecheck, test (+ postgres service)
 ├─ apps/
 │  ├─ api/                      # NestJS
@@ -160,7 +160,7 @@ elastica/
 
 **Корень:** `package.json`, `pnpm-workspace.yaml`, `turbo.json`, `tsconfig.base.json`, `eslint.config.mjs`, `.prettierrc`, `.editorconfig`, `.nvmrc`, `.gitignore`, `.env.example`, `README.md` (запуск за 3 команды), `CLAUDE.md`.
 
-**Инфраструктура:** `docker-compose.yml`, `infra/caddy/Caddyfile` (`api.localhost`, `admin.localhost`, `s3.localhost`), `infra/postgres/init.sql`, `infra/minio/create-buckets.sh`, `apps/api/Dockerfile`, `apps/admin/Dockerfile`.
+**Инфраструктура:** `docker-compose.yml`, `infra/caddy/Caddyfile` (`api.localhost`, `admin.localhost`, `s3.localhost`), `infra/postgres/init.sql`, `infra/s3/entrypoint.sh`, `infra/s3/create-bucket.sh`, `apps/api/Dockerfile`, `apps/admin/Dockerfile`.
 
 **packages/config:** `tsconfig/{base,node,nextjs,expo}.json`, `eslint/{base,nest,next,expo}.mjs`.
 

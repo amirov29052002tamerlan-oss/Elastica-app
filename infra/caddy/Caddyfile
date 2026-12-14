@@ -12,5 +12,5 @@ admin.localhost {
 }
 
 s3.localhost {
-	reverse_proxy minio:9000
+	reverse_proxy s3:9000
 }
