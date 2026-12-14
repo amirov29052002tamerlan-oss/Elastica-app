@@ -18,9 +18,7 @@
             "description": "API and database are reachable"
           }
         },
-        "tags": [
-          "health"
-        ]
+        "tags": ["health"]
       }
     },
     "/settings": {
@@ -61,9 +59,7 @@
             "bearer": []
           }
         ],
-        "tags": [
-          "settings"
-        ]
+        "tags": ["settings"]
       },
       "patch": {
         "operationId": "settingsUpdate",
@@ -112,9 +108,7 @@
             "bearer": []
           }
         ],
-        "tags": [
-          "settings"
-        ]
+        "tags": ["settings"]
       }
     },
     "/me/notifications": {
@@ -149,9 +143,7 @@
             "bearer": []
           }
         ],
-        "tags": [
-          "notifications"
-        ]
+        "tags": ["notifications"]
       }
     },
     "/me/notifications/{id}/read": {
@@ -185,9 +177,7 @@
             "bearer": []
           }
         ],
-        "tags": [
-          "notifications"
-        ]
+        "tags": ["notifications"]
       }
     },
     "/me/push-tokens": {
@@ -222,9 +212,7 @@
             "bearer": []
           }
         ],
-        "tags": [
-          "notifications"
-        ]
+        "tags": ["notifications"]
       }
     },
     "/auth/otp/request": {
@@ -261,9 +249,7 @@
             }
           }
         },
-        "tags": [
-          "auth"
-        ]
+        "tags": ["auth"]
       }
     },
     "/auth/otp/verify": {
@@ -300,9 +286,7 @@
             }
           }
         },
-        "tags": [
-          "auth"
-        ]
+        "tags": ["auth"]
       }
     },
     "/auth/refresh": {
@@ -339,9 +323,7 @@
             }
           }
         },
-        "tags": [
-          "auth"
-        ]
+        "tags": ["auth"]
       }
     },
     "/auth/logout": {
@@ -371,9 +353,7 @@
             "description": ""
           }
         },
-        "tags": [
-          "auth"
-        ]
+        "tags": ["auth"]
       }
     },
     "/me": {
@@ -405,9 +385,7 @@
             "bearer": []
           }
         ],
-        "tags": [
-          "auth"
-        ]
+        "tags": ["auth"]
       },
       "patch": {
         "operationId": "authUpdateMe",
@@ -447,9 +425,7 @@
             "bearer": []
           }
         ],
-        "tags": [
-          "auth"
-        ]
+        "tags": ["auth"]
       }
     },
     "/goals": {
@@ -479,9 +455,7 @@
             }
           }
         },
-        "tags": [
-          "auth"
-        ]
+        "tags": ["auth"]
       }
     },
     "/membership-types": {
@@ -516,9 +490,7 @@
             "bearer": []
           }
         ],
-        "tags": [
-          "memberships"
-        ]
+        "tags": ["memberships"]
       }
     },
     "/me/memberships": {
@@ -553,9 +525,7 @@
             "bearer": []
           }
         ],
-        "tags": [
-          "memberships"
-        ]
+        "tags": ["memberships"]
       }
     },
     "/memberships/{id}/history": {
@@ -599,9 +569,7 @@
             "bearer": []
           }
         ],
-        "tags": [
-          "memberships"
-        ]
+        "tags": ["memberships"]
       }
     },
     "/me/memberships/{id}/freeze": {
@@ -652,9 +620,7 @@
             "bearer": []
           }
         ],
-        "tags": [
-          "memberships"
-        ]
+        "tags": ["memberships"]
       }
     },
     "/me/memberships/{id}/unfreeze": {
@@ -695,9 +661,7 @@
             "bearer": []
           }
         ],
-        "tags": [
-          "memberships"
-        ]
+        "tags": ["memberships"]
       }
     },
     "/memberships": {
@@ -739,9 +703,7 @@
             "bearer": []
           }
         ],
-        "tags": [
-          "memberships"
-        ]
+        "tags": ["memberships"]
       }
     },
     "/memberships/{id}/adjust": {
@@ -792,9 +754,7 @@
             "bearer": []
           }
         ],
-        "tags": [
-          "memberships"
-        ]
+        "tags": ["memberships"]
       }
     },
     "/sessions": {
@@ -870,11 +830,7 @@
             "in": "query",
             "schema": {
               "type": "string",
-              "enum": [
-                "morning",
-                "day",
-                "evening"
-              ]
+              "enum": ["morning", "day", "evening"]
             }
           },
           {
@@ -883,10 +839,7 @@
             "in": "query",
             "schema": {
               "type": "string",
-              "enum": [
-                "true",
-                "false"
-              ]
+              "enum": ["true", "false"]
             }
           },
           {
@@ -917,9 +870,7 @@
             "bearer": []
           }
         ],
-        "tags": [
-          "schedule"
-        ]
+        "tags": ["schedule"]
       },
       "post": {
         "operationId": "scheduleCreate",
@@ -959,9 +910,7 @@
             "bearer": []
           }
         ],
-        "tags": [
-          "schedule"
-        ]
+        "tags": ["schedule"]
       }
     },
     "/sessions/{id}": {
@@ -1002,9 +951,7 @@
             "bearer": []
           }
         ],
-        "tags": [
-          "schedule"
-        ]
+        "tags": ["schedule"]
       },
       "patch": {
         "operationId": "scheduleUpdate",
@@ -1053,9 +1000,7 @@
             "bearer": []
           }
         ],
-        "tags": [
-          "schedule"
-        ]
+        "tags": ["schedule"]
       }
     },
     "/sessions/{id}/cancel": {
@@ -1103,9 +1048,7 @@
                       "maximum": 9007199254740991
                     }
                   },
-                  "required": [
-                    "cancelledBookings"
-                  ],
+                  "required": ["cancelledBookings"],
                   "additionalProperties": false
                 }
               }
@@ -1117,9 +1060,7 @@
             "bearer": []
           }
         ],
-        "tags": [
-          "schedule"
-        ]
+        "tags": ["schedule"]
       }
     },
     "/schedule-templates": {
@@ -1154,9 +1095,7 @@
             "bearer": []
           }
         ],
-        "tags": [
-          "schedule"
-        ]
+        "tags": ["schedule"]
       },
       "post": {
         "operationId": "scheduleCreateTemplates",
@@ -1199,9 +1138,7 @@
             "bearer": []
           }
         ],
-        "tags": [
-          "schedule"
-        ]
+        "tags": ["schedule"]
       }
     },
     "/schedule-templates/{id}": {
@@ -1252,9 +1189,7 @@
             "bearer": []
           }
         ],
-        "tags": [
-          "schedule"
-        ]
+        "tags": ["schedule"]
       }
     },
     "/bookings": {
@@ -1296,9 +1231,7 @@
             "bearer": []
           }
         ],
-        "tags": [
-          "bookings"
-        ]
+        "tags": ["bookings"]
       }
     },
     "/bookings/{id}/cancel": {
@@ -1349,9 +1282,7 @@
             "bearer": []
           }
         ],
-        "tags": [
-          "bookings"
-        ]
+        "tags": ["bookings"]
       }
     },
     "/me/bookings": {
@@ -1365,10 +1296,7 @@
             "schema": {
               "default": "upcoming",
               "type": "string",
-              "enum": [
-                "upcoming",
-                "past"
-              ]
+              "enum": ["upcoming", "past"]
             }
           },
           {
@@ -1410,9 +1338,7 @@
             "bearer": []
           }
         ],
-        "tags": [
-          "bookings"
-        ]
+        "tags": ["bookings"]
       }
     },
     "/sessions/{id}/waitlist": {
@@ -1453,9 +1379,7 @@
             "bearer": []
           }
         ],
-        "tags": [
-          "waitlist"
-        ]
+        "tags": ["waitlist"]
       }
     },
     "/waitlist/{id}": {
@@ -1489,9 +1413,7 @@
             "bearer": []
           }
         ],
-        "tags": [
-          "waitlist"
-        ]
+        "tags": ["waitlist"]
       }
     },
     "/waitlist/{id}/accept": {
@@ -1532,9 +1454,7 @@
             "bearer": []
           }
         ],
-        "tags": [
-          "waitlist"
-        ]
+        "tags": ["waitlist"]
       }
     },
     "/me/waitlist": {
@@ -1569,9 +1489,7 @@
             "bearer": []
           }
         ],
-        "tags": [
-          "waitlist"
-        ]
+        "tags": ["waitlist"]
       }
     },
     "/checkins/scan": {
@@ -1613,9 +1531,7 @@
             "bearer": []
           }
         ],
-        "tags": [
-          "checkins"
-        ]
+        "tags": ["checkins"]
       }
     },
     "/me/checkin-qr": {
@@ -1647,9 +1563,7 @@
             "bearer": []
           }
         ],
-        "tags": [
-          "checkins"
-        ]
+        "tags": ["checkins"]
       }
     },
     "/bookings/{id}/checkin": {
@@ -1700,9 +1614,7 @@
             "bearer": []
           }
         ],
-        "tags": [
-          "checkins"
-        ]
+        "tags": ["checkins"]
       }
     },
     "/bookings/{id}/checkin/undo": {
@@ -1753,9 +1665,7 @@
             "bearer": []
           }
         ],
-        "tags": [
-          "checkins"
-        ]
+        "tags": ["checkins"]
       }
     },
     "/sessions/{id}/roster": {
@@ -1796,9 +1706,7 @@
             "bearer": []
           }
         ],
-        "tags": [
-          "checkins"
-        ]
+        "tags": ["checkins"]
       }
     },
     "/kiosk-devices": {
@@ -1840,9 +1748,7 @@
             "bearer": []
           }
         ],
-        "tags": [
-          "kiosk"
-        ]
+        "tags": ["kiosk"]
       },
       "get": {
         "operationId": "kioskList",
@@ -1884,9 +1790,7 @@
             "bearer": []
           }
         ],
-        "tags": [
-          "kiosk"
-        ]
+        "tags": ["kiosk"]
       }
     },
     "/kiosk-devices/{id}/pairing-code": {
@@ -1927,9 +1831,7 @@
             "bearer": []
           }
         ],
-        "tags": [
-          "kiosk"
-        ]
+        "tags": ["kiosk"]
       }
     },
     "/kiosk-devices/{id}/revoke": {
@@ -1980,9 +1882,7 @@
             "bearer": []
           }
         ],
-        "tags": [
-          "kiosk"
-        ]
+        "tags": ["kiosk"]
       }
     },
     "/kiosk/pair": {
@@ -2019,9 +1919,7 @@
             }
           }
         },
-        "tags": [
-          "kiosk"
-        ]
+        "tags": ["kiosk"]
       }
     },
     "/kiosk/me": {
@@ -2062,9 +1960,7 @@
             "kiosk": []
           }
         ],
-        "tags": [
-          "kiosk"
-        ]
+        "tags": ["kiosk"]
       }
     },
     "/kiosk/qr": {
@@ -2105,9 +2001,7 @@
             "kiosk": []
           }
         ],
-        "tags": [
-          "kiosk"
-        ]
+        "tags": ["kiosk"]
       }
     },
     "/kiosk/checkins": {
@@ -2151,9 +2045,7 @@
             "kiosk": []
           }
         ],
-        "tags": [
-          "kiosk"
-        ]
+        "tags": ["kiosk"]
       }
     },
     "/kiosk/scan": {
@@ -2204,9 +2096,7 @@
             "kiosk": []
           }
         ],
-        "tags": [
-          "kiosk"
-        ]
+        "tags": ["kiosk"]
       }
     }
   },
@@ -2240,9 +2130,7 @@
             "pattern": "^\\+7\\d{10}$"
           }
         },
-        "required": [
-          "phone"
-        ]
+        "required": ["phone"]
       },
       "OtpRequestResult": {
         "type": "object",
@@ -2258,10 +2146,7 @@
             "maximum": 9007199254740991
           }
         },
-        "required": [
-          "resendAfterSec",
-          "expiresInSec"
-        ],
+        "required": ["resendAfterSec", "expiresInSec"],
         "additionalProperties": false
       },
       "OtpVerify": {
@@ -2276,10 +2161,7 @@
             "pattern": "^\\d{6}$"
           }
         },
-        "required": [
-          "phone",
-          "code"
-        ]
+        "required": ["phone", "code"]
       },
       "AuthTokens": {
         "type": "object",
@@ -2299,12 +2181,7 @@
             "$ref": "#/components/schemas/Me"
           }
         },
-        "required": [
-          "accessToken",
-          "refreshToken",
-          "accessExpiresInSec",
-          "user"
-        ],
+        "required": ["accessToken", "refreshToken", "accessExpiresInSec", "user"],
         "additionalProperties": false
       },
       "Me": {
@@ -2333,21 +2210,13 @@
           },
           "locale": {
             "type": "string",
-            "enum": [
-              "ru",
-              "kk"
-            ]
+            "enum": ["ru", "kk"]
           },
           "roles": {
             "type": "array",
             "items": {
               "type": "string",
-              "enum": [
-                "client",
-                "trainer",
-                "admin",
-                "owner"
-              ]
+              "enum": ["client", "trainer", "admin", "owner"]
             }
           },
           "goals": {
@@ -2399,9 +2268,7 @@
             "maxLength": 200
           }
         },
-        "required": [
-          "refreshToken"
-        ]
+        "required": ["refreshToken"]
       },
       "UpdateMe": {
         "type": "object",
@@ -2423,10 +2290,7 @@
           },
           "locale": {
             "type": "string",
-            "enum": [
-              "ru",
-              "kk"
-            ]
+            "enum": ["ru", "kk"]
           },
           "goals": {
             "maxItems": 20,
@@ -2466,12 +2330,7 @@
             "type": "string"
           }
         },
-        "required": [
-          "id",
-          "code",
-          "nameRu",
-          "nameKk"
-        ],
+        "required": ["id", "code", "nameRu", "nameKk"],
         "additionalProperties": false
       },
       "CreateBooking": {
@@ -2486,9 +2345,7 @@
             "format": "uuid"
           }
         },
-        "required": [
-          "sessionId"
-        ]
+        "required": ["sessionId"]
       },
       "Booking": {
         "type": "object",
@@ -2512,22 +2369,11 @@
           },
           "status": {
             "type": "string",
-            "enum": [
-              "booked",
-              "attended",
-              "cancelled",
-              "late_cancel",
-              "no_show"
-            ]
+            "enum": ["booked", "attended", "cancelled", "late_cancel", "no_show"]
           },
           "source": {
             "type": "string",
-            "enum": [
-              "app",
-              "admin",
-              "altegio",
-              "waitlist"
-            ]
+            "enum": ["app", "admin", "altegio", "waitlist"]
           },
           "cancelledAt": {
             "nullable": true,
@@ -2588,22 +2434,11 @@
           },
           "status": {
             "type": "string",
-            "enum": [
-              "booked",
-              "attended",
-              "cancelled",
-              "late_cancel",
-              "no_show"
-            ]
+            "enum": ["booked", "attended", "cancelled", "late_cancel", "no_show"]
           },
           "source": {
             "type": "string",
-            "enum": [
-              "app",
-              "admin",
-              "altegio",
-              "waitlist"
-            ]
+            "enum": ["app", "admin", "altegio", "waitlist"]
           },
           "cancelledAt": {
             "nullable": true,
@@ -2681,11 +2516,7 @@
           },
           "status": {
             "type": "string",
-            "enum": [
-              "scheduled",
-              "cancelled",
-              "completed"
-            ]
+            "enum": ["scheduled", "cancelled", "completed"]
           },
           "classType": {
             "type": "object",
@@ -2708,13 +2539,7 @@
                 "type": "string"
               }
             },
-            "required": [
-              "id",
-              "nameRu",
-              "nameKk",
-              "color",
-              "imageUrl"
-            ],
+            "required": ["id", "nameRu", "nameKk", "color", "imageUrl"],
             "additionalProperties": false
           },
           "trainer": {
@@ -2737,12 +2562,7 @@
                 "type": "string"
               }
             },
-            "required": [
-              "id",
-              "firstName",
-              "lastName",
-              "photoUrl"
-            ],
+            "required": ["id", "firstName", "lastName", "photoUrl"],
             "additionalProperties": false
           },
           "room": {
@@ -2756,10 +2576,7 @@
                 "type": "string"
               }
             },
-            "required": [
-              "id",
-              "name"
-            ],
+            "required": ["id", "name"],
             "additionalProperties": false
           },
           "myBookingId": {
@@ -2806,9 +2623,7 @@
             "maximum": 180
           }
         },
-        "required": [
-          "token"
-        ]
+        "required": ["token"]
       },
       "CheckinResult": {
         "type": "object",
@@ -2823,11 +2638,7 @@
           },
           "method": {
             "type": "string",
-            "enum": [
-              "qr",
-              "manual",
-              "qr_staff_scan"
-            ]
+            "enum": ["qr", "manual", "qr_staff_scan"]
           },
           "at": {
             "type": "string",
@@ -2851,12 +2662,7 @@
                 "type": "string"
               }
             },
-            "required": [
-              "id",
-              "startsAt",
-              "classTypeNameRu",
-              "classTypeNameKk"
-            ],
+            "required": ["id", "startsAt", "classTypeNameRu", "classTypeNameKk"],
             "additionalProperties": false
           },
           "membership": {
@@ -2885,23 +2691,11 @@
                 "maximum": 9007199254740991
               }
             },
-            "required": [
-              "id",
-              "visitsTotal",
-              "visitsLeft",
-              "reserved"
-            ],
+            "required": ["id", "visitsTotal", "visitsLeft", "reserved"],
             "additionalProperties": false
           }
         },
-        "required": [
-          "checkinId",
-          "bookingId",
-          "method",
-          "at",
-          "session",
-          "membership"
-        ],
+        "required": ["checkinId", "bookingId", "method", "at", "session", "membership"],
         "additionalProperties": false
       },
       "QrToken": {
@@ -2923,12 +2717,7 @@
             "format": "date-time"
           }
         },
-        "required": [
-          "token",
-          "issuedAt",
-          "refreshAt",
-          "expiresAt"
-        ],
+        "required": ["token", "issuedAt", "refreshAt", "expiresAt"],
         "additionalProperties": false
       },
       "ManualCheckin": {
@@ -2950,9 +2739,7 @@
             "maxLength": 500
           }
         },
-        "required": [
-          "reason"
-        ]
+        "required": ["reason"]
       },
       "UndoCheckinResult": {
         "type": "object",
@@ -2963,19 +2750,10 @@
           },
           "status": {
             "type": "string",
-            "enum": [
-              "booked",
-              "attended",
-              "cancelled",
-              "late_cancel",
-              "no_show"
-            ]
+            "enum": ["booked", "attended", "cancelled", "late_cancel", "no_show"]
           }
         },
-        "required": [
-          "bookingId",
-          "status"
-        ],
+        "required": ["bookingId", "status"],
         "additionalProperties": false
       },
       "Roster": {
@@ -3033,13 +2811,7 @@
                 },
                 "status": {
                   "type": "string",
-                  "enum": [
-                    "waiting",
-                    "offered",
-                    "accepted",
-                    "expired",
-                    "cancelled"
-                  ]
+                  "enum": ["waiting", "offered", "accepted", "expired", "cancelled"]
                 },
                 "position": {
                   "nullable": true,
@@ -3048,14 +2820,7 @@
                   "maximum": 9007199254740991
                 }
               },
-              "required": [
-                "id",
-                "userId",
-                "firstName",
-                "lastName",
-                "status",
-                "position"
-              ],
+              "required": ["id", "userId", "firstName", "lastName", "status", "position"],
               "additionalProperties": false
             }
           }
@@ -3097,13 +2862,7 @@
           },
           "status": {
             "type": "string",
-            "enum": [
-              "booked",
-              "attended",
-              "cancelled",
-              "late_cancel",
-              "no_show"
-            ]
+            "enum": ["booked", "attended", "cancelled", "late_cancel", "no_show"]
           },
           "checkedInAt": {
             "nullable": true,
@@ -3113,11 +2872,7 @@
           "checkinMethod": {
             "nullable": true,
             "type": "string",
-            "enum": [
-              "qr",
-              "manual",
-              "qr_staff_scan"
-            ]
+            "enum": ["qr", "manual", "qr_staff_scan"]
           },
           "visitsInStudio": {
             "type": "integer",
@@ -3156,10 +2911,7 @@
             "maxLength": 80
           }
         },
-        "required": [
-          "branchId",
-          "name"
-        ]
+        "required": ["branchId", "name"]
       },
       "KioskPairingCode": {
         "type": "object",
@@ -3176,11 +2928,7 @@
             "format": "date-time"
           }
         },
-        "required": [
-          "device",
-          "pairingCode",
-          "pairingExpiresAt"
-        ],
+        "required": ["device", "pairingCode", "pairingExpiresAt"],
         "additionalProperties": false
       },
       "KioskDevice": {
@@ -3249,9 +2997,7 @@
             "pattern": "^\\d{6}$"
           }
         },
-        "required": [
-          "code"
-        ]
+        "required": ["code"]
       },
       "KioskPairResult": {
         "type": "object",
@@ -3263,10 +3009,7 @@
             "$ref": "#/components/schemas/KioskInfo"
           }
         },
-        "required": [
-          "deviceToken",
-          "kiosk"
-        ],
+        "required": ["deviceToken", "kiosk"],
         "additionalProperties": false
       },
       "KioskInfo": {
@@ -3291,10 +3034,7 @@
           },
           "checkinMode": {
             "type": "string",
-            "enum": [
-              "kiosk_qr",
-              "client_qr"
-            ]
+            "enum": ["kiosk_qr", "client_qr"]
           },
           "qrRotateSec": {
             "type": "integer",
@@ -3335,11 +3075,7 @@
           },
           "method": {
             "type": "string",
-            "enum": [
-              "qr",
-              "manual",
-              "qr_staff_scan"
-            ]
+            "enum": ["qr", "manual", "qr_staff_scan"]
           },
           "at": {
             "type": "string",
@@ -3366,9 +3102,7 @@
             "maxLength": 400
           }
         },
-        "required": [
-          "token"
-        ]
+        "required": ["token"]
       },
       "MembershipType": {
         "type": "object",
@@ -3420,10 +3154,7 @@
           },
           "activation": {
             "type": "string",
-            "enum": [
-              "on_purchase",
-              "on_first_visit"
-            ]
+            "enum": ["on_purchase", "on_first_visit"]
           },
           "isTrial": {
             "type": "boolean"
@@ -3510,13 +3241,7 @@
           },
           "status": {
             "type": "string",
-            "enum": [
-              "pending_activation",
-              "active",
-              "frozen",
-              "expired",
-              "cancelled"
-            ]
+            "enum": ["pending_activation", "active", "frozen", "expired", "cancelled"]
           },
           "frozenFrom": {
             "nullable": true,
@@ -3633,11 +3358,7 @@
                 "type": "string"
               }
             },
-            "required": [
-              "startsAt",
-              "classTypeNameRu",
-              "classTypeNameKk"
-            ],
+            "required": ["startsAt", "classTypeNameRu", "classTypeNameKk"],
             "additionalProperties": false
           }
         },
@@ -3663,9 +3384,7 @@
             "maximum": 365
           }
         },
-        "required": [
-          "days"
-        ]
+        "required": ["days"]
       },
       "IssueMembership": {
         "type": "object",
@@ -3683,10 +3402,7 @@
             "maxLength": 500
           }
         },
-        "required": [
-          "userId",
-          "typeId"
-        ]
+        "required": ["userId", "typeId"]
       },
       "ManualAdjust": {
         "type": "object",
@@ -3702,10 +3418,7 @@
             "maxLength": 500
           }
         },
-        "required": [
-          "deltaVisits",
-          "comment"
-        ]
+        "required": ["deltaVisits", "comment"]
       },
       "Notification": {
         "type": "object",
@@ -3743,16 +3456,7 @@
             "format": "date-time"
           }
         },
-        "required": [
-          "id",
-          "type",
-          "title",
-          "body",
-          "data",
-          "sentAt",
-          "readAt",
-          "createdAt"
-        ],
+        "required": ["id", "type", "title", "body", "data", "sentAt", "readAt", "createdAt"],
         "additionalProperties": false
       },
       "PushTokenRequest": {
@@ -3765,17 +3469,10 @@
           },
           "platform": {
             "type": "string",
-            "enum": [
-              "ios",
-              "android",
-              "web"
-            ]
+            "enum": ["ios", "android", "web"]
           }
         },
-        "required": [
-          "token",
-          "platform"
-        ]
+        "required": ["token", "platform"]
       },
       "SessionDetail": {
         "type": "object",
@@ -3827,11 +3524,7 @@
           },
           "status": {
             "type": "string",
-            "enum": [
-              "scheduled",
-              "cancelled",
-              "completed"
-            ]
+            "enum": ["scheduled", "cancelled", "completed"]
           },
           "classType": {
             "type": "object",
@@ -3911,14 +3604,7 @@
                 "type": "string"
               }
             },
-            "required": [
-              "id",
-              "firstName",
-              "lastName",
-              "photoUrl",
-              "bioRu",
-              "bioKk"
-            ],
+            "required": ["id", "firstName", "lastName", "photoUrl", "bioRu", "bioKk"],
             "additionalProperties": false
           },
           "room": {
@@ -3932,10 +3618,7 @@
                 "type": "string"
               }
             },
-            "required": [
-              "id",
-              "name"
-            ],
+            "required": ["id", "name"],
             "additionalProperties": false
           },
           "myBookingId": {
@@ -3967,12 +3650,7 @@
                 "maximum": 9007199254740991
               }
             },
-            "required": [
-              "id",
-              "nameRu",
-              "nameKk",
-              "visitsLeft"
-            ],
+            "required": ["id", "nameRu", "nameKk", "visitsLeft"],
             "additionalProperties": false
           },
           "myWaitlistEntryId": {
@@ -4038,13 +3716,7 @@
             "maxLength": 40
           }
         },
-        "required": [
-          "classTypeId",
-          "trainerId",
-          "roomId",
-          "startsAt",
-          "durationMin"
-        ]
+        "required": ["classTypeId", "trainerId", "roomId", "startsAt", "durationMin"]
       },
       "UpdateSession": {
         "type": "object",
@@ -4088,9 +3760,7 @@
             "maxLength": 500
           }
         },
-        "required": [
-          "reason"
-        ]
+        "required": ["reason"]
       },
       "ScheduleTemplate": {
         "type": "object",
@@ -4302,10 +3972,7 @@
           "checkin_mode": {
             "default": "kiosk_qr",
             "type": "string",
-            "enum": [
-              "kiosk_qr",
-              "client_qr"
-            ]
+            "enum": ["kiosk_qr", "client_qr"]
           },
           "checkin_rate_limit_per_min": {
             "default": 10,
@@ -4411,21 +4078,12 @@
           "altegio_mode": {
             "default": "off",
             "type": "string",
-            "enum": [
-              "import",
-              "mirror",
-              "off"
-            ]
+            "enum": ["import", "mirror", "off"]
           },
           "payment_provider": {
             "default": "mock",
             "type": "string",
-            "enum": [
-              "mock",
-              "kaspi_manual",
-              "kaspi_direct",
-              "kaspi_integrator"
-            ]
+            "enum": ["mock", "kaspi_manual", "kaspi_direct", "kaspi_integrator"]
           }
         },
         "required": [
@@ -4528,10 +4186,7 @@
           "checkin_mode": {
             "default": "kiosk_qr",
             "type": "string",
-            "enum": [
-              "kiosk_qr",
-              "client_qr"
-            ]
+            "enum": ["kiosk_qr", "client_qr"]
           },
           "checkin_rate_limit_per_min": {
             "default": 10,
@@ -4637,21 +4292,12 @@
           "altegio_mode": {
             "default": "off",
             "type": "string",
-            "enum": [
-              "import",
-              "mirror",
-              "off"
-            ]
+            "enum": ["import", "mirror", "off"]
           },
           "payment_provider": {
             "default": "mock",
             "type": "string",
-            "enum": [
-              "mock",
-              "kaspi_manual",
-              "kaspi_direct",
-              "kaspi_integrator"
-            ]
+            "enum": ["mock", "kaspi_manual", "kaspi_direct", "kaspi_integrator"]
           }
         }
       },
@@ -4668,13 +4314,7 @@
           },
           "status": {
             "type": "string",
-            "enum": [
-              "waiting",
-              "offered",
-              "accepted",
-              "expired",
-              "cancelled"
-            ]
+            "enum": ["waiting", "offered", "accepted", "expired", "cancelled"]
           },
           "position": {
             "nullable": true,
@@ -4692,14 +4332,7 @@
             "format": "date-time"
           }
         },
-        "required": [
-          "id",
-          "sessionId",
-          "status",
-          "position",
-          "offeredUntil",
-          "createdAt"
-        ],
+        "required": ["id", "sessionId", "status", "position", "offeredUntil", "createdAt"],
         "additionalProperties": false
       }
     }
