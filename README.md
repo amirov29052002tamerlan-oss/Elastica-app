@@ -47,7 +47,23 @@ The seed creates 1 branch, 2 rooms, 2 trainers, 4 class types, 6 membership type
 from 7 days ago to 14 days ahead, and 20 clients (14 with passes in different states, bookings,
 check-ins and a full class with a waitlist). Staff phones: owner `+77000000001`, admin `+77000000002`,
 trainers `+77000000011`, `+77000000012`; clients `+77010000001`…`+77010000020`.
-Kiosk device token: `demo-kiosk-token-change-me`. The seed refuses to run with `NODE_ENV=production`.
+Kiosk: a paired device with token `demo-kiosk-token-change-me`, and a second one waiting for
+pairing code `000000` (valid for 7 days after the seed). The seed refuses to run with `NODE_ENV=production`.
+
+### Kiosk and QR check-in (stage 2)
+
+1. An admin adds a tablet: `POST /kiosk-devices` returns a one-time 6-digit code (10 minutes).
+2. Open `/kiosk` in the admin app on the tablet and type the code. The tablet stores its device
+   token and gets a new QR every `qr_rotate_sec` over WebSocket (`/ws`, namespace `/kiosk`).
+3. The client app sends the scanned text to `POST /checkins/scan`. Error codes: `QR_INVALID`,
+   `QR_EXPIRED`, `NO_BOOKING` (with classes to book in `details.bookable`), `CHECKIN_TOO_EARLY`,
+   `CHECKIN_CLOSED`, `ALREADY_CHECKED_IN`, `MEMBERSHIP_FROZEN`, `MEMBERSHIP_EXPIRED`,
+   `OUT_OF_GEOFENCE`, `RATE_LIMITED`.
+4. Staff: `POST /bookings/:id/checkin` (trainer for own classes, admin), `POST /bookings/:id/checkin/undo`
+   (admin), `GET /sessions/:id/roster`.
+
+Realtime (socket.io, path `/ws`): `/live` seat counters (public), `/kiosk` (device token),
+`/staff` roster updates (access token). See `packages/shared/src/schemas/checkins.ts`.
 
 ### Object storage
 

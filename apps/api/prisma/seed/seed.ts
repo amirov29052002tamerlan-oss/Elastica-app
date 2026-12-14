@@ -24,6 +24,8 @@ import {
 
 const DAY = 24 * 60 * 60 * 1000;
 export const DEMO_KIOSK_TOKEN = 'demo-kiosk-token-change-me';
+/** One-time code to pair a tablet on /kiosk in development, valid for a week after the seed. */
+export const DEMO_KIOSK_PAIRING_CODE = '000000';
 const PAST_DAYS = 7;
 const AHEAD_DAYS = 14;
 
@@ -120,6 +122,16 @@ export async function seed(
       branchId: branch.id,
       name: 'Планшет на стойке',
       deviceTokenHash: sha256(DEMO_KIOSK_TOKEN),
+      pairedAt: now,
+    },
+  });
+  await prisma.kioskDevice.create({
+    data: {
+      branchId: branch.id,
+      name: 'Планшет (для привязки)',
+      deviceTokenHash: sha256(randomBytes(32).toString('base64url')),
+      pairingCodeHash: sha256(`pair:${DEMO_KIOSK_PAIRING_CODE}`),
+      pairingExpiresAt: new Date(now.getTime() + 7 * DAY),
     },
   });
 

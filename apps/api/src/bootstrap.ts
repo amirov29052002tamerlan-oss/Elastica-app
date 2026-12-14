@@ -1,5 +1,6 @@
 import type { INestApplication } from '@nestjs/common';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import { RedisIoAdapter } from './common/realtime/redis-io.adapter.js';
 import { openApiComponents } from './common/zod/zod.js';
 import { ENV, type Env } from './config/env.js';
 
@@ -8,6 +9,7 @@ export function configureApp(app: INestApplication) {
   const env = app.get<Env>(ENV);
   app.enableCors({ origin: env.CORS_ORIGINS, credentials: true });
   app.enableShutdownHooks();
+  app.useWebSocketAdapter(new RedisIoAdapter(app));
 
   const document = buildOpenApi(app);
   SwaggerModule.setup('docs', app, document, { jsonDocumentUrl: 'docs/openapi.json' });
@@ -20,6 +22,7 @@ export function buildOpenApi(app: INestApplication) {
     .setTitle('Elastica API')
     .setVersion('0.0.0')
     .addBearerAuth()
+    .addApiKey({ type: 'apiKey', in: 'header', name: 'X-Kiosk-Token' }, 'kiosk')
     .addGlobalParameters({
       name: 'Idempotency-Key',
       in: 'header',

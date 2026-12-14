@@ -1491,6 +1491,613 @@
         ],
         "tags": ["waitlist"]
       }
+    },
+    "/checkins/scan": {
+      "post": {
+        "operationId": "checkinsScan",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional on mutating requests: a repeated request with the same key replays the first response",
+            "schema": {}
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CheckinScan"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckinResult"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": ["checkins"]
+      }
+    },
+    "/me/checkin-qr": {
+      "get": {
+        "operationId": "checkinsMyQr",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional on mutating requests: a repeated request with the same key replays the first response",
+            "schema": {}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QrToken"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": ["checkins"]
+      }
+    },
+    "/bookings/{id}/checkin": {
+      "post": {
+        "operationId": "checkinsManual",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional on mutating requests: a repeated request with the same key replays the first response",
+            "schema": {}
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ManualCheckin"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckinResult"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": ["checkins"]
+      }
+    },
+    "/bookings/{id}/checkin/undo": {
+      "post": {
+        "operationId": "checkinsUndo",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional on mutating requests: a repeated request with the same key replays the first response",
+            "schema": {}
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UndoCheckin"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UndoCheckinResult"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": ["checkins"]
+      }
+    },
+    "/sessions/{id}/roster": {
+      "get": {
+        "operationId": "checkinsRoster",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional on mutating requests: a repeated request with the same key replays the first response",
+            "schema": {}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Roster"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": ["checkins"]
+      }
+    },
+    "/kiosk-devices": {
+      "post": {
+        "operationId": "kioskCreate",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional on mutating requests: a repeated request with the same key replays the first response",
+            "schema": {}
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateKioskDevice"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KioskPairingCode"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": ["kiosk"]
+      },
+      "get": {
+        "operationId": "kioskList",
+        "parameters": [
+          {
+            "name": "branchId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional on mutating requests: a repeated request with the same key replays the first response",
+            "schema": {}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/KioskDevice"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": ["kiosk"]
+      }
+    },
+    "/kiosk-devices/{id}/pairing-code": {
+      "post": {
+        "operationId": "kioskPairingCode",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional on mutating requests: a repeated request with the same key replays the first response",
+            "schema": {}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KioskPairingCode"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": ["kiosk"]
+      }
+    },
+    "/kiosk-devices/{id}/revoke": {
+      "post": {
+        "operationId": "kioskRevoke",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional on mutating requests: a repeated request with the same key replays the first response",
+            "schema": {}
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RevokeKioskDevice"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KioskDevice"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": ["kiosk"]
+      }
+    },
+    "/kiosk/pair": {
+      "post": {
+        "operationId": "kioskPair",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional on mutating requests: a repeated request with the same key replays the first response",
+            "schema": {}
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KioskPairRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KioskPairResult"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["kiosk"]
+      }
+    },
+    "/kiosk/me": {
+      "get": {
+        "operationId": "kioskMe",
+        "parameters": [
+          {
+            "name": "X-Kiosk-Token",
+            "in": "header",
+            "description": "Device token from /kiosk/pair",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional on mutating requests: a repeated request with the same key replays the first response",
+            "schema": {}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KioskInfo"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "kiosk": []
+          }
+        ],
+        "tags": ["kiosk"]
+      }
+    },
+    "/kiosk/qr": {
+      "get": {
+        "operationId": "kioskQr",
+        "parameters": [
+          {
+            "name": "X-Kiosk-Token",
+            "in": "header",
+            "description": "Device token from /kiosk/pair",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional on mutating requests: a repeated request with the same key replays the first response",
+            "schema": {}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QrToken"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "kiosk": []
+          }
+        ],
+        "tags": ["kiosk"]
+      }
+    },
+    "/kiosk/checkins": {
+      "get": {
+        "operationId": "kioskFeed",
+        "parameters": [
+          {
+            "name": "X-Kiosk-Token",
+            "in": "header",
+            "description": "Device token from /kiosk/pair",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional on mutating requests: a repeated request with the same key replays the first response",
+            "schema": {}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/KioskCheckin"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "kiosk": []
+          }
+        ],
+        "tags": ["kiosk"]
+      }
+    },
+    "/kiosk/scan": {
+      "post": {
+        "operationId": "kioskStaffScan",
+        "parameters": [
+          {
+            "name": "X-Kiosk-Token",
+            "in": "header",
+            "description": "Device token from /kiosk/pair",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional on mutating requests: a repeated request with the same key replays the first response",
+            "schema": {}
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StaffScan"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckinResult"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "kiosk": []
+          }
+        ],
+        "tags": ["kiosk"]
+      }
     }
   },
   "info": {
@@ -1507,6 +2114,11 @@
         "scheme": "bearer",
         "bearerFormat": "JWT",
         "type": "http"
+      },
+      "kiosk": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-Kiosk-Token"
       }
     },
     "schemas": {
@@ -1991,6 +2603,506 @@
           "myBookingId"
         ],
         "additionalProperties": false
+      },
+      "CheckinScan": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 400
+          },
+          "lat": {
+            "type": "number",
+            "minimum": -90,
+            "maximum": 90
+          },
+          "lng": {
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180
+          }
+        },
+        "required": ["token"]
+      },
+      "CheckinResult": {
+        "type": "object",
+        "properties": {
+          "checkinId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "bookingId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "method": {
+            "type": "string",
+            "enum": ["qr", "manual", "qr_staff_scan"]
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "session": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "startsAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "classTypeNameRu": {
+                "type": "string"
+              },
+              "classTypeNameKk": {
+                "type": "string"
+              }
+            },
+            "required": ["id", "startsAt", "classTypeNameRu", "classTypeNameKk"],
+            "additionalProperties": false
+          },
+          "membership": {
+            "nullable": true,
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "visitsTotal": {
+                "nullable": true,
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "visitsLeft": {
+                "nullable": true,
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "reserved": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": ["id", "visitsTotal", "visitsLeft", "reserved"],
+            "additionalProperties": false
+          }
+        },
+        "required": ["checkinId", "bookingId", "method", "at", "session", "membership"],
+        "additionalProperties": false
+      },
+      "QrToken": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string"
+          },
+          "issuedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "refreshAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": ["token", "issuedAt", "refreshAt", "expiresAt"],
+        "additionalProperties": false
+      },
+      "ManualCheckin": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 500
+          }
+        }
+      },
+      "UndoCheckin": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 500
+          }
+        },
+        "required": ["reason"]
+      },
+      "UndoCheckinResult": {
+        "type": "object",
+        "properties": {
+          "bookingId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["booked", "attended", "cancelled", "late_cancel", "no_show"]
+          }
+        },
+        "required": ["bookingId", "status"],
+        "additionalProperties": false
+      },
+      "Roster": {
+        "type": "object",
+        "properties": {
+          "sessionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "startsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "capacity": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "classTypeNameRu": {
+            "type": "string"
+          },
+          "classTypeNameKk": {
+            "type": "string"
+          },
+          "entries": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RosterEntry"
+            }
+          },
+          "waitlist": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "userId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "firstName": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "lastName": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": ["waiting", "offered", "accepted", "expired", "cancelled"]
+                },
+                "position": {
+                  "nullable": true,
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": ["id", "userId", "firstName", "lastName", "status", "position"],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "sessionId",
+          "startsAt",
+          "endsAt",
+          "capacity",
+          "classTypeNameRu",
+          "classTypeNameKk",
+          "entries",
+          "waitlist"
+        ],
+        "additionalProperties": false
+      },
+      "RosterEntry": {
+        "type": "object",
+        "properties": {
+          "bookingId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "userId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "firstName": {
+            "nullable": true,
+            "type": "string"
+          },
+          "lastName": {
+            "nullable": true,
+            "type": "string"
+          },
+          "phone": {
+            "nullable": true,
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["booked", "attended", "cancelled", "late_cancel", "no_show"]
+          },
+          "checkedInAt": {
+            "nullable": true,
+            "type": "string",
+            "format": "date-time"
+          },
+          "checkinMethod": {
+            "nullable": true,
+            "type": "string",
+            "enum": ["qr", "manual", "qr_staff_scan"]
+          },
+          "visitsInStudio": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "membershipName": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "bookingId",
+          "userId",
+          "firstName",
+          "lastName",
+          "phone",
+          "status",
+          "checkedInAt",
+          "checkinMethod",
+          "visitsInStudio",
+          "membershipName"
+        ],
+        "additionalProperties": false
+      },
+      "CreateKioskDevice": {
+        "type": "object",
+        "properties": {
+          "branchId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          }
+        },
+        "required": ["branchId", "name"]
+      },
+      "KioskPairingCode": {
+        "type": "object",
+        "properties": {
+          "device": {
+            "$ref": "#/components/schemas/KioskDevice"
+          },
+          "pairingCode": {
+            "type": "string",
+            "pattern": "^\\d{6}$"
+          },
+          "pairingExpiresAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": ["device", "pairingCode", "pairingExpiresAt"],
+        "additionalProperties": false
+      },
+      "KioskDevice": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "branchId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "pairedAt": {
+            "nullable": true,
+            "type": "string",
+            "format": "date-time"
+          },
+          "lastSeenAt": {
+            "nullable": true,
+            "type": "string",
+            "format": "date-time"
+          },
+          "pairingExpiresAt": {
+            "nullable": true,
+            "type": "string",
+            "format": "date-time"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "branchId",
+          "name",
+          "isActive",
+          "pairedAt",
+          "lastSeenAt",
+          "pairingExpiresAt",
+          "createdAt"
+        ],
+        "additionalProperties": false
+      },
+      "RevokeKioskDevice": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 500
+          }
+        }
+      },
+      "KioskPairRequest": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "pattern": "^\\d{6}$"
+          }
+        },
+        "required": ["code"]
+      },
+      "KioskPairResult": {
+        "type": "object",
+        "properties": {
+          "deviceToken": {
+            "type": "string"
+          },
+          "kiosk": {
+            "$ref": "#/components/schemas/KioskInfo"
+          }
+        },
+        "required": ["deviceToken", "kiosk"],
+        "additionalProperties": false
+      },
+      "KioskInfo": {
+        "type": "object",
+        "properties": {
+          "deviceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "deviceName": {
+            "type": "string"
+          },
+          "branchId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "branchName": {
+            "type": "string"
+          },
+          "timezone": {
+            "type": "string"
+          },
+          "checkinMode": {
+            "type": "string",
+            "enum": ["kiosk_qr", "client_qr"]
+          },
+          "qrRotateSec": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "deviceId",
+          "deviceName",
+          "branchId",
+          "branchName",
+          "timezone",
+          "checkinMode",
+          "qrRotateSec"
+        ],
+        "additionalProperties": false
+      },
+      "KioskCheckin": {
+        "type": "object",
+        "properties": {
+          "checkinId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "classTypeNameRu": {
+            "type": "string"
+          },
+          "classTypeNameKk": {
+            "type": "string"
+          },
+          "sessionStartsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "method": {
+            "type": "string",
+            "enum": ["qr", "manual", "qr_staff_scan"]
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "checkinId",
+          "displayName",
+          "classTypeNameRu",
+          "classTypeNameKk",
+          "sessionStartsAt",
+          "method",
+          "at"
+        ],
+        "additionalProperties": false
+      },
+      "StaffScan": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 400
+          }
+        },
+        "required": ["token"]
       },
       "MembershipType": {
         "type": "object",

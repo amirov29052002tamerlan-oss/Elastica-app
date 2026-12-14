@@ -14,6 +14,7 @@ import { AltegioModule } from './modules/integrations/altegio/altegio.module.js'
 import { JobsModule } from './modules/jobs/jobs.module.js';
 import { MembershipsModule } from './modules/memberships/memberships.module.js';
 import { NotificationsModule } from './modules/notifications/notifications.module.js';
+import { RealtimeModule } from './modules/realtime/realtime.module.js';
 import { PaymentsModule } from './modules/payments/payments.module.js';
 import { ReportsModule } from './modules/reports/reports.module.js';
 import { ScheduleModule } from './modules/schedule/schedule.module.js';
@@ -42,6 +43,7 @@ class ClockModule {}
     BookingsModule,
     WaitlistModule,
     CheckinsModule,
+    RealtimeModule,
     PaymentsModule,
     ReportsModule,
     AltegioModule,

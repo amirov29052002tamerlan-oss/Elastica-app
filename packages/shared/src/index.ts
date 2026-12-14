@@ -7,3 +7,4 @@ export * from './theme/tokens.js';
 export * from './schemas/common.js';
 export * from './i18n/index.js';
 export * from './schemas/api.js';
+export * from './schemas/checkins.js';

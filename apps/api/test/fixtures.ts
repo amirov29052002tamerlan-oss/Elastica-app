@@ -1,4 +1,4 @@
-import { randomInt } from 'node:crypto';
+import { randomBytes, randomInt } from 'node:crypto';
 import type { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import type { Role, Settings } from '@elastica/shared';
@@ -6,6 +6,7 @@ import type { Prisma } from '../src/generated/prisma/client.js';
 import { AppModule } from '../src/app.module.js';
 import { configureApp } from '../src/bootstrap.js';
 import { Clock } from '../src/common/clock.js';
+import { encryptSecret, sha256 } from '../src/common/crypto.js';
 import { MembershipsService } from '../src/modules/memberships/memberships.service.js';
 import { TokensService } from '../src/modules/auth/tokens.service.js';
 import { type MockPushSender, PushSender } from '../src/modules/notifications/push-sender.js';
@@ -88,7 +89,7 @@ export async function tokenFor(t: TestApp, user: { id: string; roles: Role[] }) 
 export async function makeWorld(t: TestApp) {
   const { prisma } = t;
   const branch = await prisma.branch.create({
-    data: { name: `Test ${phoneSeq}`, qrSecretEnc: TEST_QR_KEY },
+    data: { name: `Test ${phoneSeq}`, qrSecretEnc: encryptSecret(randomBytes(32), TEST_QR_KEY) },
   });
   const room = await prisma.room.create({
     data: { branchId: branch.id, name: 'Зал', defaultCapacity: 10 },
@@ -167,6 +168,15 @@ export async function makeWorld(t: TestApp) {
 }
 
 export type World = Awaited<ReturnType<typeof makeWorld>>;
+
+/** A paired kiosk tablet of the branch with a known device token. */
+export async function makeKiosk(t: TestApp, branchId: string) {
+  const token = randomBytes(24).toString('base64url');
+  const device = await t.prisma.kioskDevice.create({
+    data: { branchId, name: 'Стойка', deviceTokenHash: sha256(token), pairedAt: t.clock.now() },
+  });
+  return { device, token };
+}
 
 export async function giveMembership(t: TestApp, userId: string, typeId: string, at?: Date) {
   return t.prisma.$transaction((tx) =>

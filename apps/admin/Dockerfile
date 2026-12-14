@@ -6,7 +6,7 @@ ARG NEXT_PUBLIC_API_URL=http://api.localhost
 ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL NEXT_TELEMETRY_DISABLED=1
 COPY . .
 RUN pnpm install --frozen-lockfile --filter @elastica/admin...
-RUN pnpm --filter @elastica/shared build && pnpm --filter @elastica/admin build
+RUN pnpm --filter "@elastica/admin^..." build && pnpm --filter @elastica/admin build
 
 FROM node:22-alpine
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PORT=3001 HOSTNAME=0.0.0.0
