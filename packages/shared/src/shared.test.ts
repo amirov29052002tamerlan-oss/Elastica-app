@@ -5,10 +5,12 @@ import {
   contrastRatio,
   formatKzt,
   isoWeekday,
+  liveWatchSchema,
   palette,
   phoneSchema,
   resolveSettings,
   resources,
+  shortName,
   zonedDate,
   zonedTimeToUtc,
 } from './index.js';
@@ -96,5 +98,24 @@ describe('theme', () => {
     expect(contrastRatio(c.text, c.background)).toBeGreaterThanOrEqual(4.5);
     expect(contrastRatio(c.textMuted, c.background)).toBeGreaterThanOrEqual(4.5);
     expect(contrastRatio(c.accentText, c.accent)).toBeGreaterThanOrEqual(4.5);
+  });
+});
+
+describe('check-in', () => {
+  it('kiosk shows the first name and the last-name initial only', () => {
+    expect(shortName('Анна', 'Ким')).toBe('Анна К.');
+    expect(shortName('Әсел', 'әлиева')).toBe('Әсел Ә.');
+    expect(shortName('Анна', null)).toBe('Анна');
+    expect(shortName(null, 'Ким')).toBe('К.');
+    expect(shortName(' ', null)).toBe('—');
+  });
+
+  it('live watch needs session ids or a branch day', () => {
+    expect(liveWatchSchema.safeParse({}).success).toBe(false);
+    expect(liveWatchSchema.safeParse({ branchId: crypto.randomUUID() }).success).toBe(false);
+    expect(
+      liveWatchSchema.safeParse({ branchId: crypto.randomUUID(), date: '2026-12-14' }).success,
+    ).toBe(true);
+    expect(liveWatchSchema.safeParse({ sessionIds: [crypto.randomUUID()] }).success).toBe(true);
   });
 });

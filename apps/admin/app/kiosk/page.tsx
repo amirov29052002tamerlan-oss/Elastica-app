@@ -1,11 +1,10 @@
-// Stage 2: full-screen kiosk with rotating HMAC QR and a feed of recent check-ins.
+import type { Metadata } from 'next';
+import { KioskApp } from './kiosk-app';
+
+export const metadata: Metadata = { title: 'Elastica — киоск' };
+
+// Full-screen page for the tablet at the front desk (CLAUDE.md, «QR-отметка посещения»).
+// Not behind staff sign-in: the tablet pairs with a one-time code and then uses its own token.
 export default function KioskPage() {
-  return (
-    <main className="flex min-h-dvh flex-col items-center justify-center gap-6 bg-surface p-8">
-      <div className="flex size-72 items-center justify-center rounded-xl border-2 border-dashed border-border text-muted">
-        QR
-      </div>
-      <p className="text-xl font-medium">Elastica</p>
-    </main>
-  );
+  return <KioskApp />;
 }
