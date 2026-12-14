@@ -195,7 +195,7 @@ function Catalog({ fitFor, onShowAll }: { fitFor?: string; onShowAll: () => void
           : t('common.visits', { count: m.visitsCount })}{' '}
         · {t('common.days', { count: m.validityDays })}
       </T>
-      {m.pricePerVisitKzt !== null ? (
+      {m.pricePerVisitKzt !== null && m.visitsCount !== 1 ? (
         <T color="accent" bold>
           {t('catalog.perVisit', { price: formatKzt(m.pricePerVisitKzt, locale) })}
         </T>
