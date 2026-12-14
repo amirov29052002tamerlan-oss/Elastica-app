@@ -10,6 +10,7 @@ import { AuthModule } from './modules/auth/auth.module.js';
 import { BookingsModule } from './modules/bookings/bookings.module.js';
 import { CheckinsModule } from './modules/checkins/checkins.module.js';
 import { ClientsModule } from './modules/clients/clients.module.js';
+import { ContentModule } from './modules/content/content.module.js';
 import { AltegioModule } from './modules/integrations/altegio/altegio.module.js';
 import { JobsModule } from './modules/jobs/jobs.module.js';
 import { MembershipsModule } from './modules/memberships/memberships.module.js';
@@ -37,6 +38,7 @@ class ClockModule {}
     NotificationsModule,
     AuthModule,
     ClientsModule,
+    ContentModule,
     StaffModule,
     MembershipsModule,
     ScheduleModule,

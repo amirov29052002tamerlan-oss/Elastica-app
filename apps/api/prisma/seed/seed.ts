@@ -115,7 +115,16 @@ export async function seed(
     ),
   );
   await prisma.setting.createMany({
-    data: Object.entries(DEFAULT_SETTINGS).map(([key, value]) => ({ key, value })),
+    data: Object.entries({
+      ...DEFAULT_SETTINGS,
+      // demo contacts, replaced by the studio's real ones in the admin
+      studio_contacts: {
+        phone: '+77001234567',
+        whatsapp: '+77001234567',
+        instagram: 'elastica.studio',
+        two_gis_url: 'https://2gis.kz/almaty',
+      },
+    }).map(([key, value]) => ({ key, value })),
   });
   await prisma.kioskDevice.create({
     data: {

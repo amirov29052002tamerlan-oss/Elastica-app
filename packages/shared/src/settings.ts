@@ -44,6 +44,16 @@ export const settingsSchema = z.object({
   otp_resend_sec: z.number().int().min(0).default(60),
   otp_max_per_hour: z.number().int().min(1).default(5),
 
+  /** Shown in the app profile («Связь со студией»). Filled in the admin. */
+  studio_contacts: z
+    .object({
+      phone: z.string().nullable().default(null),
+      whatsapp: z.string().nullable().default(null),
+      instagram: z.string().nullable().default(null),
+      two_gis_url: z.string().nullable().default(null),
+    })
+    .default({ phone: null, whatsapp: null, instagram: null, two_gis_url: null }),
+
   altegio_mode: z.enum(['import', 'mirror', 'off']).default('off'),
   payment_provider: z
     .enum(['mock', 'kaspi_manual', 'kaspi_direct', 'kaspi_integrator'])

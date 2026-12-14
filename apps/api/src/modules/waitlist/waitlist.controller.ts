@@ -9,7 +9,7 @@ import {
   Post,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
-import { bookingSchema, waitlistEntrySchema } from '@elastica/shared';
+import { bookingSchema, myWaitlistEntrySchema, waitlistEntrySchema } from '@elastica/shared';
 import { type AuthUser, CurrentUser } from '../../common/auth/auth-user.js';
 import { ApiIdParam, ApiZodResponse } from '../../common/zod/zod.js';
 import { WaitlistService } from './waitlist.service.js';
@@ -42,7 +42,7 @@ export class WaitlistController {
   }
 
   @Get('me/waitlist')
-  @ApiZodResponse(waitlistEntrySchema.array())
+  @ApiZodResponse(myWaitlistEntrySchema.array())
   mine(@CurrentUser() user: AuthUser) {
     return this.waitlist.mine(user.id);
   }

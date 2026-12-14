@@ -30,8 +30,8 @@ import { SettingsService } from '../settings/settings.service.js';
 import { SeatEvents } from './seat-events.js';
 import { seatsTaken } from './seats.js';
 
-const sessionInclude = {
-  classType: true,
+export const sessionInclude = {
+  classType: { include: { goals: { select: { goal: { select: { code: true } } } } } },
   trainer: { include: { user: { select: { firstName: true, lastName: true } } } },
   room: { select: { id: true, name: true } },
   _count: {
@@ -67,6 +67,7 @@ export function toSessionDto(s: SessionRow, held: number, myBookingId: string | 
       nameKk: s.classType.nameKk,
       color: s.classType.color,
       imageUrl: s.classType.imageUrl,
+      goals: s.classType.goals.map((g) => g.goal.code),
     },
     trainer: {
       id: s.trainer.id,

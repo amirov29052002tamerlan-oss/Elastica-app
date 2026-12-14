@@ -149,6 +149,8 @@ export const sessionSchema = z
       nameKk: z.string(),
       color: z.string(),
       imageUrl: z.string().nullable(),
+      /** Goal codes this class type serves: the app shows «Подходит вам» on a match. */
+      goals: z.array(z.string()),
     }),
     trainer: z.object({
       id: uuidSchema,
@@ -320,6 +322,10 @@ export const waitlistEntrySchema = z
   .meta({ id: 'WaitlistEntry' });
 export type WaitlistEntryDto = z.infer<typeof waitlistEntrySchema>;
 
+export const myWaitlistEntrySchema = waitlistEntrySchema
+  .extend({ session: sessionSchema })
+  .meta({ id: 'MyWaitlistEntry' });
+
 // ---------- memberships ----------
 
 export const membershipTypeSchema = z
@@ -418,3 +424,117 @@ export const notificationSchema = z
     createdAt: isoDateTime,
   })
   .meta({ id: 'Notification' });
+
+// ---------- app (stage 3): public config, content, catalogs, client stats ----------
+
+export const LEGAL_KINDS = ['pd_consent', 'studio_rules', 'privacy', 'offer'] as const;
+export type LegalKind = (typeof LEGAL_KINDS)[number];
+
+export const studioContactsSchema = z
+  .object({
+    phone: z.string().nullable(),
+    whatsapp: z.string().nullable(),
+    instagram: z.string().nullable(),
+    twoGisUrl: z.string().nullable(),
+  })
+  .meta({ id: 'StudioContacts' });
+
+export const appBranchSchema = z
+  .object({
+    id: uuidSchema,
+    name: z.string(),
+    address: z.string().nullable(),
+    timezone: z.string(),
+    lat: z.number().nullable(),
+    lng: z.number().nullable(),
+  })
+  .meta({ id: 'AppBranch' });
+
+/** The part of the settings the client app needs. Everything else stays staff-only. */
+export const appConfigSchema = z
+  .object({
+    timezone: z.string(),
+    bookingWindowDays: z.number().int(),
+    bookingCloseMinutes: z.number().int(),
+    freeCancelHours: z.number(),
+    lateCancelBurns: z.boolean(),
+    checkinOpenMin: z.number().int(),
+    checkinCloseMin: z.number().int(),
+    checkinMode: z.enum(['kiosk_qr', 'client_qr']),
+    geoCheckEnabled: z.boolean(),
+    waitlistEnabled: z.boolean(),
+    paymentProvider: z.string(),
+    contacts: studioContactsSchema,
+    branches: z.array(appBranchSchema),
+    /** Current published version of each legal text; consent stores the version. */
+    legal: z.array(z.object({ kind: z.enum(LEGAL_KINDS), version: z.string() })),
+  })
+  .meta({ id: 'AppConfig' });
+export type AppConfig = z.infer<typeof appConfigSchema>;
+
+export const legalDocumentSchema = z
+  .object({
+    kind: z.enum(LEGAL_KINDS),
+    version: z.string(),
+    bodyRu: z.string(),
+    bodyKk: z.string(),
+    publishedAt: isoDateTime.nullable(),
+  })
+  .meta({ id: 'LegalDocument' });
+
+export const bannerSchema = z
+  .object({
+    id: uuidSchema,
+    titleRu: z.string(),
+    titleKk: z.string(),
+    imageUrl: z.string(),
+    link: z.string().nullable(),
+  })
+  .meta({ id: 'Banner' });
+
+export const classTypeSchema = z
+  .object({
+    id: uuidSchema,
+    nameRu: z.string(),
+    nameKk: z.string(),
+    descriptionRu: z.string().nullable(),
+    descriptionKk: z.string().nullable(),
+    color: z.string(),
+    imageUrl: z.string().nullable(),
+    level: z.string().nullable(),
+    goals: z.array(z.string()),
+  })
+  .meta({ id: 'ClassType' });
+
+export const trainerSchema = z
+  .object({
+    id: uuidSchema,
+    firstName: z.string().nullable(),
+    lastName: z.string().nullable(),
+    photoUrl: z.string().nullable(),
+    bioRu: z.string().nullable(),
+    bioKk: z.string().nullable(),
+    classTypeIds: z.array(uuidSchema),
+  })
+  .meta({ id: 'Trainer' });
+
+export const visitStatsSchema = z
+  .object({
+    /** Visits in the current calendar month, studio time. */
+    month: z.number().int(),
+    total: z.number().int(),
+    /** Weeks in a row (Mon-Sun, studio time) with at least one visit. */
+    streakWeeks: z.number().int(),
+    bestStreakWeeks: z.number().int(),
+    favorites: z.array(
+      z.object({
+        classTypeId: uuidSchema,
+        nameRu: z.string(),
+        nameKk: z.string(),
+        color: z.string(),
+        count: z.number().int(),
+      }),
+    ),
+  })
+  .meta({ id: 'VisitStats' });
+export type VisitStats = z.infer<typeof visitStatsSchema>;

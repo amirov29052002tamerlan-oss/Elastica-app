@@ -2,7 +2,7 @@
 
 Booking app for the Elastica studio: mobile app for clients (Expo), web admin (Next.js) and API (NestJS + PostgreSQL).
 The full spec is in [CLAUDE.md](CLAUDE.md); the stage 0 review and decisions are in [docs/stage0-plan.md](docs/stage0-plan.md),
-stage 1 (domain and API) in [docs/stage1-plan.md](docs/stage1-plan.md).
+stage 1 (domain and API) in [docs/stage1-plan.md](docs/stage1-plan.md). The mobile app is described in [apps/mobile/README.md](apps/mobile/README.md).
 
 ## Layout
 

@@ -14,7 +14,7 @@ import {
   NotificationsService,
   sessionParams,
 } from '../notifications/notifications.service.js';
-import { toSessionDto } from '../schedule/schedule.service.js';
+import { sessionInclude, toSessionDto } from '../schedule/schedule.service.js';
 import { SeatEvents } from '../schedule/seat-events.js';
 import { seatsHeld, seatsTaken } from '../schedule/seats.js';
 import { SettingsService } from '../settings/settings.service.js';
@@ -321,21 +321,7 @@ export class BookingsService {
               userId,
               OR: [{ status: { not: 'booked' } }, { session: { endsAt: { lte: now } } }],
             },
-      include: {
-        session: {
-          include: {
-            classType: true,
-            trainer: { include: { user: { select: { firstName: true, lastName: true } } } },
-            room: { select: { id: true, name: true } },
-            _count: {
-              select: {
-                bookings: { where: { status: { in: ['booked', 'attended'] } } },
-                waitlist: { where: { status: { in: ['waiting', 'offered'] } } },
-              },
-            },
-          },
-        },
-      },
+      include: { session: { include: sessionInclude } },
       orderBy: { session: { startsAt: scope === 'upcoming' ? 'asc' : 'desc' } },
       take: limit,
     });
