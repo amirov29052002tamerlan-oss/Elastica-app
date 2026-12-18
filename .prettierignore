@@ -6,3 +6,5 @@ dist
 .expo
 CLAUDE.md
 docs/
+apps/admin/e2e/.auth
+apps/admin/test-results
