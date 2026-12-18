@@ -60,6 +60,65 @@ jobs:
           --health-cmd "pg_isready -U postgres"
           --health-interval 5s --health-timeout 3s --health-retries 20
 
+  e2e-admin:
+    name: admin e2e (Playwright)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: elastica
+          POSTGRES_PASSWORD: elastica
+          POSTGRES_DB: elastica
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U elastica"
+          --health-interval 5s --health-timeout 3s --health-retries 20
+      redis:
+        image: redis:7-alpine
+        ports: ['6379:6379']
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Database and builds
+        run: |
+          cp .env.example .env
+          # build first (without .env: next build refuses NODE_ENV=development); it also generates
+          # the Prisma client and builds the shared packages the seed imports
+          pnpm turbo run build --filter=@elastica/api --filter=@elastica/admin
+          set -a; . ./.env; set +a
+          pnpm db:deploy
+          pnpm db:seed
+
+      - name: Start API and admin
+        run: |
+          set -a; . ./.env; set +a
+          JOBS_ENABLED=false nohup node apps/api/dist/main.js > /tmp/api.log 2>&1 &
+          (cd apps/admin && API_INTERNAL_URL=http://localhost:3000 nohup pnpm start > /tmp/admin.log 2>&1 &)
+          npx --yes wait-on -t 60000 http://localhost:3000/health http://localhost:3001/login
+
+      - name: Playwright
+        working-directory: apps/admin
+        run: |
+          pnpm exec playwright install --with-deps chromium
+          pnpm exec playwright test --trace off
+        env:
+          API_LOG: /tmp/api.log
+
+      - name: Logs on failure
+        if: failure()
+        run: tail -n 100 /tmp/api.log /tmp/admin.log
+
   docker:
     name: docker images build
     runs-on: ubuntu-latest

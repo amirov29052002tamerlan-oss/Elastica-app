@@ -111,6 +111,105 @@
         "tags": ["settings"]
       }
     },
+    "/admin/audit": {
+      "get": {
+        "operationId": "auditList",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": 1,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": 25,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          },
+          {
+            "name": "actorId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "entity",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "maxLength": 40
+            }
+          },
+          {
+            "name": "entityId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "maxLength": 80
+            }
+          },
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional on mutating requests: a repeated request with the same key replays the first response",
+            "schema": {}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuditPage"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": ["admin-audit"]
+      }
+    },
     "/me/notifications": {
       "get": {
         "operationId": "notificationsList",
@@ -513,6 +612,423 @@
         "tags": ["clients"]
       }
     },
+    "/admin/clients": {
+      "get": {
+        "operationId": "clientsAdminList",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": 1,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": 25,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          },
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "maxLength": 80
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional on mutating requests: a repeated request with the same key replays the first response",
+            "schema": {}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClientPage"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": ["admin-clients"]
+      },
+      "post": {
+        "operationId": "clientsAdminCreate",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional on mutating requests: a repeated request with the same key replays the first response",
+            "schema": {}
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateClient"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClientDetail"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": ["admin-clients"]
+      }
+    },
+    "/admin/clients/{id}": {
+      "get": {
+        "operationId": "clientsAdminDetail",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional on mutating requests: a repeated request with the same key replays the first response",
+            "schema": {}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClientDetail"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": ["admin-clients"]
+      },
+      "patch": {
+        "operationId": "clientsAdminUpdate",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional on mutating requests: a repeated request with the same key replays the first response",
+            "schema": {}
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateClient"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClientDetail"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": ["admin-clients"]
+      }
+    },
+    "/admin/clients/{id}/bookings": {
+      "get": {
+        "operationId": "clientsAdminBookings",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional on mutating requests: a repeated request with the same key replays the first response",
+            "schema": {}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ClientBooking"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": ["admin-clients"]
+      }
+    },
+    "/admin/clients/{id}/orders": {
+      "get": {
+        "operationId": "clientsAdminOrders",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional on mutating requests: a repeated request with the same key replays the first response",
+            "schema": {}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Order"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": ["admin-clients"]
+      }
+    },
+    "/admin/clients/{id}/notes": {
+      "post": {
+        "operationId": "clientsAdminAddNote",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional on mutating requests: a repeated request with the same key replays the first response",
+            "schema": {}
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateNote"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClientNote"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": ["admin-clients"]
+      }
+    },
+    "/admin/notes/{id}": {
+      "delete": {
+        "operationId": "clientsAdminDeleteNote",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional on mutating requests: a repeated request with the same key replays the first response",
+            "schema": {}
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": ["admin-clients"]
+      }
+    },
+    "/admin/clients/{id}/merge": {
+      "post": {
+        "operationId": "clientsAdminMerge",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional on mutating requests: a repeated request with the same key replays the first response",
+            "schema": {}
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MergeClients"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MergeResult"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": ["admin-clients"]
+      }
+    },
     "/app-config": {
       "get": {
         "operationId": "contentAppConfig",
@@ -673,6 +1189,1046 @@
           }
         },
         "tags": ["content"]
+      }
+    },
+    "/admin/banners": {
+      "get": {
+        "operationId": "contentAdminBanners",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional on mutating requests: a repeated request with the same key replays the first response",
+            "schema": {}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AdminBanner"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": ["admin-content"]
+      },
+      "post": {
+        "operationId": "contentAdminCreateBanner",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional on mutating requests: a repeated request with the same key replays the first response",
+            "schema": {}
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BannerInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminBanner"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": ["admin-content"]
+      }
+    },
+    "/admin/banners/{id}": {
+      "patch": {
+        "operationId": "contentAdminUpdateBanner",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional on mutating requests: a repeated request with the same key replays the first response",
+            "schema": {}
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BannerPatch"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminBanner"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": ["admin-content"]
+      },
+      "delete": {
+        "operationId": "contentAdminDeleteBanner",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional on mutating requests: a repeated request with the same key replays the first response",
+            "schema": {}
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": ["admin-content"]
+      }
+    },
+    "/admin/legal": {
+      "get": {
+        "operationId": "contentAdminLegal",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional on mutating requests: a repeated request with the same key replays the first response",
+            "schema": {}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/LegalVersion"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": ["admin-content"]
+      },
+      "post": {
+        "operationId": "contentAdminPublishLegal",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional on mutating requests: a repeated request with the same key replays the first response",
+            "schema": {}
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PublishLegal"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LegalVersion"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": ["admin-content"]
+      }
+    },
+    "/admin/uploads": {
+      "post": {
+        "operationId": "contentAdminUpload",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional on mutating requests: a repeated request with the same key replays the first response",
+            "schema": {}
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UploadRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UploadTicket"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": ["admin-content"]
+      }
+    },
+    "/admin/class-types": {
+      "get": {
+        "operationId": "directoryListClassType",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional on mutating requests: a repeated request with the same key replays the first response",
+            "schema": {}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AdminClassType"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": ["admin-directory"]
+      },
+      "post": {
+        "operationId": "directoryCreateClassType",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional on mutating requests: a repeated request with the same key replays the first response",
+            "schema": {}
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClassTypeInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminClassType"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": ["admin-directory"]
+      }
+    },
+    "/admin/class-types/{id}": {
+      "patch": {
+        "operationId": "directoryUpdateClassType",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional on mutating requests: a repeated request with the same key replays the first response",
+            "schema": {}
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClassTypePatch"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminClassType"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": ["admin-directory"]
+      }
+    },
+    "/admin/goals": {
+      "get": {
+        "operationId": "directoryListGoal",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional on mutating requests: a repeated request with the same key replays the first response",
+            "schema": {}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AdminGoal"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": ["admin-directory"]
+      },
+      "post": {
+        "operationId": "directoryCreateGoal",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional on mutating requests: a repeated request with the same key replays the first response",
+            "schema": {}
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GoalInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminGoal"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": ["admin-directory"]
+      }
+    },
+    "/admin/goals/{id}": {
+      "patch": {
+        "operationId": "directoryUpdateGoal",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional on mutating requests: a repeated request with the same key replays the first response",
+            "schema": {}
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GoalPatch"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminGoal"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": ["admin-directory"]
+      }
+    },
+    "/admin/trainers": {
+      "get": {
+        "operationId": "directoryListTrainer",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional on mutating requests: a repeated request with the same key replays the first response",
+            "schema": {}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AdminTrainer"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": ["admin-directory"]
+      },
+      "post": {
+        "operationId": "directoryCreateTrainer",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional on mutating requests: a repeated request with the same key replays the first response",
+            "schema": {}
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrainerInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminTrainer"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": ["admin-directory"]
+      }
+    },
+    "/admin/trainers/{id}": {
+      "patch": {
+        "operationId": "directoryUpdateTrainer",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional on mutating requests: a repeated request with the same key replays the first response",
+            "schema": {}
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrainerPatch"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminTrainer"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": ["admin-directory"]
+      }
+    },
+    "/admin/rooms": {
+      "get": {
+        "operationId": "directoryListRoom",
+        "parameters": [
+          {
+            "name": "branchId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional on mutating requests: a repeated request with the same key replays the first response",
+            "schema": {}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AdminRoom"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": ["admin-directory"]
+      },
+      "post": {
+        "operationId": "directoryCreateRoom",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional on mutating requests: a repeated request with the same key replays the first response",
+            "schema": {}
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RoomInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminRoom"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": ["admin-directory"]
+      }
+    },
+    "/admin/rooms/{id}": {
+      "patch": {
+        "operationId": "directoryUpdateRoom",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional on mutating requests: a repeated request with the same key replays the first response",
+            "schema": {}
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RoomPatch"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminRoom"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": ["admin-directory"]
+      }
+    },
+    "/admin/branches": {
+      "get": {
+        "operationId": "directoryListBranch",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional on mutating requests: a repeated request with the same key replays the first response",
+            "schema": {}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AdminBranch"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": ["admin-directory"]
+      },
+      "post": {
+        "operationId": "directoryCreateBranch",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional on mutating requests: a repeated request with the same key replays the first response",
+            "schema": {}
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BranchInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminBranch"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": ["admin-directory"]
+      }
+    },
+    "/admin/branches/{id}": {
+      "patch": {
+        "operationId": "directoryUpdateBranch",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional on mutating requests: a repeated request with the same key replays the first response",
+            "schema": {}
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BranchPatch"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminBranch"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": ["admin-directory"]
+      }
+    },
+    "/admin/staff": {
+      "get": {
+        "operationId": "directoryListStaff",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional on mutating requests: a repeated request with the same key replays the first response",
+            "schema": {}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/StaffMember"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": ["admin-directory"]
+      },
+      "post": {
+        "operationId": "directoryAddStaff",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional on mutating requests: a repeated request with the same key replays the first response",
+            "schema": {}
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StaffInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffMember"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": ["admin-directory"]
+      }
+    },
+    "/admin/staff/{id}/roles": {
+      "put": {
+        "operationId": "directorySetRoles",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional on mutating requests: a repeated request with the same key replays the first response",
+            "schema": {}
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StaffRoles"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffMember"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": ["admin-directory"]
       }
     },
     "/membership-types": {
@@ -972,6 +2528,381 @@
           }
         ],
         "tags": ["memberships"]
+      }
+    },
+    "/admin/memberships/{id}/freeze": {
+      "post": {
+        "operationId": "membershipsAdminFreeze",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional on mutating requests: a repeated request with the same key replays the first response",
+            "schema": {}
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StaffFreeze"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Membership"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": ["admin-memberships"]
+      }
+    },
+    "/admin/memberships/{id}/unfreeze": {
+      "post": {
+        "operationId": "membershipsAdminUnfreeze",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional on mutating requests: a repeated request with the same key replays the first response",
+            "schema": {}
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StaffComment"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Membership"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": ["admin-memberships"]
+      }
+    },
+    "/admin/memberships/{id}/extend": {
+      "post": {
+        "operationId": "membershipsAdminExtend",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional on mutating requests: a repeated request with the same key replays the first response",
+            "schema": {}
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExtendMembership"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Membership"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": ["admin-memberships"]
+      }
+    },
+    "/admin/memberships/{id}/cancel": {
+      "post": {
+        "operationId": "membershipsAdminCancel",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional on mutating requests: a repeated request with the same key replays the first response",
+            "schema": {}
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StaffComment"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Membership"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": ["admin-memberships"]
+      }
+    },
+    "/admin/membership-types": {
+      "get": {
+        "operationId": "membershipsAdminTypes",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional on mutating requests: a repeated request with the same key replays the first response",
+            "schema": {}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AdminMembershipType"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": ["admin-memberships"]
+      },
+      "post": {
+        "operationId": "membershipsAdminCreateType",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional on mutating requests: a repeated request with the same key replays the first response",
+            "schema": {}
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MembershipTypeInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminMembershipType"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": ["admin-memberships"]
+      }
+    },
+    "/admin/membership-types/{id}": {
+      "patch": {
+        "operationId": "membershipsAdminUpdateType",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional on mutating requests: a repeated request with the same key replays the first response",
+            "schema": {}
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MembershipTypePatch"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminMembershipType"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": ["admin-memberships"]
+      }
+    },
+    "/admin/membership-types/reorder": {
+      "post": {
+        "operationId": "membershipsAdminReorder",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional on mutating requests: a repeated request with the same key replays the first response",
+            "schema": {}
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Reorder"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AdminMembershipType"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": ["admin-memberships"]
       }
     },
     "/sessions": {
@@ -1407,6 +3338,161 @@
           }
         ],
         "tags": ["schedule"]
+      }
+    },
+    "/admin/sessions": {
+      "get": {
+        "operationId": "scheduleAdminSessions",
+        "parameters": [
+          {
+            "name": "from",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "to",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "branchId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "trainerId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional on mutating requests: a repeated request with the same key replays the first response",
+            "schema": {}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AdminSession"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": ["admin-schedule"]
+      }
+    },
+    "/admin/schedule-templates/preview": {
+      "post": {
+        "operationId": "scheduleAdminPreview",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional on mutating requests: a repeated request with the same key replays the first response",
+            "schema": {}
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateTemplate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TemplatePreview"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": ["admin-schedule"]
+      }
+    },
+    "/admin/schedule/copy-week": {
+      "post": {
+        "operationId": "scheduleAdminCopyWeek",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional on mutating requests: a repeated request with the same key replays the first response",
+            "schema": {}
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CopyWeek"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CopyWeekResult"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": ["admin-schedule"]
       }
     },
     "/bookings": {
@@ -2314,6 +4400,48 @@
           }
         ],
         "tags": ["kiosk"]
+      }
+    },
+    "/admin/sales": {
+      "post": {
+        "operationId": "salesSell",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional on mutating requests: a repeated request with the same key replays the first response",
+            "schema": {}
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StudioSale"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudioSaleResult"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": ["admin-sales"]
       }
     }
   },
@@ -3327,6 +5455,538 @@
         },
         "required": ["token"]
       },
+      "ClientPage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ClientRow"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": ["items", "total"],
+        "additionalProperties": false
+      },
+      "ClientRow": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "phone": {
+            "nullable": true,
+            "type": "string"
+          },
+          "firstName": {
+            "nullable": true,
+            "type": "string"
+          },
+          "lastName": {
+            "nullable": true,
+            "type": "string"
+          },
+          "isBlocked": {
+            "type": "boolean"
+          },
+          "roles": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": ["client", "trainer", "admin", "owner"]
+            }
+          },
+          "activeMemberships": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "lastVisitAt": {
+            "nullable": true,
+            "type": "string",
+            "format": "date-time"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "phone",
+          "firstName",
+          "lastName",
+          "isBlocked",
+          "roles",
+          "activeMemberships",
+          "lastVisitAt",
+          "createdAt"
+        ],
+        "additionalProperties": false
+      },
+      "CreateClient": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "pattern": "^\\+7\\d{10}$"
+          },
+          "firstName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "lastName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "birthDate": {
+            "nullable": true,
+            "type": "string",
+            "format": "date"
+          }
+        },
+        "required": ["phone", "firstName", "lastName"]
+      },
+      "ClientDetail": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "phone": {
+            "nullable": true,
+            "type": "string"
+          },
+          "firstName": {
+            "nullable": true,
+            "type": "string"
+          },
+          "lastName": {
+            "nullable": true,
+            "type": "string"
+          },
+          "birthDate": {
+            "nullable": true,
+            "type": "string",
+            "format": "date"
+          },
+          "locale": {
+            "type": "string",
+            "enum": ["ru", "kk"]
+          },
+          "roles": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": ["client", "trainer", "admin", "owner"]
+            }
+          },
+          "goals": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "isBlocked": {
+            "type": "boolean"
+          },
+          "deletedAt": {
+            "nullable": true,
+            "type": "string",
+            "format": "date-time"
+          },
+          "mergedIntoId": {
+            "nullable": true,
+            "type": "string",
+            "format": "uuid"
+          },
+          "consentPdAt": {
+            "nullable": true,
+            "type": "string",
+            "format": "date-time"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "visitsTotal": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "memberships": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Membership"
+            }
+          },
+          "notes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ClientNote"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "phone",
+          "firstName",
+          "lastName",
+          "birthDate",
+          "locale",
+          "roles",
+          "goals",
+          "isBlocked",
+          "deletedAt",
+          "mergedIntoId",
+          "consentPdAt",
+          "createdAt",
+          "visitsTotal",
+          "memberships",
+          "notes"
+        ],
+        "additionalProperties": false
+      },
+      "Membership": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "typeId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "nameRu": {
+            "type": "string"
+          },
+          "nameKk": {
+            "type": "string"
+          },
+          "visitsTotal": {
+            "nullable": true,
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "visitsLeft": {
+            "nullable": true,
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "reserved": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "available": {
+            "nullable": true,
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "startsAt": {
+            "nullable": true,
+            "type": "string",
+            "format": "date-time"
+          },
+          "expiresAt": {
+            "nullable": true,
+            "type": "string",
+            "format": "date-time"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["pending_activation", "active", "frozen", "expired", "cancelled"]
+          },
+          "frozenFrom": {
+            "nullable": true,
+            "type": "string",
+            "format": "date-time"
+          },
+          "frozenUntil": {
+            "nullable": true,
+            "type": "string",
+            "format": "date-time"
+          },
+          "freezeDaysUsed": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "freezeDaysAllowed": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "classTypeIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "typeId",
+          "nameRu",
+          "nameKk",
+          "visitsTotal",
+          "visitsLeft",
+          "reserved",
+          "available",
+          "startsAt",
+          "expiresAt",
+          "status",
+          "frozenFrom",
+          "frozenUntil",
+          "freezeDaysUsed",
+          "freezeDaysAllowed",
+          "classTypeIds"
+        ],
+        "additionalProperties": false
+      },
+      "ClientNote": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "body": {
+            "type": "string"
+          },
+          "authorName": {
+            "nullable": true,
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": ["id", "body", "authorName", "createdAt"],
+        "additionalProperties": false
+      },
+      "UpdateClient": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "pattern": "^\\+7\\d{10}$"
+          },
+          "firstName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "lastName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "birthDate": {
+            "nullable": true,
+            "type": "string",
+            "format": "date"
+          },
+          "isBlocked": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ClientBooking": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["booked", "attended", "cancelled", "late_cancel", "no_show"]
+          },
+          "source": {
+            "type": "string",
+            "enum": ["app", "admin", "altegio", "waitlist"]
+          },
+          "membershipName": {
+            "nullable": true,
+            "type": "string"
+          },
+          "checkedInAt": {
+            "nullable": true,
+            "type": "string",
+            "format": "date-time"
+          },
+          "cancelledAt": {
+            "nullable": true,
+            "type": "string",
+            "format": "date-time"
+          },
+          "session": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "startsAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "classTypeNameRu": {
+                "type": "string"
+              },
+              "trainerName": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string"
+              }
+            },
+            "required": ["id", "startsAt", "classTypeNameRu", "trainerName", "status"],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "source",
+          "membershipName",
+          "checkedInAt",
+          "cancelledAt",
+          "session"
+        ],
+        "additionalProperties": false
+      },
+      "Order": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "number": {
+            "type": "string"
+          },
+          "membershipTypeName": {
+            "type": "string"
+          },
+          "amountKzt": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "status": {
+            "type": "string",
+            "enum": ["pending", "paid", "expired", "failed", "refunded"]
+          },
+          "provider": {
+            "type": "string",
+            "enum": [
+              "mock",
+              "kaspi_direct",
+              "kaspi_integrator",
+              "kaspi_manual",
+              "kaspi_qr_pos",
+              "cash",
+              "card_pos"
+            ]
+          },
+          "paidAt": {
+            "nullable": true,
+            "type": "string",
+            "format": "date-time"
+          },
+          "soldByName": {
+            "nullable": true,
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "number",
+          "membershipTypeName",
+          "amountKzt",
+          "status",
+          "provider",
+          "paidAt",
+          "soldByName",
+          "createdAt"
+        ],
+        "additionalProperties": false
+      },
+      "CreateNote": {
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          }
+        },
+        "required": ["body"]
+      },
+      "MergeClients": {
+        "type": "object",
+        "properties": {
+          "duplicateId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "comment": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 500
+          }
+        },
+        "required": ["duplicateId", "comment"]
+      },
+      "MergeResult": {
+        "type": "object",
+        "properties": {
+          "bookings": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "memberships": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "orders": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "checkins": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": ["bookings", "memberships", "orders", "checkins"],
+        "additionalProperties": false
+      },
       "VisitStats": {
         "type": "object",
         "properties": {
@@ -3380,6 +6040,255 @@
           }
         },
         "required": ["month", "total", "streakWeeks", "bestStreakWeeks", "favorites"],
+        "additionalProperties": false
+      },
+      "AdminBanner": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "branchId": {
+            "nullable": true,
+            "type": "string",
+            "format": "uuid"
+          },
+          "titleRu": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "titleKk": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "imageUrl": {
+            "type": "string",
+            "maxLength": 500,
+            "format": "uri"
+          },
+          "link": {
+            "nullable": true,
+            "type": "string",
+            "maxLength": 500
+          },
+          "startsAt": {
+            "nullable": true,
+            "type": "string",
+            "format": "date-time"
+          },
+          "endsAt": {
+            "nullable": true,
+            "type": "string",
+            "format": "date-time"
+          },
+          "sort": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000
+          }
+        },
+        "required": [
+          "id",
+          "branchId",
+          "titleRu",
+          "titleKk",
+          "imageUrl",
+          "link",
+          "startsAt",
+          "endsAt",
+          "sort"
+        ],
+        "additionalProperties": false
+      },
+      "BannerInput": {
+        "type": "object",
+        "properties": {
+          "branchId": {
+            "nullable": true,
+            "type": "string",
+            "format": "uuid"
+          },
+          "titleRu": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "titleKk": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "imageUrl": {
+            "type": "string",
+            "maxLength": 500,
+            "format": "uri"
+          },
+          "link": {
+            "nullable": true,
+            "type": "string",
+            "maxLength": 500
+          },
+          "startsAt": {
+            "nullable": true,
+            "type": "string",
+            "format": "date-time"
+          },
+          "endsAt": {
+            "nullable": true,
+            "type": "string",
+            "format": "date-time"
+          },
+          "sort": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000
+          }
+        },
+        "required": [
+          "branchId",
+          "titleRu",
+          "titleKk",
+          "imageUrl",
+          "link",
+          "startsAt",
+          "endsAt",
+          "sort"
+        ]
+      },
+      "BannerPatch": {
+        "type": "object",
+        "properties": {
+          "branchId": {
+            "nullable": true,
+            "type": "string",
+            "format": "uuid"
+          },
+          "titleRu": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "titleKk": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "imageUrl": {
+            "type": "string",
+            "maxLength": 500,
+            "format": "uri"
+          },
+          "link": {
+            "nullable": true,
+            "type": "string",
+            "maxLength": 500
+          },
+          "startsAt": {
+            "nullable": true,
+            "type": "string",
+            "format": "date-time"
+          },
+          "endsAt": {
+            "nullable": true,
+            "type": "string",
+            "format": "date-time"
+          },
+          "sort": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000
+          }
+        },
+        "additionalProperties": false
+      },
+      "LegalVersion": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "type": "string",
+            "enum": ["pd_consent", "studio_rules", "privacy", "offer"]
+          },
+          "version": {
+            "type": "string"
+          },
+          "bodyRu": {
+            "type": "string"
+          },
+          "bodyKk": {
+            "type": "string"
+          },
+          "publishedAt": {
+            "nullable": true,
+            "type": "string",
+            "format": "date-time"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": ["id", "kind", "version", "bodyRu", "bodyKk", "publishedAt", "createdAt"],
+        "additionalProperties": false
+      },
+      "PublishLegal": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["pd_consent", "studio_rules", "privacy", "offer"]
+          },
+          "bodyRu": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100000
+          },
+          "bodyKk": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100000
+          }
+        },
+        "required": ["kind", "bodyRu", "bodyKk"]
+      },
+      "UploadRequest": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["trainer", "class_type", "banner"]
+          },
+          "contentType": {
+            "type": "string",
+            "enum": ["image/jpeg", "image/png", "image/webp"]
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5242880
+          }
+        },
+        "required": ["kind", "contentType", "size"]
+      },
+      "UploadTicket": {
+        "type": "object",
+        "properties": {
+          "uploadUrl": {
+            "type": "string",
+            "format": "uri"
+          },
+          "publicUrl": {
+            "type": "string",
+            "format": "uri"
+          }
+        },
+        "required": ["uploadUrl", "publicUrl"],
         "additionalProperties": false
       },
       "AppConfig": {
@@ -3663,6 +6572,372 @@
         "required": ["id", "firstName", "lastName", "photoUrl", "bioRu", "bioKk", "classTypeIds"],
         "additionalProperties": false
       },
+      "StaffFreeze": {
+        "type": "object",
+        "properties": {
+          "days": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 365
+          },
+          "comment": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 500
+          }
+        },
+        "required": ["days", "comment"]
+      },
+      "StaffComment": {
+        "type": "object",
+        "properties": {
+          "comment": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 500
+          }
+        },
+        "required": ["comment"]
+      },
+      "ExtendMembership": {
+        "type": "object",
+        "properties": {
+          "days": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 365
+          },
+          "comment": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 500
+          }
+        },
+        "required": ["days", "comment"]
+      },
+      "AdminMembershipType": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "nameRu": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "nameKk": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "descriptionRu": {
+            "nullable": true,
+            "type": "string",
+            "maxLength": 2000
+          },
+          "descriptionKk": {
+            "nullable": true,
+            "type": "string",
+            "maxLength": 2000
+          },
+          "visitsCount": {
+            "nullable": true,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000
+          },
+          "validityDays": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 3650
+          },
+          "priceKzt": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000000
+          },
+          "maxPerDay": {
+            "nullable": true,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20
+          },
+          "maxPerWeek": {
+            "nullable": true,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "freezeDaysAllowed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 365
+          },
+          "activation": {
+            "type": "string",
+            "enum": ["on_purchase", "on_first_visit"]
+          },
+          "isOnlineSale": {
+            "type": "boolean"
+          },
+          "isTrial": {
+            "type": "boolean"
+          },
+          "badge": {
+            "nullable": true,
+            "type": "string"
+          },
+          "classTypeIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "sort": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "isArchived": {
+            "type": "boolean"
+          },
+          "pricePerVisitKzt": {
+            "nullable": true,
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "soldCount": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "id",
+          "nameRu",
+          "nameKk",
+          "descriptionRu",
+          "descriptionKk",
+          "visitsCount",
+          "validityDays",
+          "priceKzt",
+          "maxPerDay",
+          "maxPerWeek",
+          "freezeDaysAllowed",
+          "activation",
+          "isOnlineSale",
+          "isTrial",
+          "badge",
+          "classTypeIds",
+          "sort",
+          "isArchived",
+          "pricePerVisitKzt",
+          "soldCount"
+        ],
+        "additionalProperties": false
+      },
+      "MembershipTypeInput": {
+        "type": "object",
+        "properties": {
+          "nameRu": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "nameKk": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "descriptionRu": {
+            "nullable": true,
+            "type": "string",
+            "maxLength": 2000
+          },
+          "descriptionKk": {
+            "nullable": true,
+            "type": "string",
+            "maxLength": 2000
+          },
+          "visitsCount": {
+            "nullable": true,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000
+          },
+          "validityDays": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 3650
+          },
+          "priceKzt": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000000
+          },
+          "maxPerDay": {
+            "nullable": true,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20
+          },
+          "maxPerWeek": {
+            "nullable": true,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "freezeDaysAllowed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 365
+          },
+          "activation": {
+            "type": "string",
+            "enum": ["on_purchase", "on_first_visit"]
+          },
+          "isOnlineSale": {
+            "type": "boolean"
+          },
+          "isTrial": {
+            "type": "boolean"
+          },
+          "badge": {
+            "nullable": true,
+            "type": "string",
+            "enum": ["best_value", "hit"]
+          },
+          "classTypeIds": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        },
+        "required": [
+          "nameRu",
+          "nameKk",
+          "descriptionRu",
+          "descriptionKk",
+          "visitsCount",
+          "validityDays",
+          "priceKzt",
+          "maxPerDay",
+          "maxPerWeek",
+          "freezeDaysAllowed",
+          "activation",
+          "isOnlineSale",
+          "isTrial",
+          "badge",
+          "classTypeIds"
+        ]
+      },
+      "MembershipTypePatch": {
+        "type": "object",
+        "properties": {
+          "nameRu": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "nameKk": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "descriptionRu": {
+            "nullable": true,
+            "type": "string",
+            "maxLength": 2000
+          },
+          "descriptionKk": {
+            "nullable": true,
+            "type": "string",
+            "maxLength": 2000
+          },
+          "visitsCount": {
+            "nullable": true,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000
+          },
+          "validityDays": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 3650
+          },
+          "priceKzt": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000000
+          },
+          "maxPerDay": {
+            "nullable": true,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20
+          },
+          "maxPerWeek": {
+            "nullable": true,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "freezeDaysAllowed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 365
+          },
+          "activation": {
+            "type": "string",
+            "enum": ["on_purchase", "on_first_visit"]
+          },
+          "isOnlineSale": {
+            "type": "boolean"
+          },
+          "isTrial": {
+            "type": "boolean"
+          },
+          "badge": {
+            "nullable": true,
+            "type": "string",
+            "enum": ["best_value", "hit"]
+          },
+          "classTypeIds": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "isArchived": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "Reorder": {
+        "type": "object",
+        "properties": {
+          "ids": {
+            "minItems": 1,
+            "maxItems": 500,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        },
+        "required": ["ids"]
+      },
       "MembershipType": {
         "type": "object",
         "properties": {
@@ -3744,108 +7019,6 @@
           "activation",
           "isTrial",
           "badge",
-          "classTypeIds"
-        ],
-        "additionalProperties": false
-      },
-      "Membership": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "typeId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "nameRu": {
-            "type": "string"
-          },
-          "nameKk": {
-            "type": "string"
-          },
-          "visitsTotal": {
-            "nullable": true,
-            "type": "integer",
-            "minimum": -9007199254740991,
-            "maximum": 9007199254740991
-          },
-          "visitsLeft": {
-            "nullable": true,
-            "type": "integer",
-            "minimum": -9007199254740991,
-            "maximum": 9007199254740991
-          },
-          "reserved": {
-            "type": "integer",
-            "minimum": -9007199254740991,
-            "maximum": 9007199254740991
-          },
-          "available": {
-            "nullable": true,
-            "type": "integer",
-            "minimum": -9007199254740991,
-            "maximum": 9007199254740991
-          },
-          "startsAt": {
-            "nullable": true,
-            "type": "string",
-            "format": "date-time"
-          },
-          "expiresAt": {
-            "nullable": true,
-            "type": "string",
-            "format": "date-time"
-          },
-          "status": {
-            "type": "string",
-            "enum": ["pending_activation", "active", "frozen", "expired", "cancelled"]
-          },
-          "frozenFrom": {
-            "nullable": true,
-            "type": "string",
-            "format": "date-time"
-          },
-          "frozenUntil": {
-            "nullable": true,
-            "type": "string",
-            "format": "date-time"
-          },
-          "freezeDaysUsed": {
-            "type": "integer",
-            "minimum": -9007199254740991,
-            "maximum": 9007199254740991
-          },
-          "freezeDaysAllowed": {
-            "type": "integer",
-            "minimum": -9007199254740991,
-            "maximum": 9007199254740991
-          },
-          "classTypeIds": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        },
-        "required": [
-          "id",
-          "typeId",
-          "nameRu",
-          "nameKk",
-          "visitsTotal",
-          "visitsLeft",
-          "reserved",
-          "available",
-          "startsAt",
-          "expiresAt",
-          "status",
-          "frozenFrom",
-          "frozenUntil",
-          "freezeDaysUsed",
-          "freezeDaysAllowed",
           "classTypeIds"
         ],
         "additionalProperties": false
@@ -4032,6 +7205,333 @@
           }
         },
         "required": ["token", "platform"]
+      },
+      "StudioSale": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "typeId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "method": {
+            "type": "string",
+            "enum": ["cash", "kaspi_qr_pos", "card_pos"]
+          },
+          "comment": {
+            "type": "string",
+            "maxLength": 500
+          }
+        },
+        "required": ["userId", "typeId", "method"]
+      },
+      "StudioSaleResult": {
+        "type": "object",
+        "properties": {
+          "order": {
+            "$ref": "#/components/schemas/Order"
+          },
+          "membership": {
+            "$ref": "#/components/schemas/Membership"
+          }
+        },
+        "required": ["order", "membership"],
+        "additionalProperties": false
+      },
+      "AdminSession": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "branchId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "startsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "durationMin": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "capacity": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "booked": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "free": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "waitlist": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "level": {
+            "nullable": true,
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["scheduled", "cancelled", "completed"]
+          },
+          "classType": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "nameRu": {
+                "type": "string"
+              },
+              "nameKk": {
+                "type": "string"
+              },
+              "color": {
+                "type": "string"
+              },
+              "imageUrl": {
+                "nullable": true,
+                "type": "string"
+              },
+              "goals": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": ["id", "nameRu", "nameKk", "color", "imageUrl", "goals"],
+            "additionalProperties": false
+          },
+          "trainer": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "firstName": {
+                "nullable": true,
+                "type": "string"
+              },
+              "lastName": {
+                "nullable": true,
+                "type": "string"
+              },
+              "photoUrl": {
+                "nullable": true,
+                "type": "string"
+              }
+            },
+            "required": ["id", "firstName", "lastName", "photoUrl"],
+            "additionalProperties": false
+          },
+          "room": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": ["id", "name"],
+            "additionalProperties": false
+          },
+          "myBookingId": {
+            "nullable": true,
+            "type": "string",
+            "format": "uuid"
+          },
+          "templateId": {
+            "nullable": true,
+            "type": "string",
+            "format": "uuid"
+          },
+          "cancelReason": {
+            "nullable": true,
+            "type": "string"
+          },
+          "attended": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "id",
+          "branchId",
+          "startsAt",
+          "endsAt",
+          "durationMin",
+          "capacity",
+          "booked",
+          "free",
+          "waitlist",
+          "level",
+          "status",
+          "classType",
+          "trainer",
+          "room",
+          "myBookingId",
+          "templateId",
+          "cancelReason",
+          "attended"
+        ],
+        "additionalProperties": false
+      },
+      "CreateTemplate": {
+        "type": "object",
+        "properties": {
+          "classTypeId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "trainerId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "roomId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "weekdays": {
+            "minItems": 1,
+            "maxItems": 7,
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 7
+            }
+          },
+          "startTime": {
+            "type": "string",
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+          },
+          "durationMin": {
+            "type": "integer",
+            "minimum": 10,
+            "maximum": 600
+          },
+          "capacity": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 500
+          },
+          "level": {
+            "nullable": true,
+            "type": "string",
+            "maxLength": 40
+          },
+          "validFrom": {
+            "type": "string",
+            "format": "date"
+          },
+          "validTo": {
+            "nullable": true,
+            "type": "string",
+            "format": "date"
+          }
+        },
+        "required": [
+          "classTypeId",
+          "trainerId",
+          "roomId",
+          "weekdays",
+          "startTime",
+          "durationMin",
+          "validFrom"
+        ]
+      },
+      "TemplatePreview": {
+        "type": "object",
+        "properties": {
+          "dates": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          "conflicts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "date": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "reason": {
+                  "type": "string",
+                  "enum": ["room_busy", "trainer_busy"]
+                }
+              },
+              "required": ["date", "reason"],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": ["dates", "conflicts"],
+        "additionalProperties": false
+      },
+      "CopyWeek": {
+        "type": "object",
+        "properties": {
+          "branchId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "fromWeek": {
+            "type": "string",
+            "format": "date"
+          },
+          "toWeek": {
+            "type": "string",
+            "format": "date"
+          }
+        },
+        "required": ["branchId", "fromWeek", "toWeek"]
+      },
+      "CopyWeekResult": {
+        "type": "object",
+        "properties": {
+          "created": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "skipped": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": ["created", "skipped"],
+        "additionalProperties": false
       },
       "SessionDetail": {
         "type": "object",
@@ -4394,70 +7894,6 @@
         ],
         "additionalProperties": false
       },
-      "CreateTemplate": {
-        "type": "object",
-        "properties": {
-          "classTypeId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "trainerId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "roomId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "weekdays": {
-            "minItems": 1,
-            "maxItems": 7,
-            "type": "array",
-            "items": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 7
-            }
-          },
-          "startTime": {
-            "type": "string",
-            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
-          },
-          "durationMin": {
-            "type": "integer",
-            "minimum": 10,
-            "maximum": 600
-          },
-          "capacity": {
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 500
-          },
-          "level": {
-            "nullable": true,
-            "type": "string",
-            "maxLength": 40
-          },
-          "validFrom": {
-            "type": "string",
-            "format": "date"
-          },
-          "validTo": {
-            "nullable": true,
-            "type": "string",
-            "format": "date"
-          }
-        },
-        "required": [
-          "classTypeId",
-          "trainerId",
-          "roomId",
-          "weekdays",
-          "startTime",
-          "durationMin",
-          "validFrom"
-        ]
-      },
       "UpdateTemplate": {
         "type": "object",
         "properties": {
@@ -4472,6 +7908,74 @@
             "maximum": 500
           }
         },
+        "additionalProperties": false
+      },
+      "AuditPage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AuditEntry"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": ["items", "total"],
+        "additionalProperties": false
+      },
+      "AuditEntry": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "actorId": {
+            "nullable": true,
+            "type": "string",
+            "format": "uuid"
+          },
+          "actorName": {
+            "nullable": true,
+            "type": "string"
+          },
+          "entity": {
+            "type": "string"
+          },
+          "entityId": {
+            "type": "string"
+          },
+          "action": {
+            "type": "string"
+          },
+          "before": {},
+          "after": {},
+          "reason": {
+            "nullable": true,
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "actorId",
+          "actorName",
+          "entity",
+          "entityId",
+          "action",
+          "before",
+          "after",
+          "reason",
+          "createdAt"
+        ],
         "additionalProperties": false
       },
       "Settings": {
@@ -4931,6 +8435,719 @@
             "enum": ["mock", "kaspi_manual", "kaspi_direct", "kaspi_integrator"]
           }
         }
+      },
+      "AdminClassType": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "nameRu": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "nameKk": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "descriptionRu": {
+            "nullable": true,
+            "type": "string",
+            "maxLength": 2000
+          },
+          "descriptionKk": {
+            "nullable": true,
+            "type": "string",
+            "maxLength": 2000
+          },
+          "whatToBringRu": {
+            "nullable": true,
+            "type": "string",
+            "maxLength": 1000
+          },
+          "whatToBringKk": {
+            "nullable": true,
+            "type": "string",
+            "maxLength": 1000
+          },
+          "color": {
+            "type": "string",
+            "pattern": "^#[0-9a-fA-F]{6}$"
+          },
+          "imageUrl": {
+            "nullable": true,
+            "type": "string",
+            "maxLength": 500,
+            "format": "uri"
+          },
+          "level": {
+            "nullable": true,
+            "type": "string",
+            "maxLength": 40
+          },
+          "goalIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "isArchived": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "nameRu",
+          "nameKk",
+          "descriptionRu",
+          "descriptionKk",
+          "whatToBringRu",
+          "whatToBringKk",
+          "color",
+          "imageUrl",
+          "level",
+          "goalIds",
+          "isArchived"
+        ],
+        "additionalProperties": false
+      },
+      "ClassTypeInput": {
+        "type": "object",
+        "properties": {
+          "nameRu": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "nameKk": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "descriptionRu": {
+            "nullable": true,
+            "type": "string",
+            "maxLength": 2000
+          },
+          "descriptionKk": {
+            "nullable": true,
+            "type": "string",
+            "maxLength": 2000
+          },
+          "whatToBringRu": {
+            "nullable": true,
+            "type": "string",
+            "maxLength": 1000
+          },
+          "whatToBringKk": {
+            "nullable": true,
+            "type": "string",
+            "maxLength": 1000
+          },
+          "color": {
+            "type": "string",
+            "pattern": "^#[0-9a-fA-F]{6}$"
+          },
+          "imageUrl": {
+            "nullable": true,
+            "type": "string",
+            "maxLength": 500,
+            "format": "uri"
+          },
+          "level": {
+            "nullable": true,
+            "type": "string",
+            "maxLength": 40
+          },
+          "goalIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        },
+        "required": [
+          "nameRu",
+          "nameKk",
+          "descriptionRu",
+          "descriptionKk",
+          "whatToBringRu",
+          "whatToBringKk",
+          "color",
+          "imageUrl",
+          "level",
+          "goalIds"
+        ]
+      },
+      "ClassTypePatch": {
+        "type": "object",
+        "properties": {
+          "nameRu": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "nameKk": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "descriptionRu": {
+            "nullable": true,
+            "type": "string",
+            "maxLength": 2000
+          },
+          "descriptionKk": {
+            "nullable": true,
+            "type": "string",
+            "maxLength": 2000
+          },
+          "whatToBringRu": {
+            "nullable": true,
+            "type": "string",
+            "maxLength": 1000
+          },
+          "whatToBringKk": {
+            "nullable": true,
+            "type": "string",
+            "maxLength": 1000
+          },
+          "color": {
+            "type": "string",
+            "pattern": "^#[0-9a-fA-F]{6}$"
+          },
+          "imageUrl": {
+            "nullable": true,
+            "type": "string",
+            "maxLength": 500,
+            "format": "uri"
+          },
+          "level": {
+            "nullable": true,
+            "type": "string",
+            "maxLength": 40
+          },
+          "goalIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "isArchived": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "AdminGoal": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "code": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{1,39}$"
+          },
+          "nameRu": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "nameKk": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "sort": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000
+          },
+          "isActive": {
+            "type": "boolean"
+          }
+        },
+        "required": ["id", "code", "nameRu", "nameKk", "sort", "isActive"],
+        "additionalProperties": false
+      },
+      "GoalInput": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{1,39}$"
+          },
+          "nameRu": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "nameKk": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "sort": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000
+          },
+          "isActive": {
+            "type": "boolean"
+          }
+        },
+        "required": ["code", "nameRu", "nameKk", "sort", "isActive"]
+      },
+      "GoalPatch": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{1,39}$"
+          },
+          "nameRu": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "nameKk": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "sort": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000
+          },
+          "isActive": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "AdminTrainer": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "userId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "phone": {
+            "nullable": true,
+            "type": "string"
+          },
+          "firstName": {
+            "nullable": true,
+            "type": "string"
+          },
+          "lastName": {
+            "nullable": true,
+            "type": "string"
+          },
+          "bioRu": {
+            "nullable": true,
+            "type": "string",
+            "maxLength": 2000
+          },
+          "bioKk": {
+            "nullable": true,
+            "type": "string",
+            "maxLength": 2000
+          },
+          "photoUrl": {
+            "nullable": true,
+            "type": "string",
+            "maxLength": 500,
+            "format": "uri"
+          },
+          "classTypeIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "isActive": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "userId",
+          "phone",
+          "firstName",
+          "lastName",
+          "bioRu",
+          "bioKk",
+          "photoUrl",
+          "classTypeIds",
+          "isActive"
+        ],
+        "additionalProperties": false
+      },
+      "TrainerInput": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "pattern": "^\\+7\\d{10}$"
+          },
+          "firstName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "lastName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "bioRu": {
+            "nullable": true,
+            "type": "string",
+            "maxLength": 2000
+          },
+          "bioKk": {
+            "nullable": true,
+            "type": "string",
+            "maxLength": 2000
+          },
+          "photoUrl": {
+            "nullable": true,
+            "type": "string",
+            "maxLength": 500,
+            "format": "uri"
+          },
+          "classTypeIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "isActive": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "phone",
+          "firstName",
+          "lastName",
+          "bioRu",
+          "bioKk",
+          "photoUrl",
+          "classTypeIds",
+          "isActive"
+        ]
+      },
+      "TrainerPatch": {
+        "type": "object",
+        "properties": {
+          "firstName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "lastName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "bioRu": {
+            "nullable": true,
+            "type": "string",
+            "maxLength": 2000
+          },
+          "bioKk": {
+            "nullable": true,
+            "type": "string",
+            "maxLength": 2000
+          },
+          "photoUrl": {
+            "nullable": true,
+            "type": "string",
+            "maxLength": 500,
+            "format": "uri"
+          },
+          "classTypeIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "isActive": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "AdminRoom": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "branchId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "defaultCapacity": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 500
+          },
+          "isActive": {
+            "type": "boolean"
+          }
+        },
+        "required": ["id", "branchId", "name", "defaultCapacity", "isActive"],
+        "additionalProperties": false
+      },
+      "RoomInput": {
+        "type": "object",
+        "properties": {
+          "branchId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "defaultCapacity": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 500
+          },
+          "isActive": {
+            "type": "boolean"
+          }
+        },
+        "required": ["branchId", "name", "defaultCapacity", "isActive"]
+      },
+      "RoomPatch": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "defaultCapacity": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 500
+          },
+          "isActive": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "AdminBranch": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "address": {
+            "nullable": true,
+            "type": "string",
+            "maxLength": 300
+          },
+          "timezone": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 60
+          },
+          "lat": {
+            "nullable": true,
+            "type": "number",
+            "minimum": -90,
+            "maximum": 90
+          },
+          "lng": {
+            "nullable": true,
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180
+          },
+          "isActive": {
+            "type": "boolean"
+          }
+        },
+        "required": ["id", "name", "address", "timezone", "lat", "lng", "isActive"],
+        "additionalProperties": false
+      },
+      "BranchInput": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "address": {
+            "nullable": true,
+            "type": "string",
+            "maxLength": 300
+          },
+          "timezone": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 60
+          },
+          "lat": {
+            "nullable": true,
+            "type": "number",
+            "minimum": -90,
+            "maximum": 90
+          },
+          "lng": {
+            "nullable": true,
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180
+          },
+          "isActive": {
+            "type": "boolean"
+          }
+        },
+        "required": ["name", "address", "timezone", "lat", "lng", "isActive"]
+      },
+      "BranchPatch": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "address": {
+            "nullable": true,
+            "type": "string",
+            "maxLength": 300
+          },
+          "timezone": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 60
+          },
+          "lat": {
+            "nullable": true,
+            "type": "number",
+            "minimum": -90,
+            "maximum": 90
+          },
+          "lng": {
+            "nullable": true,
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180
+          },
+          "isActive": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "StaffMember": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "phone": {
+            "nullable": true,
+            "type": "string"
+          },
+          "firstName": {
+            "nullable": true,
+            "type": "string"
+          },
+          "lastName": {
+            "nullable": true,
+            "type": "string"
+          },
+          "roles": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": ["client", "trainer", "admin", "owner"]
+            }
+          }
+        },
+        "required": ["userId", "phone", "firstName", "lastName", "roles"],
+        "additionalProperties": false
+      },
+      "StaffInput": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "pattern": "^\\+7\\d{10}$"
+          },
+          "firstName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "lastName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "roles": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": ["trainer", "admin", "owner"]
+            }
+          }
+        },
+        "required": ["phone", "firstName", "lastName", "roles"]
+      },
+      "StaffRoles": {
+        "type": "object",
+        "properties": {
+          "roles": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": ["trainer", "admin", "owner"]
+            }
+          }
+        },
+        "required": ["roles"]
       },
       "WaitlistEntry": {
         "type": "object",

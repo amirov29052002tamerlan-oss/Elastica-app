@@ -24,7 +24,7 @@ import {
 } from './eligibility.js';
 import { LedgerService } from './ledger.service.js';
 
-const typeInclude = {
+export const typeInclude = {
   type: { include: { classTypes: { select: { classTypeId: true } } } },
 } as const satisfies Prisma.MembershipInclude;
 
@@ -237,7 +237,12 @@ export class MembershipsService {
    * of days. Refused while she has bookings on this membership during the freeze: the app
    * offers to cancel them first (they are within free cancellation only if far enough ahead).
    */
-  async freeze(userId: string, membershipId: string, days: number) {
+  async freeze(
+    userId: string,
+    membershipId: string,
+    days: number,
+    by: { actorId?: string; comment?: string } = {},
+  ) {
     const now = this.clock.now();
     const s = await this.settings.get();
     return this.prisma.$transaction(async (tx) => {
@@ -294,7 +299,11 @@ export class MembershipsService {
           expiresAt: new Date(m.expiresAt.getTime() + days * DAY),
         },
       });
-      await this.ledger.apply(tx, m.id, 'freeze', { deltaDays: days, actorId: userId });
+      await this.ledger.apply(tx, m.id, 'freeze', {
+        deltaDays: days,
+        actorId: by.actorId ?? userId,
+        comment: by.comment ?? null,
+      });
       return toMembershipDto(
         await tx.membership.findUniqueOrThrow({ where: { id: m.id }, include: typeInclude }),
       );
@@ -302,7 +311,12 @@ export class MembershipsService {
   }
 
   /** Early unfreeze: unused days go back to the freeze allowance and come off the expiry. */
-  async unfreeze(userId: string, membershipId: string, actorId: string | null = userId) {
+  async unfreeze(
+    userId: string,
+    membershipId: string,
+    actorId: string | null = userId,
+    comment?: string,
+  ) {
     const now = this.clock.now();
     const s = await this.settings.get();
     return this.prisma.$transaction(async (tx) => {
@@ -327,7 +341,11 @@ export class MembershipsService {
           expiresAt: new Date(m.expiresAt.getTime() - unused * DAY),
         },
       });
-      await this.ledger.apply(tx, m.id, 'unfreeze', { deltaDays: -unused, actorId });
+      await this.ledger.apply(tx, m.id, 'unfreeze', {
+        deltaDays: -unused,
+        actorId,
+        comment: comment ?? null,
+      });
       return toMembershipDto(
         await tx.membership.findUniqueOrThrow({ where: { id: m.id }, include: typeInclude }),
       );
