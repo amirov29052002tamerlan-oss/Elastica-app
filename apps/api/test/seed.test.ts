@@ -1,4 +1,5 @@
 import { DEFAULT_SETTINGS, zonedDate } from '@elastica/shared';
+import { BRANCHES, WEEKLY_TEMPLATE } from '../prisma/seed/data.js';
 import { seed, sumLedger } from '../prisma/seed/seed.js';
 import { TEST_QR_KEY, testPrisma } from './helpers.js';
 
@@ -13,10 +14,11 @@ afterAll(async () => {
   await prisma.$disconnect();
 });
 
-describe('demo seed (CLAUDE.md, stage 0)', () => {
-  it('creates the required demo volumes', async () => {
-    expect(await prisma.trainer.count()).toBe(2);
-    expect(await prisma.classType.count()).toBe(4);
+describe('seed (CLAUDE.md, stage 0; real studio schedule)', () => {
+  it('creates the studio branches, trainers and class types and the demo volumes', async () => {
+    expect(await prisma.branch.count()).toBe(2);
+    expect(await prisma.trainer.count()).toBe(11);
+    expect(await prisma.classType.count()).toBe(10);
     expect(await prisma.membershipType.count()).toBe(6);
     expect(await prisma.user.count({ where: { roles: { has: 'client' } } })).toBe(20);
   });
@@ -28,6 +30,27 @@ describe('demo seed (CLAUDE.md, stage 0)', () => {
     });
     const days = new Set(upcoming.map((s) => zonedDate(s.startsAt, 'Asia/Almaty')));
     expect(days.size).toBe(14);
+  });
+
+  it('creates one template per weekday and class of the studio schedule', async () => {
+    const expected = WEEKLY_TEMPLATE.reduce((n, r) => n + r.weekdays.length, 0);
+    expect(await prisma.scheduleTemplate.count()).toBe(expected);
+    // Nazhimedenova: Mon/Wed/Fri 13, Tue/Thu 10, Sat 7, Sun 9; Baitursynova: 7, 4, 6, 4
+    expect(expected).toBe(13 * 3 + 10 * 2 + 7 + 9 + 7 * 3 + 4 * 2 + 6 + 4);
+  });
+
+  it('puts every session in the branch of its room', async () => {
+    const rows = await prisma.classSession.findMany({
+      select: { branchId: true, room: { select: { branchId: true } } },
+    });
+    for (const r of rows) expect(r.branchId).toBe(r.room.branchId);
+    const perBranch = await prisma.classSession.groupBy({ by: ['branchId'], _count: true });
+    expect(perBranch).toHaveLength(BRANCHES.length);
+  });
+
+  it('pairs a kiosk in every branch', async () => {
+    const paired = await prisma.kioskDevice.findMany({ where: { pairedAt: { not: null } } });
+    expect(new Set(paired.map((k) => k.branchId)).size).toBe(BRANCHES.length);
   });
 
   it('writes every business-rule default to settings', async () => {
@@ -59,7 +82,7 @@ describe('demo seed (CLAUDE.md, stage 0)', () => {
     const before = await prisma.booking.count();
     await seed(prisma, { qrEncKey: TEST_QR_KEY, now: NOW });
     expect(await prisma.booking.count()).toBe(before);
-    expect(await prisma.user.count()).toBe(24);
+    expect(await prisma.user.count()).toBe(33);
   });
 });
 

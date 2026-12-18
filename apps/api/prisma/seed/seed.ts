@@ -10,7 +10,7 @@ import {
 import type { PrismaClient } from '../../src/generated/prisma/client.js';
 import { encryptSecret, sha256 } from '../../src/common/crypto.js';
 import {
-  BRANCH,
+  BRANCHES,
   CLASS_TYPES,
   CLASS_TYPE_GOALS,
   CLIENTS,
@@ -23,7 +23,10 @@ import {
 } from './data.js';
 
 const DAY = 24 * 60 * 60 * 1000;
+/** Paired kiosk of the first branch (Nazhimedenova). */
 export const DEMO_KIOSK_TOKEN = 'demo-kiosk-token-change-me';
+/** Paired kiosk of the second branch (Baitursynova). */
+export const DEMO_KIOSK_TOKEN_2 = 'demo-kiosk-token-2-change-me';
 /** One-time code to pair a tablet on /kiosk in development, valid for a week after the seed. */
 export const DEMO_KIOSK_PAIRING_CODE = '000000';
 const PAST_DAYS = 7;
@@ -75,6 +78,7 @@ const TABLES = [
 ];
 
 export interface SeedSummary {
+  branches: number;
   classTypes: number;
   trainers: number;
   membershipTypes: number;
@@ -92,7 +96,7 @@ export async function seed(
   opts: { qrEncKey: string; now?: Date },
 ): Promise<SeedSummary> {
   const now = opts.now ?? new Date();
-  const tz = BRANCH.timezone;
+  const tz = BRANCHES[0].timezone;
   const today = zonedDate(now, tz);
   const rand = rng(20261214);
 
@@ -100,31 +104,36 @@ export async function seed(
     `TRUNCATE TABLE ${TABLES.map((t) => `"${t}"`).join(', ')} CASCADE`,
   );
 
-  // ---- branch, rooms, settings ----
-  const branch = await prisma.branch.create({
-    data: { ...BRANCH, qrSecretEnc: encryptSecret(randomBytes(32), opts.qrEncKey) },
-  });
-  const rooms = Object.fromEntries(
-    await Promise.all(
-      ROOMS.map(async (r) => [
-        r.key,
-        await prisma.room.create({
-          data: { branchId: branch.id, name: r.name, defaultCapacity: r.defaultCapacity },
-        }),
-      ]),
-    ),
-  );
+  // ---- branches, rooms, settings ----
+  const branches: Record<string, { id: string }> = {};
+  for (const { key, ...b } of BRANCHES) {
+    branches[key] = await prisma.branch.create({
+      data: { ...b, qrSecretEnc: encryptSecret(randomBytes(32), opts.qrEncKey) },
+    });
+  }
+  const branch = branches[BRANCHES[0].key]!;
+  const rooms: Record<string, { id: string; branchId: string; defaultCapacity: number }> = {};
+  for (const r of ROOMS) {
+    rooms[r.key] = await prisma.room.create({
+      data: { branchId: branches[r.branch]!.id, name: r.name, defaultCapacity: r.defaultCapacity },
+    });
+  }
   await prisma.setting.createMany({
     data: Object.entries(DEFAULT_SETTINGS).map(([key, value]) => ({ key, value })),
   });
-  await prisma.kioskDevice.create({
-    data: {
-      branchId: branch.id,
-      name: 'Планшет на стойке',
-      deviceTokenHash: sha256(DEMO_KIOSK_TOKEN),
-      pairedAt: now,
-    },
-  });
+  for (const [key, token] of [
+    [BRANCHES[0].key, DEMO_KIOSK_TOKEN],
+    [BRANCHES[1].key, DEMO_KIOSK_TOKEN_2],
+  ] as const) {
+    await prisma.kioskDevice.create({
+      data: {
+        branchId: branches[key]!.id,
+        name: 'Планшет на стойке',
+        deviceTokenHash: sha256(token),
+        pairedAt: now,
+      },
+    });
+  }
   await prisma.kioskDevice.create({
     data: {
       branchId: branch.id,
@@ -219,6 +228,7 @@ export async function seed(
   const validFrom = new Date(`${addDays(today, -PAST_DAYS)}T00:00:00Z`);
   type Sess = {
     id: string;
+    branchId: string;
     startsAt: Date;
     endsAt: Date;
     capacity: number;
@@ -249,7 +259,7 @@ export async function seed(
         const endsAt = new Date(startsAt.getTime() + row.durationMin * 60000);
         const s = await prisma.classSession.create({
           data: {
-            branchId: branch.id,
+            branchId: room.branchId,
             templateId: tpl.id,
             classTypeId: tpl.classTypeId,
             trainerId: tpl.trainerId,
@@ -262,6 +272,7 @@ export async function seed(
         });
         sessions.push({
           id: s.id,
+          branchId: s.branchId,
           startsAt,
           endsAt,
           capacity: s.capacity,
@@ -401,7 +412,7 @@ export async function seed(
           data: {
             bookingId: b.id,
             userId: user.id,
-            branchId: branch.id,
+            branchId: s.branchId,
             method: 'qr',
             createdAt: s.startsAt,
           },
@@ -509,6 +520,7 @@ export async function seed(
 
   return {
     classTypes: CLASS_TYPES.length,
+    branches: BRANCHES.length,
     trainers: TRAINERS.length,
     membershipTypes: MEMBERSHIP_TYPES.length,
     clients: CLIENTS.length,
