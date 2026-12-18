@@ -1,4 +1,5 @@
 @import 'tailwindcss';
+@import '@fontsource-variable/inter';
 
 /* Colors come from packages/shared/theme via CSS variables injected in layout.tsx. */
 @theme inline {
@@ -10,13 +11,26 @@
   --color-border: var(--color-border);
   --color-accent: var(--color-accent);
   --color-accent-foreground: var(--color-accent-text);
+  --color-success: var(--color-success);
+  --color-warning: var(--color-warning);
   --color-danger: var(--color-danger);
   --radius-lg: 1rem;
   --radius-xl: 1.5rem;
+  --font-sans: 'Inter Variable', Inter, system-ui, sans-serif;
 }
 
 body {
   background: var(--color-background);
   color: var(--color-text);
-  font-family: Inter, system-ui, sans-serif;
+  font-family: var(--font-sans);
+}
+
+dialog::backdrop {
+  background: rgb(0 0 0 / 0.4);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+  }
 }

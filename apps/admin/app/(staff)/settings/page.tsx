@@ -1,0 +1,186 @@
+'use client';
+
+import { type SettingsPatch, settingsUpdate } from '@elastica/api-client';
+import { DEFAULT_SETTINGS, type Settings, type SettingKey } from '@elastica/shared';
+import { useEffect, useMemo, useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { Checkbox, Field, Input, Select } from '@/components/ui/field';
+import { Card, PageHeader, SkeletonRows } from '@/components/ui/misc';
+import { unwrap } from '@/lib/api';
+import { useT } from '@/lib/i18n';
+import { useMutate } from '@/lib/staff/mutate';
+import { qk, useSettings } from '@/lib/staff/queries';
+import { useStaff } from '@/lib/staff/session';
+
+// Keys grouped the way the studio thinks about them. Every key of `settingsSchema` is here once.
+const GROUPS: Array<{ key: string; keys: SettingKey[] }> = [
+  {
+    key: 'booking',
+    keys: ['booking_window_days', 'booking_close_minutes', 'free_cancel_hours', 'late_cancel_burns', 'no_show_burns', 'no_show_after_end_min', 'max_active_bookings'],
+  },
+  { key: 'waitlist', keys: ['waitlist_enabled', 'waitlist_confirm_minutes', 'waitlist_auto_book_hours'] },
+  {
+    key: 'checkin',
+    keys: ['checkin_open_min', 'checkin_close_min', 'checkin_mode', 'checkin_rate_limit_per_min', 'qr_rotate_sec', 'qr_token_ttl_sec', 'geo_check_enabled', 'geo_radius_m'],
+  },
+  { key: 'memberships', keys: ['auto_activate_days', 'order_ttl_minutes', 'payment_provider'] },
+  { key: 'notifications', keys: ['reminder_hours', 'notify_visits_left', 'notify_expiry_days', 'quiet_hours_start', 'quiet_hours_end'] },
+  { key: 'login', keys: ['otp_ttl_sec', 'otp_max_attempts', 'otp_resend_sec', 'otp_max_per_hour'] },
+  { key: 'studio', keys: ['timezone', 'studio_contacts', 'altegio_mode'] },
+];
+
+const ENUMS: Partial<Record<SettingKey, readonly string[]>> = {
+  checkin_mode: ['kiosk_qr', 'client_qr'],
+  altegio_mode: ['import', 'mirror', 'off'],
+  payment_provider: ['mock', 'kaspi_manual', 'kaspi_direct', 'kaspi_integrator'],
+};
+
+const CONTACTS = ['phone', 'whatsapp', 'instagram', 'two_gis_url'] as const;
+
+type Draft = Record<string, string | boolean | Record<string, string>>;
+
+function toDraft(s: Settings): Draft {
+  const d: Draft = {};
+  for (const [k, v] of Object.entries(s)) {
+    if (typeof v === 'boolean') d[k] = v;
+    else if (v && typeof v === 'object')
+      d[k] = Object.fromEntries(Object.entries(v).map(([a, b]) => [a, (b as string | null) ?? '']));
+    else d[k] = String(v);
+  }
+  return d;
+}
+
+/** Only changed keys go to the server; numbers are parsed back, empty contacts become null. */
+function diff(draft: Draft, base: Settings): { patch: Record<string, unknown>; bad: string[] } {
+  const patch: Record<string, unknown> = {};
+  const bad: string[] = [];
+  for (const k of Object.keys(DEFAULT_SETTINGS) as SettingKey[]) {
+    const def = DEFAULT_SETTINGS[k];
+    const v = draft[k];
+    let value: unknown = v;
+    if (typeof def === 'number') {
+      value = Number(v);
+      if (v === '' || !Number.isFinite(value) || (value as number) < 0) {
+        bad.push(k);
+        continue;
+      }
+    } else if (k === 'studio_contacts') {
+      value = Object.fromEntries(Object.entries(v as Record<string, string>).map(([a, b]) => [a, b.trim() || null]));
+    }
+    if (JSON.stringify(value) !== JSON.stringify(base[k])) patch[k] = value;
+  }
+  return { patch, bad };
+}
+
+export default function SettingsPage() {
+  const t = useT();
+  const { branches } = useStaff();
+  const [branchId, setBranchId] = useState<string | null>(null);
+  const settings = useSettings(branchId);
+  const [draft, setDraft] = useState<Draft | null>(null);
+  useEffect(() => {
+    if (settings.data) setDraft(toDraft(settings.data as Settings));
+  }, [settings.data]);
+  const { patch, bad } = useMemo(
+    () => (draft && settings.data ? diff(draft, settings.data as Settings) : { patch: {}, bad: [] }),
+    [draft, settings.data],
+  );
+  const dirty = Object.keys(patch).length > 0;
+  const save = useMutate(
+    () => unwrap(settingsUpdate(patch as SettingsPatch, branchId ? { branchId } : undefined)),
+    { invalidate: [qk.settings(branchId)], done: 'settings.saved' },
+  );
+  const set = (k: string, v: Draft[string]) => setDraft((d) => ({ ...d!, [k]: v }));
+
+  return (
+    <>
+      <PageHeader
+        title={t('settings.title')}
+        actions={
+          <>
+            <Button variant="outline" disabled={!dirty} onClick={() => setDraft(toDraft(settings.data as Settings))}>
+              {t('settings.reset')}
+            </Button>
+            <Button disabled={!dirty || bad.length > 0 || save.isPending} onClick={() => save.mutate(undefined)}>
+              {t('common.save')}
+            </Button>
+          </>
+        }
+      >
+        <p className="mt-1 text-sm text-muted">{t('settings.subtitle')}</p>
+      </PageHeader>
+      <div className="mb-4 max-w-sm">
+        <Field label={t('settings.scope')} hint={branchId ? t('settings.branchHint') : t('settings.globalHint')}>
+          {(id) => (
+            <Select id={id} value={branchId ?? ''} onChange={(e) => setBranchId(e.target.value || null)}>
+              <option value="">{t('settings.global')}</option>
+              {branches.map((b) => (
+                <option key={b.id} value={b.id}>
+                  {b.name}
+                </option>
+              ))}
+            </Select>
+          )}
+        </Field>
+      </div>
+      {!draft ? (
+        <SkeletonRows rows={8} />
+      ) : (
+        <div className="grid gap-4 xl:grid-cols-2">
+          {GROUPS.map((g) => (
+            <Card key={g.key}>
+              <h2 className="mb-4 text-lg font-semibold">{t(`settings.group.${g.key}`)}</h2>
+              <div className="flex flex-col gap-4">
+                {g.keys.map((k) => {
+                  const def = DEFAULT_SETTINGS[k];
+                  const label = t(`settings.key.${k}`);
+                  const hint = t('settings.defaultIs', { v: typeof def === 'boolean' ? t(def ? 'common.yes' : 'common.no') : typeof def === 'object' ? '—' : String(def) });
+                  if (typeof def === 'boolean')
+                    return <Checkbox key={k} label={label} checked={draft[k] as boolean} onChange={(e) => set(k, e.target.checked)} />;
+                  if (k === 'studio_contacts') {
+                    const c = draft[k] as Record<string, string>;
+                    return (
+                      <div key={k} className="grid gap-3 sm:grid-cols-2">
+                        {CONTACTS.map((ck) => (
+                          <Field key={ck} label={t(`settings.contact.${ck}`)}>
+                            {(id) => <Input id={id} value={c[ck] ?? ''} onChange={(e) => set(k, { ...c, [ck]: e.target.value })} />}
+                          </Field>
+                        ))}
+                      </div>
+                    );
+                  }
+                  const opts = ENUMS[k];
+                  return (
+                    <Field key={k} label={label} hint={hint} error={bad.includes(k) ? t('settings.badNumber') : undefined}>
+                      {(id) =>
+                        opts ? (
+                          <Select id={id} value={draft[k] as string} onChange={(e) => set(k, e.target.value)}>
+                            {opts.map((o) => (
+                              <option key={o} value={o}>
+                                {t(`settings.option.${o}`)}
+                              </option>
+                            ))}
+                          </Select>
+                        ) : (
+                          <Input
+                            id={id}
+                            type={typeof def === 'number' ? 'number' : k.startsWith('quiet_hours') ? 'time' : 'text'}
+                            min={typeof def === 'number' ? 0 : undefined}
+                            step={typeof def === 'number' ? 'any' : undefined}
+                            value={draft[k] as string}
+                            onChange={(e) => set(k, e.target.value)}
+                            className="max-w-48"
+                          />
+                        )
+                      }
+                    </Field>
+                  );
+                })}
+              </div>
+            </Card>
+          ))}
+        </div>
+      )}
+    </>
+  );
+}

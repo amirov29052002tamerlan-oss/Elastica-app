@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { kioskPair, type KioskInfo } from '@elastica/api-client';
 import type { Locale } from '@elastica/shared';
 import { Button } from '@/components/ui/button';
-import { translate } from '@/lib/i18n';
+import { translate } from '@/lib/i18n/translate';
 import { KIOSK_TOKEN_KEY, normalizeCode } from '@/lib/kiosk/state';
 import { ensureApiClient, errorCode } from './api';
 import { KioskScreen } from './kiosk-screen';
