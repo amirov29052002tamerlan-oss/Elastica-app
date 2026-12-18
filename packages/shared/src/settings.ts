@@ -55,9 +55,15 @@ export const settingsSchema = z.object({
     .default({ phone: null, whatsapp: null, instagram: null, two_gis_url: null }),
 
   altegio_mode: z.enum(['import', 'mirror', 'off']).default('off'),
-  payment_provider: z
-    .enum(['mock', 'kaspi_manual', 'kaspi_direct', 'kaspi_integrator'])
-    .default('mock'),
+
+  // Payments. The provider itself (mock / Kaspi) is chosen in .env (PAYMENT_PROVIDER): it goes
+  // with the merchant keys and contract, so it is a deploy decision, not an admin switch.
+  /** Buying in the app; off = the catalog shows «contact the studio». */
+  online_sale_enabled: z.boolean().default(true),
+  /** Manual Kaspi mode: Kaspi Pay link used when a membership type has no link of its own. */
+  kaspi_manual_url: z.string().url().nullable().default(null),
+  /** A trial membership can be bought online once per client. */
+  trial_once_per_client: z.boolean().default(true),
 });
 
 export type Settings = z.infer<typeof settingsSchema>;

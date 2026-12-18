@@ -1,6 +1,7 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { BookingsService } from '../bookings/bookings.service.js';
 import { MembershipsService } from '../memberships/memberships.service.js';
+import { OrdersService } from '../payments/orders.service.js';
 import { ScheduleService } from '../schedule/schedule.service.js';
 import { WaitlistService } from '../waitlist/waitlist.service.js';
 
@@ -20,6 +21,7 @@ export class JobsService {
     @Inject(MembershipsService) private readonly memberships: MembershipsService,
     @Inject(ScheduleService) private readonly schedule: ScheduleService,
     @Inject(WaitlistService) private readonly waitlist: WaitlistService,
+    @Inject(OrdersService) private readonly orders: OrdersService,
   ) {}
 
   readonly jobs: Record<string, { everyMs: number; run: (now?: Date) => Promise<number> }> = {
@@ -37,6 +39,7 @@ export class JobsService {
       everyMs: 60 * MIN,
       run: (now) => this.memberships.notifyExpiring(now),
     },
+    'orders-expire': { everyMs: MIN, run: (now) => this.orders.expireDue(now) },
     'generate-sessions': {
       everyMs: 60 * MIN,
       run: (now) => this.schedule.generateFromTemplates(now),
@@ -62,6 +65,7 @@ export class JobsService {
       'waitlist-offers',
       'reminders',
       'memberships-expiring-notice',
+      'orders-expire',
       'generate-sessions',
     ];
     const out: Record<string, number> = {};

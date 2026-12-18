@@ -1,6 +1,6 @@
 import { HttpStatus, Inject, Injectable } from '@nestjs/common';
 import { type Settings, settingsSchema, resolveSettings } from '@elastica/shared';
-import type { Prisma } from '../../generated/prisma/client.js';
+import { Prisma } from '../../generated/prisma/client.js';
 import { AppException } from '../../common/errors/app-exception.js';
 import type { Tx } from '../../common/db/tx.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
@@ -44,7 +44,9 @@ export class SettingsService {
     const next = settingsSchema.parse({ ...current, ...patch });
     await this.prisma.$transaction(async (tx) => {
       for (const key of Object.keys(patch) as Array<keyof Settings>) {
-        const value = next[key] as Prisma.InputJsonValue;
+        // a nullable setting (e.g. kaspi_manual_url) is stored as JSON null
+        const value = (next[key] ?? Prisma.JsonNull) as
+          Prisma.InputJsonValue | typeof Prisma.JsonNull;
         const existing = await tx.setting.findFirst({ where: { key, branchId } });
         if (existing) await tx.setting.update({ where: { id: existing.id }, data: { value } });
         else await tx.setting.create({ data: { key, value, branchId } });

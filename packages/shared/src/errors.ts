@@ -62,6 +62,12 @@ export const ERROR_CODES = [
   // payments
   'ORDER_EXPIRED',
   'PAYMENT_FAILED',
+  'TYPE_NOT_ON_SALE',
+  'TRIAL_ALREADY_USED',
+  'ONLINE_SALE_DISABLED',
+  'PAYMENT_PROVIDER_NOT_CONFIGURED',
+  'ORDER_NOT_PAYABLE',
+  'ORDER_NOT_REFUNDABLE',
 ] as const;
 
 export type ErrorCode = (typeof ERROR_CODES)[number];
