@@ -13,3 +13,4 @@ apps/mobile/ios/
 apps/mobile/android/
 .DS_Store
 apps/admin/next-env.d.ts
+dump.rdb
