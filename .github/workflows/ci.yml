@@ -93,9 +93,10 @@ jobs:
       - name: Database and builds
         run: |
           cp .env.example .env
-          set -a; . ./.env; set +a
-          # build first: it generates the Prisma client and builds the shared packages the seed imports
+          # build first (without .env: next build refuses NODE_ENV=development); it also generates
+          # the Prisma client and builds the shared packages the seed imports
           pnpm turbo run build --filter=@elastica/api --filter=@elastica/admin
+          set -a; . ./.env; set +a
           pnpm db:deploy
           pnpm db:seed
 

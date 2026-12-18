@@ -41,6 +41,7 @@ test.describe('admin', () => {
     await page.waitForURL(/\/clients\/[0-9a-f-]{36}$/);
     await expect(page.getByText('Абонементов нет')).toBeVisible();
     const cards = page.getByTestId('membership-card');
+    const comment = `Подарок за отзыв ${phone.slice(-4)}`;
 
     await page.getByRole('button', { name: 'Продать абонемент' }).first().click();
     const sale = page.getByRole('dialog');
@@ -61,7 +62,7 @@ test.describe('admin', () => {
     await adjust.getByLabel(/Изменение/).fill('2');
     const submit = adjust.getByRole('button', { name: 'Скорректировать' });
     await expect(submit).toBeDisabled(); // the comment is mandatory
-    await adjust.getByLabel('Комментарий').fill('Подарок за отзыв');
+    await adjust.getByLabel('Комментарий').fill(comment);
     await shot(page, 'adjust-dialog');
     await submit.click();
     await expect(page.getByText('Остаток изменён')).toBeVisible();
@@ -71,7 +72,7 @@ test.describe('admin', () => {
     await shot(page, 'client-card');
 
     await page.goto('/audit');
-    const entry = page.locator('details').filter({ hasText: '«Подарок за отзыв»' });
+    const entry = page.locator('details').filter({ hasText: `«${comment}»` });
     await expect(entry).toHaveCount(1);
     await expect(entry).toContainText('корректировка остатка');
     await entry.locator('summary').click();
