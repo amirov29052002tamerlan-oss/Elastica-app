@@ -94,9 +94,10 @@ jobs:
         run: |
           cp .env.example .env
           set -a; . ./.env; set +a
+          # build first: it generates the Prisma client and builds the shared packages the seed imports
+          pnpm turbo run build --filter=@elastica/api --filter=@elastica/admin
           pnpm db:deploy
           pnpm db:seed
-          pnpm turbo run build --filter=@elastica/api --filter=@elastica/admin
 
       - name: Start API and admin
         run: |
