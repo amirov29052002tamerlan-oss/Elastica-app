@@ -11,7 +11,12 @@ import { useT } from '@/lib/i18n';
  */
 export function useMutate<A, R>(
   fn: (args: A) => Promise<R>,
-  opts: { invalidate?: QueryKey[]; done?: string; onSuccess?: (r: R, a: A) => void; silentError?: boolean } = {},
+  opts: {
+    invalidate?: QueryKey[];
+    done?: string;
+    onSuccess?: (r: R, a: A) => void;
+    silentError?: boolean;
+  } = {},
 ) {
   const qc = useQueryClient();
   const toast = useToast();
@@ -19,7 +24,9 @@ export function useMutate<A, R>(
   return useMutation({
     mutationFn: fn,
     onSuccess: async (r, a) => {
-      await Promise.all((opts.invalidate ?? []).map((queryKey) => qc.invalidateQueries({ queryKey })));
+      await Promise.all(
+        (opts.invalidate ?? []).map((queryKey) => qc.invalidateQueries({ queryKey })),
+      );
       if (opts.done) toast(t(opts.done));
       opts.onSuccess?.(r, a);
     },

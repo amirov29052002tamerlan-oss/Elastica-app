@@ -53,7 +53,11 @@ export function DataTable<T extends object>({
           {table.getHeaderGroups().map((hg) => (
             <tr key={hg.id}>
               {hg.headers.map((h, i) => (
-                <th key={h.id} scope="col" className={cn('px-4 py-3 font-medium whitespace-nowrap', columns[i]?.className)}>
+                <th
+                  key={h.id}
+                  scope="col"
+                  className={cn('px-4 py-3 font-medium whitespace-nowrap', columns[i]?.className)}
+                >
                   {h.isPlaceholder ? null : <table.FlexRender header={h} />}
                 </th>
               ))}
@@ -75,7 +79,8 @@ export function DataTable<T extends object>({
               tabIndex={onRowClick ? 0 : undefined}
               className={cn(
                 'border-b border-border last:border-0',
-                onRowClick && 'cursor-pointer hover:bg-surface-muted focus-visible:bg-surface-muted',
+                onRowClick &&
+                  'cursor-pointer hover:bg-surface-muted focus-visible:bg-surface-muted',
               )}
             >
               {row.getAllCells().map((cell, i) => (

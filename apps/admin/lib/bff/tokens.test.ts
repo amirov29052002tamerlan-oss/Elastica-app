@@ -1,7 +1,11 @@
 import { describe, expect, it, vi } from 'vitest';
 import { isAllowedPath, isStaffUser, refreshOnce, sameOrigin } from './tokens';
 
-const tokens = (n: number) => ({ accessToken: `a${n}`, refreshToken: `r${n}`, accessExpiresInSec: 900 });
+const tokens = (n: number) => ({
+  accessToken: `a${n}`,
+  refreshToken: `r${n}`,
+  accessExpiresInSec: 900,
+});
 
 describe('refreshOnce', () => {
   it('rotates a refresh token once for parallel callers', async () => {

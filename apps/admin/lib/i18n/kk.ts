@@ -52,7 +52,15 @@ export const kk: AdminDict = {
     yes: 'иә',
     no: 'жоқ',
   },
-  weekday: { 1: 'Дүйсенбі', 2: 'Сейсенбі', 3: 'Сәрсенбі', 4: 'Бейсенбі', 5: 'Жұма', 6: 'Сенбі', 7: 'Жексенбі' },
+  weekday: {
+    1: 'Дүйсенбі',
+    2: 'Сейсенбі',
+    3: 'Сәрсенбі',
+    4: 'Бейсенбі',
+    5: 'Жұма',
+    6: 'Сенбі',
+    7: 'Жексенбі',
+  },
   weekdayShort: { 1: 'Дс', 2: 'Сс', 3: 'Ср', 4: 'Бс', 5: 'Жм', 6: 'Сб', 7: 'Жк' },
   role: { client: 'Шәкірт', trainer: 'Жаттықтырушы', admin: 'Әкімші', owner: 'Иесі' },
   bookingStatus: {
@@ -63,7 +71,12 @@ export const kk: AdminDict = {
     no_show: 'Келмеді',
   },
   sessionStatus: { scheduled: 'Кесте бойынша', cancelled: 'Тоқтатылды', completed: 'Өтті' },
-  waitlistStatus: { waiting: 'Кезекте', offered: 'Орын ұсынылды', accepted: 'Жазылды', expired: 'Уақыты өтті' },
+  waitlistStatus: {
+    waiting: 'Кезекте',
+    offered: 'Орын ұсынылды',
+    accepted: 'Жазылды',
+    expired: 'Уақыты өтті',
+  },
   membershipStatus: {
     pending_activation: 'Белсендірілмеген',
     active: 'Белсенді',
@@ -71,7 +84,13 @@ export const kk: AdminDict = {
     expired: 'Мерзімі өтті',
     cancelled: 'Жойылды',
   },
-  orderStatus: { pending: 'Төлем күтуде', paid: 'Төленді', expired: 'Мерзімі өтті', failed: 'Қате', refunded: 'Қайтарылды' },
+  orderStatus: {
+    pending: 'Төлем күтуде',
+    paid: 'Төленді',
+    expired: 'Мерзімі өтті',
+    failed: 'Қате',
+    refunded: 'Қайтарылды',
+  },
   provider: {
     cash: 'Қолма-қол',
     kaspi_qr_pos: 'Кассадағы Kaspi QR',
@@ -113,7 +132,8 @@ export const kk: AdminDict = {
     today: 'Бүгін',
     week: 'Апта',
     empty: 'Сабақ жоқ',
-    notTrainer: 'Сіз жаттықтырушы ретінде тіркелмегенсіз. Иесі сізді «Анықтамалықтар → Жаттықтырушылар» бөліміне қоса алады.',
+    notTrainer:
+      'Сіз жаттықтырушы ретінде тіркелмегенсіз. Иесі сізді «Анықтамалықтар → Жаттықтырушылар» бөліміне қоса алады.',
   },
   schedule: {
     title: 'Кесте',
@@ -181,7 +201,8 @@ export const kk: AdminDict = {
     undo: 'Белгіні алу',
     undone: 'Белгі алынды, сабақ абонементке қайтарылды',
     undoTitle: 'Белгіні алу',
-    undoText: 'Сабақ шәкірттің абонементіне қайтарылады. Себебін көрсетіңіз — ол журналға жазылады.',
+    undoText:
+      'Сабақ шәкірттің абонементіне қайтарылады. Себебін көрсетіңіз — ол журналға жазылады.',
     remove: 'Жазылудан алу',
     removeTitle: 'Жазылудан алу: {{name}}',
     removed: 'Жазылу алынды',
@@ -251,7 +272,8 @@ export const kk: AdminDict = {
     addNote: 'Жазба қосу',
     deleteNote: 'Жазбаны жою',
     mergeTitle: 'Телнұсқаны біріктіру',
-    mergePick: 'Телнұсқа карточканы табыңыз. Оның жазылулары, абонементтері мен төлемдері осы карточкаға ауысады.',
+    mergePick:
+      'Телнұсқа карточканы табыңыз. Оның жазылулары, абонементтері мен төлемдері осы карточкаға ауысады.',
     mergeKeep: 'Қалады',
     mergeRemove: 'Біріктіріледі',
     mergeOther: 'Басқасын таңдау',
@@ -553,7 +575,12 @@ export const kk: AdminDict = {
       altegio_mode: 'Altegio режимі',
       payment_provider: 'Қолданбадағы төлем',
     },
-    contact: { phone: 'Телефон', whatsapp: 'WhatsApp', instagram: 'Instagram', two_gis_url: '2ГИС сілтемесі' },
+    contact: {
+      phone: 'Телефон',
+      whatsapp: 'WhatsApp',
+      instagram: 'Instagram',
+      two_gis_url: '2ГИС сілтемесі',
+    },
     option: {
       kiosk_qr: 'Шәкірт планшеттегі QR-ды сканерлейді',
       client_qr: 'Әкімші шәкірттің QR-ын сканерлейді',

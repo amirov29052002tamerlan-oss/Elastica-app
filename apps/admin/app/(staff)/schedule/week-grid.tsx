@@ -107,12 +107,20 @@ export function WeekGrid({
                           'absolute inset-x-0.5 overflow-hidden rounded-lg border-l-4 bg-surface-muted px-1.5 py-1 text-[11px] leading-tight shadow-sm hover:z-10 hover:shadow-md focus-visible:z-10',
                           cancelled && 'line-through opacity-50',
                         )}
-                        style={{ top: top * PX, height: Math.max(22, h * PX - 2), borderLeftColor: s.classType.color }}
+                        style={{
+                          top: top * PX,
+                          height: Math.max(22, h * PX - 2),
+                          borderLeftColor: s.classType.color,
+                        }}
                         aria-label={`${fmtTime(s.startsAt, tz)} ${s.classType.nameRu}, ${s.booked}/${s.capacity}`}
                       >
                         <div className="flex items-center justify-between gap-1">
                           <span className="font-semibold">{fmtTime(s.startsAt, tz)}</span>
-                          <span className={cn(s.booked >= s.capacity && !cancelled && 'font-semibold text-danger')}>
+                          <span
+                            className={cn(
+                              s.booked >= s.capacity && !cancelled && 'font-semibold text-danger',
+                            )}
+                          >
                             {s.booked}/{s.capacity}
                           </span>
                         </div>

@@ -19,12 +19,15 @@ const ROOT = join(__dirname, '..', '..');
 function sources(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
     const p = join(dir, name);
-    if (statSync(p).isDirectory()) return name === 'node_modules' || name === '.next' || name === 'kiosk' ? [] : sources(p);
+    if (statSync(p).isDirectory())
+      return name === 'node_modules' || name === '.next' || name === 'kiosk' ? [] : sources(p);
     return /\.tsx?$/.test(name) && !name.endsWith('.test.ts') ? [p] : [];
   });
 }
 
-const code = ['app', 'components', 'lib'].flatMap((d) => sources(join(ROOT, d))).map((f) => readFileSync(f, 'utf8'));
+const code = ['app', 'components', 'lib']
+  .flatMap((d) => sources(join(ROOT, d)))
+  .map((f) => readFileSync(f, 'utf8'));
 
 // t('a.b'), done: 'a.b', key: 'nav.x'
 const staticKeys = new Set(
@@ -52,15 +55,20 @@ describe('admin i18n', () => {
       ...LEGAL_KINDS.map((s) => `legal.${s}`),
       ...STUDIO_PAYMENT_METHODS.map((s) => `provider.${s}`),
       ...Object.keys(DEFAULT_SETTINGS).map((k) => `settings.key.${k}`),
-      ...['adjust', 'freeze', 'unfreeze', 'extend', 'cancel', 'history'].map((a) => `membership.action.${a}`),
+      ...['adjust', 'freeze', 'unfreeze', 'extend', 'cancel', 'history'].map(
+        (a) => `membership.action.${a}`,
+      ),
       ...[1, 2, 3, 4, 5, 6, 7].flatMap((d) => [`weekday.${d}`, `weekdayShort.${d}`]),
     ];
-    for (const l of ['ru', 'kk'] as const) expect(dynamic.filter((k) => !resolves(l, k))).toEqual([]);
+    for (const l of ['ru', 'kk'] as const)
+      expect(dynamic.filter((k) => !resolves(l, k))).toEqual([]);
   });
 
   it('kk has exactly the keys of ru', () => {
     const flat = (o: object, p = ''): string[] =>
-      Object.entries(o).flatMap(([k, v]) => (typeof v === 'string' ? [p + k] : flat(v as object, `${p}${k}.`)));
+      Object.entries(o).flatMap(([k, v]) =>
+        typeof v === 'string' ? [p + k] : flat(v as object, `${p}${k}.`),
+      );
     expect(flat(kk).sort()).toEqual(flat(ru).sort());
   });
 

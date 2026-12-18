@@ -16,15 +16,44 @@ import { useStaff } from '@/lib/staff/session';
 const GROUPS: Array<{ key: string; keys: SettingKey[] }> = [
   {
     key: 'booking',
-    keys: ['booking_window_days', 'booking_close_minutes', 'free_cancel_hours', 'late_cancel_burns', 'no_show_burns', 'no_show_after_end_min', 'max_active_bookings'],
+    keys: [
+      'booking_window_days',
+      'booking_close_minutes',
+      'free_cancel_hours',
+      'late_cancel_burns',
+      'no_show_burns',
+      'no_show_after_end_min',
+      'max_active_bookings',
+    ],
   },
-  { key: 'waitlist', keys: ['waitlist_enabled', 'waitlist_confirm_minutes', 'waitlist_auto_book_hours'] },
+  {
+    key: 'waitlist',
+    keys: ['waitlist_enabled', 'waitlist_confirm_minutes', 'waitlist_auto_book_hours'],
+  },
   {
     key: 'checkin',
-    keys: ['checkin_open_min', 'checkin_close_min', 'checkin_mode', 'checkin_rate_limit_per_min', 'qr_rotate_sec', 'qr_token_ttl_sec', 'geo_check_enabled', 'geo_radius_m'],
+    keys: [
+      'checkin_open_min',
+      'checkin_close_min',
+      'checkin_mode',
+      'checkin_rate_limit_per_min',
+      'qr_rotate_sec',
+      'qr_token_ttl_sec',
+      'geo_check_enabled',
+      'geo_radius_m',
+    ],
   },
   { key: 'memberships', keys: ['auto_activate_days', 'order_ttl_minutes', 'payment_provider'] },
-  { key: 'notifications', keys: ['reminder_hours', 'notify_visits_left', 'notify_expiry_days', 'quiet_hours_start', 'quiet_hours_end'] },
+  {
+    key: 'notifications',
+    keys: [
+      'reminder_hours',
+      'notify_visits_left',
+      'notify_expiry_days',
+      'quiet_hours_start',
+      'quiet_hours_end',
+    ],
+  },
   { key: 'login', keys: ['otp_ttl_sec', 'otp_max_attempts', 'otp_resend_sec', 'otp_max_per_hour'] },
   { key: 'studio', keys: ['timezone', 'studio_contacts', 'altegio_mode'] },
 ];
@@ -65,7 +94,9 @@ function diff(draft: Draft, base: Settings): { patch: Record<string, unknown>; b
         continue;
       }
     } else if (k === 'studio_contacts') {
-      value = Object.fromEntries(Object.entries(v as Record<string, string>).map(([a, b]) => [a, b.trim() || null]));
+      value = Object.fromEntries(
+        Object.entries(v as Record<string, string>).map(([a, b]) => [a, b.trim() || null]),
+      );
     }
     if (JSON.stringify(value) !== JSON.stringify(base[k])) patch[k] = value;
   }
@@ -82,7 +113,8 @@ export default function SettingsPage() {
     if (settings.data) setDraft(toDraft(settings.data as Settings));
   }, [settings.data]);
   const { patch, bad } = useMemo(
-    () => (draft && settings.data ? diff(draft, settings.data as Settings) : { patch: {}, bad: [] }),
+    () =>
+      draft && settings.data ? diff(draft, settings.data as Settings) : { patch: {}, bad: [] },
     [draft, settings.data],
   );
   const dirty = Object.keys(patch).length > 0;
@@ -98,10 +130,17 @@ export default function SettingsPage() {
         title={t('settings.title')}
         actions={
           <>
-            <Button variant="outline" disabled={!dirty} onClick={() => setDraft(toDraft(settings.data as Settings))}>
+            <Button
+              variant="outline"
+              disabled={!dirty}
+              onClick={() => setDraft(toDraft(settings.data as Settings))}
+            >
               {t('settings.reset')}
             </Button>
-            <Button disabled={!dirty || bad.length > 0 || save.isPending} onClick={() => save.mutate(undefined)}>
+            <Button
+              disabled={!dirty || bad.length > 0 || save.isPending}
+              onClick={() => save.mutate(undefined)}
+            >
               {t('common.save')}
             </Button>
           </>
@@ -110,9 +149,16 @@ export default function SettingsPage() {
         <p className="mt-1 text-sm text-muted">{t('settings.subtitle')}</p>
       </PageHeader>
       <div className="mb-4 max-w-sm">
-        <Field label={t('settings.scope')} hint={branchId ? t('settings.branchHint') : t('settings.globalHint')}>
+        <Field
+          label={t('settings.scope')}
+          hint={branchId ? t('settings.branchHint') : t('settings.globalHint')}
+        >
           {(id) => (
-            <Select id={id} value={branchId ?? ''} onChange={(e) => setBranchId(e.target.value || null)}>
+            <Select
+              id={id}
+              value={branchId ?? ''}
+              onChange={(e) => setBranchId(e.target.value || null)}
+            >
               <option value="">{t('settings.global')}</option>
               {branches.map((b) => (
                 <option key={b.id} value={b.id}>
@@ -134,16 +180,36 @@ export default function SettingsPage() {
                 {g.keys.map((k) => {
                   const def = DEFAULT_SETTINGS[k];
                   const label = t(`settings.key.${k}`);
-                  const hint = t('settings.defaultIs', { v: typeof def === 'boolean' ? t(def ? 'common.yes' : 'common.no') : typeof def === 'object' ? '—' : String(def) });
+                  const hint = t('settings.defaultIs', {
+                    v:
+                      typeof def === 'boolean'
+                        ? t(def ? 'common.yes' : 'common.no')
+                        : typeof def === 'object'
+                          ? '—'
+                          : String(def),
+                  });
                   if (typeof def === 'boolean')
-                    return <Checkbox key={k} label={label} checked={draft[k] as boolean} onChange={(e) => set(k, e.target.checked)} />;
+                    return (
+                      <Checkbox
+                        key={k}
+                        label={label}
+                        checked={draft[k] as boolean}
+                        onChange={(e) => set(k, e.target.checked)}
+                      />
+                    );
                   if (k === 'studio_contacts') {
                     const c = draft[k] as Record<string, string>;
                     return (
                       <div key={k} className="grid gap-3 sm:grid-cols-2">
                         {CONTACTS.map((ck) => (
                           <Field key={ck} label={t(`settings.contact.${ck}`)}>
-                            {(id) => <Input id={id} value={c[ck] ?? ''} onChange={(e) => set(k, { ...c, [ck]: e.target.value })} />}
+                            {(id) => (
+                              <Input
+                                id={id}
+                                value={c[ck] ?? ''}
+                                onChange={(e) => set(k, { ...c, [ck]: e.target.value })}
+                              />
+                            )}
                           </Field>
                         ))}
                       </div>
@@ -151,10 +217,19 @@ export default function SettingsPage() {
                   }
                   const opts = ENUMS[k];
                   return (
-                    <Field key={k} label={label} hint={hint} error={bad.includes(k) ? t('settings.badNumber') : undefined}>
+                    <Field
+                      key={k}
+                      label={label}
+                      hint={hint}
+                      error={bad.includes(k) ? t('settings.badNumber') : undefined}
+                    >
                       {(id) =>
                         opts ? (
-                          <Select id={id} value={draft[k] as string} onChange={(e) => set(k, e.target.value)}>
+                          <Select
+                            id={id}
+                            value={draft[k] as string}
+                            onChange={(e) => set(k, e.target.value)}
+                          >
                             {opts.map((o) => (
                               <option key={o} value={o}>
                                 {t(`settings.option.${o}`)}
@@ -164,7 +239,13 @@ export default function SettingsPage() {
                         ) : (
                           <Input
                             id={id}
-                            type={typeof def === 'number' ? 'number' : k.startsWith('quiet_hours') ? 'time' : 'text'}
+                            type={
+                              typeof def === 'number'
+                                ? 'number'
+                                : k.startsWith('quiet_hours')
+                                  ? 'time'
+                                  : 'text'
+                            }
                             min={typeof def === 'number' ? 0 : undefined}
                             step={typeof def === 'number' ? 'any' : undefined}
                             value={draft[k] as string}

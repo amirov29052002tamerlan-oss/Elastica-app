@@ -28,7 +28,13 @@ const LOCALE_KEY = 'elastica.admin.locale';
 export const meKey = ['me'] as const;
 export const branchesKey = ['admin', 'branches'] as const;
 
-export function StaffSessionProvider({ children, fallback }: { children: ReactNode; fallback: ReactNode }) {
+export function StaffSessionProvider({
+  children,
+  fallback,
+}: {
+  children: ReactNode;
+  fallback: ReactNode;
+}) {
   const me = useQuery({ queryKey: meKey, queryFn: () => unwrap(authMe()), staleTime: 5 * 60_000 });
   const branches = useQuery({
     queryKey: branchesKey,

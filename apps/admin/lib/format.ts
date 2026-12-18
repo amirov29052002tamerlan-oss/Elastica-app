@@ -11,7 +11,12 @@ export function fmtTime(iso: string | Date, tz: string) {
 }
 
 export function fmtDate(iso: string | Date, tz: string, locale = 'ru') {
-  return new Intl.DateTimeFormat(intl(locale), { timeZone: tz, day: '2-digit', month: '2-digit', year: 'numeric' }).format(new Date(iso));
+  return new Intl.DateTimeFormat(intl(locale), {
+    timeZone: tz,
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+  }).format(new Date(iso));
 }
 
 export function fmtDateTime(iso: string | Date, tz: string, locale = 'ru') {
@@ -20,9 +25,12 @@ export function fmtDateTime(iso: string | Date, tz: string, locale = 'ru') {
 
 /** "пн, 15 дек." */
 export function fmtDay(date: string, locale = 'ru') {
-  return new Intl.DateTimeFormat(intl(locale), { timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'short' }).format(
-    new Date(`${date}T12:00:00Z`),
-  );
+  return new Intl.DateTimeFormat(intl(locale), {
+    timeZone: 'UTC',
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+  }).format(new Date(`${date}T12:00:00Z`));
 }
 
 export function fmtMoney(kzt: number) {

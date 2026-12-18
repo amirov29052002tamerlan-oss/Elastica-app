@@ -88,7 +88,9 @@ export default function SessionPage({ params }: { params: Promise<{ id: string }
               ) : (
                 name
               )}
-              {e.visitsInStudio < NEWCOMER_VISITS ? <Badge tone="accent">{t('roster.newcomer')}</Badge> : null}
+              {e.visitsInStudio < NEWCOMER_VISITS ? (
+                <Badge tone="accent">{t('roster.newcomer')}</Badge>
+              ) : null}
             </span>
             {e.phone ? <span className="text-xs text-muted">{fmtPhone(e.phone)}</span> : null}
           </div>
@@ -114,7 +116,11 @@ export default function SessionPage({ params }: { params: Promise<{ id: string }
         return (
           <div className="flex justify-end gap-2">
             {e.status === 'booked' || e.status === 'no_show' ? (
-              <Button size="sm" onClick={() => checkin.mutate(e.bookingId)} disabled={checkin.isPending}>
+              <Button
+                size="sm"
+                onClick={() => checkin.mutate(e.bookingId)}
+                disabled={checkin.isPending}
+              >
                 <Check className="size-4" aria-hidden />
                 {t('roster.markAttended')}
               </Button>
@@ -125,7 +131,12 @@ export default function SessionPage({ params }: { params: Promise<{ id: string }
               </Button>
             ) : null}
             {isAdmin && e.status === 'booked' ? (
-              <Button size="sm" variant="ghost" aria-label={t('roster.remove')} onClick={() => setRemove(e)}>
+              <Button
+                size="sm"
+                variant="ghost"
+                aria-label={t('roster.remove')}
+                onClick={() => setRemove(e)}
+              >
                 <X className="size-4" />
               </Button>
             ) : null}
@@ -137,7 +148,10 @@ export default function SessionPage({ params }: { params: Promise<{ id: string }
 
   return (
     <>
-      <Link href={isAdmin ? '/schedule' : '/trainer'} className="mb-4 inline-flex items-center gap-1 text-sm text-muted hover:text-foreground">
+      <Link
+        href={isAdmin ? '/schedule' : '/trainer'}
+        className="mb-4 inline-flex items-center gap-1 text-sm text-muted hover:text-foreground"
+      >
         <ArrowLeft className="size-4" aria-hidden />
         {isAdmin ? t('nav.schedule') : t('nav.trainer')}
       </Link>
@@ -148,9 +162,15 @@ export default function SessionPage({ params }: { params: Promise<{ id: string }
           <PageHeader
             title={
               <span className="flex items-center gap-3">
-                <span aria-hidden className="inline-block size-3 rounded-full" style={{ background: s.classType.color }} />
+                <span
+                  aria-hidden
+                  className="inline-block size-3 rounded-full"
+                  style={{ background: s.classType.color }}
+                />
                 {s.classType.nameRu}
-                {s.status === 'cancelled' ? <Badge tone="danger">{t('sessionStatus.cancelled')}</Badge> : null}
+                {s.status === 'cancelled' ? (
+                  <Badge tone="danger">{t('sessionStatus.cancelled')}</Badge>
+                ) : null}
               </span>
             }
             actions={
@@ -172,8 +192,9 @@ export default function SessionPage({ params }: { params: Promise<{ id: string }
             }
           >
             <p className="mt-1 text-sm text-muted">
-              <span className="capitalize">{fmtDay(zonedDate(new Date(s.startsAt), tz))}</span>, {fmtTime(s.startsAt, tz)}–
-              {fmtTime(s.endsAt, tz)} · {fullName(s.trainer)} · {s.room.name}
+              <span className="capitalize">{fmtDay(zonedDate(new Date(s.startsAt), tz))}</span>,{' '}
+              {fmtTime(s.startsAt, tz)}–{fmtTime(s.endsAt, tz)} · {fullName(s.trainer)} ·{' '}
+              {s.room.name}
             </p>
           </PageHeader>
           <div className="mb-6 grid gap-4 sm:grid-cols-3">
@@ -185,7 +206,9 @@ export default function SessionPage({ params }: { params: Promise<{ id: string }
             </Card>
             <Card>
               <p className="text-sm text-muted">{t('session.attended')}</p>
-              <p className="text-2xl font-bold">{entries.filter((e) => e.status === 'attended').length}</p>
+              <p className="text-2xl font-bold">
+                {entries.filter((e) => e.status === 'attended').length}
+              </p>
             </Card>
             <Card>
               <p className="text-sm text-muted">{t('session.waitlist')}</p>
@@ -210,12 +233,17 @@ export default function SessionPage({ params }: { params: Promise<{ id: string }
           <h2 className="mt-8 mb-3 text-lg font-semibold">{t('session.waitlist')}</h2>
           <ol className="flex flex-col gap-2">
             {roster.data.waitlist.map((w) => (
-              <li key={w.id} className="flex items-center justify-between rounded-xl border border-border bg-surface px-4 py-3 text-sm">
+              <li
+                key={w.id}
+                className="flex items-center justify-between rounded-xl border border-border bg-surface px-4 py-3 text-sm"
+              >
                 <span>
                   {w.position ? `${w.position}. ` : ''}
                   {fullName(w)}
                 </span>
-                <Badge tone={w.status === 'offered' ? 'warning' : 'neutral'}>{t(`waitlistStatus.${w.status}`)}</Badge>
+                <Badge tone={w.status === 'offered' ? 'warning' : 'neutral'}>
+                  {t(`waitlistStatus.${w.status}`)}
+                </Badge>
               </li>
             ))}
           </ol>
@@ -223,18 +251,42 @@ export default function SessionPage({ params }: { params: Promise<{ id: string }
       ) : null}
 
       {s ? <SessionForm open={edit} onClose={() => setEdit(false)} session={s} /> : null}
-      <CancelSessionDialog open={cancelOpen} onClose={() => setCancelOpen(false)} sessionId={id} booked={active.length} />
+      <CancelSessionDialog
+        open={cancelOpen}
+        onClose={() => setCancelOpen(false)}
+        sessionId={id}
+        booked={active.length}
+      />
       <Dialog open={addOpen} onClose={() => setAddOpen(false)} title={t('roster.add')}>
         <p className="mb-3 text-sm text-muted">{t('roster.addHint')}</p>
-        <ClientPicker autoFocus exclude={active.map((e) => e.userId)} onPick={(c) => book.mutate(c.id)} />
+        <ClientPicker
+          autoFocus
+          exclude={active.map((e) => e.userId)}
+          onPick={(c) => book.mutate(c.id)}
+        />
       </Dialog>
-      <RemoveDialog entry={remove} onClose={() => setRemove(null)} late={startsSoon} invalidate={invalidate} />
+      <RemoveDialog
+        entry={remove}
+        onClose={() => setRemove(null)}
+        late={startsSoon}
+        invalidate={invalidate}
+      />
       <UndoDialog entry={undo} onClose={() => setUndo(null)} invalidate={invalidate} />
     </>
   );
 }
 
-function CancelSessionDialog({ open, onClose, sessionId, booked }: { open: boolean; onClose: () => void; sessionId: string; booked: number }) {
+function CancelSessionDialog({
+  open,
+  onClose,
+  sessionId,
+  booked,
+}: {
+  open: boolean;
+  onClose: () => void;
+  sessionId: string;
+  booked: number;
+}) {
   const t = useT();
   const [reason, setReason] = useState('');
   const cancel = useMutate(() => unwrap(scheduleCancel(sessionId, { reason })), {
@@ -252,7 +304,11 @@ function CancelSessionDialog({ open, onClose, sessionId, booked }: { open: boole
           <Button variant="outline" onClick={onClose}>
             {t('common.back')}
           </Button>
-          <Button variant="danger" disabled={!reason.trim() || cancel.isPending} onClick={() => cancel.mutate(undefined)}>
+          <Button
+            variant="danger"
+            disabled={!reason.trim() || cancel.isPending}
+            onClick={() => cancel.mutate(undefined)}
+          >
             {t('session.cancelConfirm')}
           </Button>
         </>
@@ -260,7 +316,14 @@ function CancelSessionDialog({ open, onClose, sessionId, booked }: { open: boole
     >
       <p className="mb-4 text-sm">{t('session.cancelText', { n: booked })}</p>
       <Field label={t('common.reason')}>
-        {(id) => <Textarea id={id} value={reason} onChange={(e) => setReason(e.target.value)} maxLength={500} />}
+        {(id) => (
+          <Textarea
+            id={id}
+            value={reason}
+            onChange={(e) => setReason(e.target.value)}
+            maxLength={500}
+          />
+        )}
       </Field>
     </Dialog>
   );
@@ -280,11 +343,14 @@ function RemoveDialog({
   const t = useT();
   const [asLate, setAsLate] = useState(false);
   const [reason, setReason] = useState('');
-  const remove = useMutate(() => unwrap(bookingsCancel(entry!.bookingId, { asLate, reason: reason || undefined })), {
-    invalidate: [...invalidate],
-    done: 'roster.removed',
-    onSuccess: onClose,
-  });
+  const remove = useMutate(
+    () => unwrap(bookingsCancel(entry!.bookingId, { asLate, reason: reason || undefined })),
+    {
+      invalidate: [...invalidate],
+      done: 'roster.removed',
+      onSuccess: onClose,
+    },
+  );
   return (
     <Dialog
       open={!!entry}
@@ -295,17 +361,32 @@ function RemoveDialog({
           <Button variant="outline" onClick={onClose}>
             {t('common.back')}
           </Button>
-          <Button variant="danger" disabled={remove.isPending} onClick={() => remove.mutate(undefined)}>
+          <Button
+            variant="danger"
+            disabled={remove.isPending}
+            onClick={() => remove.mutate(undefined)}
+          >
             {t('roster.remove')}
           </Button>
         </>
       }
     >
       <div className="flex flex-col gap-4">
-        <Checkbox label={t('roster.asLate')} checked={asLate} onChange={(e) => setAsLate(e.target.checked)} />
+        <Checkbox
+          label={t('roster.asLate')}
+          checked={asLate}
+          onChange={(e) => setAsLate(e.target.checked)}
+        />
         {late && !asLate ? <p className="text-sm text-warning">{t('roster.lateHint')}</p> : null}
         <Field label={t('common.reason')}>
-          {(id) => <Textarea id={id} value={reason} onChange={(e) => setReason(e.target.value)} maxLength={500} />}
+          {(id) => (
+            <Textarea
+              id={id}
+              value={reason}
+              onChange={(e) => setReason(e.target.value)}
+              maxLength={500}
+            />
+          )}
         </Field>
       </div>
     </Dialog>
@@ -338,7 +419,10 @@ function UndoDialog({
           <Button variant="outline" onClick={onClose}>
             {t('common.back')}
           </Button>
-          <Button disabled={reason.trim().length < 3 || undo.isPending} onClick={() => undo.mutate(undefined)}>
+          <Button
+            disabled={reason.trim().length < 3 || undo.isPending}
+            onClick={() => undo.mutate(undefined)}
+          >
             {t('roster.undo')}
           </Button>
         </>
@@ -346,7 +430,14 @@ function UndoDialog({
     >
       <p className="mb-4 text-sm">{t('roster.undoText')}</p>
       <Field label={t('common.reason')}>
-        {(id) => <Textarea id={id} value={reason} onChange={(e) => setReason(e.target.value)} maxLength={500} />}
+        {(id) => (
+          <Textarea
+            id={id}
+            value={reason}
+            onChange={(e) => setReason(e.target.value)}
+            maxLength={500}
+          />
+        )}
       </Field>
     </Dialog>
   );

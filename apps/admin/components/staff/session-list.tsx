@@ -37,7 +37,11 @@ export function SessionList({
     <div className="flex flex-col gap-6">
       {[...days].map(([day, list]) => (
         <section key={day}>
-          {groupByDay ? <h2 className="mb-2 text-sm font-semibold text-muted uppercase">{fmtDay(day, locale)}</h2> : null}
+          {groupByDay ? (
+            <h2 className="mb-2 text-sm font-semibold text-muted uppercase">
+              {fmtDay(day, locale)}
+            </h2>
+          ) : null}
           <div className="flex flex-col gap-2">
             {list.map((s) => {
               const past = Date.parse(s.endsAt) < now;
@@ -51,8 +55,14 @@ export function SessionList({
                       live && 'border-accent',
                     )}
                   >
-                    <span className="w-14 text-lg font-bold tabular-nums">{fmtTime(s.startsAt, tz)}</span>
-                    <span className="h-10 w-1 rounded-full" style={{ background: s.classType.color }} aria-hidden />
+                    <span className="w-14 text-lg font-bold tabular-nums">
+                      {fmtTime(s.startsAt, tz)}
+                    </span>
+                    <span
+                      className="h-10 w-1 rounded-full"
+                      style={{ background: s.classType.color }}
+                      aria-hidden
+                    />
                     <span className="min-w-40 flex-1">
                       <span className="block font-semibold">{s.classType.nameRu}</span>
                       <span className="block text-sm text-muted">
@@ -64,11 +74,15 @@ export function SessionList({
                       <Badge tone="danger">{t('sessionStatus.cancelled')}</Badge>
                     ) : (
                       <span className="flex items-center gap-2 text-sm">
-                        <Badge tone={s.free === 0 ? 'warning' : 'neutral'}>
+                        <Badge tone={s.booked >= s.capacity ? 'warning' : 'neutral'}>
                           {t('session.bookedOf', { n: s.booked, cap: s.capacity })}
                         </Badge>
-                        {s.attended ? <Badge tone="success">{t('session.attendedN', { n: s.attended })}</Badge> : null}
-                        {s.waitlist ? <Badge>{t('session.waitlistN', { n: s.waitlist })}</Badge> : null}
+                        {s.attended ? (
+                          <Badge tone="success">{t('session.attendedN', { n: s.attended })}</Badge>
+                        ) : null}
+                        {s.waitlist ? (
+                          <Badge>{t('session.waitlistN', { n: s.waitlist })}</Badge>
+                        ) : null}
                         {live ? <Badge tone="accent">{t('session.now')}</Badge> : null}
                       </span>
                     )}

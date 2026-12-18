@@ -1,6 +1,12 @@
 'use client';
 
-import { type KioskDevice, type KioskPairingCode, kioskCreate, kioskPairingCode, kioskRevoke } from '@elastica/api-client';
+import {
+  type KioskDevice,
+  type KioskPairingCode,
+  kioskCreate,
+  kioskPairingCode,
+  kioskRevoke,
+} from '@elastica/api-client';
 import { ExternalLink, Plus } from 'lucide-react';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
@@ -33,15 +39,21 @@ export default function KioskDevicesPage() {
       setCode(r);
     },
   });
-  const pair = useMutate((id: string) => unwrap(kioskPairingCode(id)), { invalidate: [qk.kiosks], onSuccess: setCode });
-  const revoke = useMutate(() => unwrap(kioskRevoke(revoking!.id, { reason: reason.trim() || undefined })), {
+  const pair = useMutate((id: string) => unwrap(kioskPairingCode(id)), {
     invalidate: [qk.kiosks],
-    done: 'kiosk.revoked',
-    onSuccess: () => {
-      setRevoking(null);
-      setReason('');
-    },
+    onSuccess: setCode,
   });
+  const revoke = useMutate(
+    () => unwrap(kioskRevoke(revoking!.id, { reason: reason.trim() || undefined })),
+    {
+      invalidate: [qk.kiosks],
+      done: 'kiosk.revoked',
+      onSuccess: () => {
+        setRevoking(null);
+        setReason('');
+      },
+    },
+  );
   const now = Date.now();
   return (
     <>
@@ -65,7 +77,10 @@ export default function KioskDevicesPage() {
       {list.isLoading ? (
         <SkeletonRows />
       ) : !list.data?.length ? (
-        <EmptyState title={t('kiosk.empty')} action={<Button onClick={() => setAdding(true)}>{t('kiosk.add')}</Button>} />
+        <EmptyState
+          title={t('kiosk.empty')}
+          action={<Button onClick={() => setAdding(true)}>{t('kiosk.add')}</Button>}
+        />
       ) : (
         <div className="grid gap-3 md:grid-cols-2">
           {list.data.map((d) => {
@@ -85,11 +100,18 @@ export default function KioskDevicesPage() {
                   )}
                 </div>
                 <p className="mt-1 text-sm text-muted">
-                  {d.lastSeenAt ? t('kiosk.lastSeen', { at: fmtDateTime(d.lastSeenAt, tz) }) : t('kiosk.neverSeen')}
+                  {d.lastSeenAt
+                    ? t('kiosk.lastSeen', { at: fmtDateTime(d.lastSeenAt, tz) })
+                    : t('kiosk.neverSeen')}
                 </p>
                 {d.isActive ? (
                   <div className="mt-3 flex flex-wrap gap-2">
-                    <Button size="sm" variant="outline" onClick={() => pair.mutate(d.id)} disabled={pair.isPending}>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => pair.mutate(d.id)}
+                      disabled={pair.isPending}
+                    >
                       {d.pairedAt ? t('kiosk.repair') : t('kiosk.getCode')}
                     </Button>
                     <Button size="sm" variant="ghost" onClick={() => setRevoking(d)}>
@@ -111,14 +133,25 @@ export default function KioskDevicesPage() {
             <Button variant="outline" onClick={() => setAdding(false)}>
               {t('common.cancel')}
             </Button>
-            <Button disabled={!name.trim() || create.isPending} onClick={() => create.mutate(undefined)}>
+            <Button
+              disabled={!name.trim() || create.isPending}
+              onClick={() => create.mutate(undefined)}
+            >
               {t('common.create')}
             </Button>
           </>
         }
       >
         <Field label={t('kiosk.name')} hint={t('kiosk.nameHint', { branch: branch?.name ?? '' })}>
-          {(id) => <Input id={id} value={name} onChange={(e) => setName(e.target.value)} maxLength={80} autoFocus />}
+          {(id) => (
+            <Input
+              id={id}
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              maxLength={80}
+              autoFocus
+            />
+          )}
         </Field>
       </Dialog>
       <Dialog open={!!code} onClose={() => setCode(null)} title={code?.device.name ?? ''}>
@@ -128,7 +161,9 @@ export default function KioskDevicesPage() {
             <p className="font-mono text-5xl font-bold tracking-[0.3em]" data-testid="pairing-code">
               {code.pairingCode}
             </p>
-            <p className="text-sm text-muted">{t('kiosk.codeUntil', { time: fmtTime(code.pairingExpiresAt, tz) })}</p>
+            <p className="text-sm text-muted">
+              {t('kiosk.codeUntil', { time: fmtTime(code.pairingExpiresAt, tz) })}
+            </p>
           </div>
         ) : null}
       </Dialog>
@@ -141,7 +176,11 @@ export default function KioskDevicesPage() {
             <Button variant="outline" onClick={() => setRevoking(null)}>
               {t('common.cancel')}
             </Button>
-            <Button variant="danger" disabled={revoke.isPending} onClick={() => revoke.mutate(undefined)}>
+            <Button
+              variant="danger"
+              disabled={revoke.isPending}
+              onClick={() => revoke.mutate(undefined)}
+            >
               {t('kiosk.revoke')}
             </Button>
           </>
@@ -150,7 +189,14 @@ export default function KioskDevicesPage() {
         <div className="flex flex-col gap-3">
           <p className="text-sm">{t('kiosk.revokeText', { name: revoking?.name ?? '' })}</p>
           <Field label={t('common.reason')} hint={t('common.optional')}>
-            {(id) => <Input id={id} value={reason} onChange={(e) => setReason(e.target.value)} maxLength={500} />}
+            {(id) => (
+              <Input
+                id={id}
+                value={reason}
+                onChange={(e) => setReason(e.target.value)}
+                maxLength={500}
+              />
+            )}
           </Field>
         </div>
       </Dialog>

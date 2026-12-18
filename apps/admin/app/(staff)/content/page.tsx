@@ -74,17 +74,29 @@ function Banners() {
             return (
               <button key={b.id} type="button" onClick={() => setEditing(b)} className="text-left">
                 <Card className="overflow-hidden p-0 hover:border-accent">
-                  <img src={b.imageUrl} alt="" className="aspect-[2/1] w-full bg-surface-muted object-cover" />
+                  <img
+                    src={b.imageUrl}
+                    alt=""
+                    className="aspect-[2/1] w-full bg-surface-muted object-cover"
+                  />
                   <div className="p-4">
                     <p className="flex items-center justify-between gap-2 font-semibold">
                       {b.titleRu}
-                      <Badge tone={st === 'live' ? 'success' : st === 'scheduled' ? 'warning' : 'neutral'}>
+                      <Badge
+                        tone={
+                          st === 'live' ? 'success' : st === 'scheduled' ? 'warning' : 'neutral'
+                        }
+                      >
                         {t(`content.state.${st}`)}
                       </Badge>
                     </p>
                     <p className="text-xs text-muted">
-                      {b.branchId ? (branches.find((x) => x.id === b.branchId)?.name ?? '—') : t('content.allBranches')}
-                      {b.startsAt ? ` · ${t('content.from', { date: fmtDate(b.startsAt, tz) })}` : ''}
+                      {b.branchId
+                        ? (branches.find((x) => x.id === b.branchId)?.name ?? '—')
+                        : t('content.allBranches')}
+                      {b.startsAt
+                        ? ` · ${t('content.from', { date: fmtDate(b.startsAt, tz) })}`
+                        : ''}
                       {b.endsAt ? ` · ${t('content.to', { date: fmtDate(b.endsAt, tz) })}` : ''}
                     </p>
                   </div>
@@ -99,7 +111,13 @@ function Banners() {
   );
 }
 
-function BannerDialog({ value, onClose }: { value: AdminBanner | 'new' | null; onClose: () => void }) {
+function BannerDialog({
+  value,
+  onClose,
+}: {
+  value: AdminBanner | 'new' | null;
+  onClose: () => void;
+}) {
   const t = useT();
   const { tz, branches } = useStaff();
   const cur = value && value !== 'new' ? value : null;
@@ -116,7 +134,8 @@ function BannerDialog({ value, onClose }: { value: AdminBanner | 'new' | null; o
   const [f, setF] = useState(init);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => setF(init()), [value]);
-  const txt = (k: keyof typeof f) => (e: { target: { value: string } }) => setF((p) => ({ ...p, [k]: e.target.value }));
+  const txt = (k: keyof typeof f) => (e: { target: { value: string } }) =>
+    setF((p) => ({ ...p, [k]: e.target.value }));
   const body = () => ({
     branchId: f.branchId || null,
     titleRu: f.titleRu.trim(),
@@ -128,7 +147,10 @@ function BannerDialog({ value, onClose }: { value: AdminBanner | 'new' | null; o
     sort: Number(f.sort) || 0,
   });
   const save = useMutate(
-    () => (cur ? unwrap(contentAdminUpdateBanner(cur.id, body())) : unwrap(contentAdminCreateBanner(body()))),
+    () =>
+      cur
+        ? unwrap(contentAdminUpdateBanner(cur.id, body()))
+        : unwrap(contentAdminCreateBanner(body())),
     { invalidate: [qk.banners], done: 'content.saved', onSuccess: onClose },
   );
   const del = useMutate(() => unwrap(contentAdminDeleteBanner(cur!.id)), {
@@ -136,7 +158,11 @@ function BannerDialog({ value, onClose }: { value: AdminBanner | 'new' | null; o
     done: 'content.deleted',
     onSuccess: onClose,
   });
-  const valid = f.titleRu.trim() && f.titleKk.trim() && f.imageUrl && (!f.startsAt || !f.endsAt || f.startsAt < f.endsAt);
+  const valid =
+    f.titleRu.trim() &&
+    f.titleKk.trim() &&
+    f.imageUrl &&
+    (!f.startsAt || !f.endsAt || f.startsAt < f.endsAt);
   return (
     <Dialog
       open={value !== null}
@@ -146,7 +172,12 @@ function BannerDialog({ value, onClose }: { value: AdminBanner | 'new' | null; o
       footer={
         <>
           {cur ? (
-            <Button variant="danger" className="mr-auto" disabled={del.isPending} onClick={() => del.mutate(undefined)}>
+            <Button
+              variant="danger"
+              className="mr-auto"
+              disabled={del.isPending}
+              onClick={() => del.mutate(undefined)}
+            >
               {t('common.delete')}
             </Button>
           ) : null}
@@ -160,8 +191,12 @@ function BannerDialog({ value, onClose }: { value: AdminBanner | 'new' | null; o
       }
     >
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label={t('content.titleRu')}>{(id) => <Input id={id} value={f.titleRu} onChange={txt('titleRu')} />}</Field>
-        <Field label={t('content.titleKk')}>{(id) => <Input id={id} value={f.titleKk} onChange={txt('titleKk')} />}</Field>
+        <Field label={t('content.titleRu')}>
+          {(id) => <Input id={id} value={f.titleRu} onChange={txt('titleRu')} />}
+        </Field>
+        <Field label={t('content.titleKk')}>
+          {(id) => <Input id={id} value={f.titleKk} onChange={txt('titleKk')} />}
+        </Field>
         <div className="sm:col-span-2">
           <ImageUpload
             kind="banner"
@@ -186,12 +221,18 @@ function BannerDialog({ value, onClose }: { value: AdminBanner | 'new' | null; o
           )}
         </Field>
         <Field label={t('content.startsAt')} hint={t('common.optional')}>
-          {(id) => <Input id={id} type="datetime-local" value={f.startsAt} onChange={txt('startsAt')} />}
+          {(id) => (
+            <Input id={id} type="datetime-local" value={f.startsAt} onChange={txt('startsAt')} />
+          )}
         </Field>
         <Field label={t('content.endsAt')} hint={t('common.optional')}>
-          {(id) => <Input id={id} type="datetime-local" value={f.endsAt} onChange={txt('endsAt')} />}
+          {(id) => (
+            <Input id={id} type="datetime-local" value={f.endsAt} onChange={txt('endsAt')} />
+          )}
         </Field>
-        <Field label={t('directory.sort')}>{(id) => <Input id={id} type="number" min={0} value={f.sort} onChange={txt('sort')} />}</Field>
+        <Field label={t('directory.sort')}>
+          {(id) => <Input id={id} type="number" min={0} value={f.sort} onChange={txt('sort')} />}
+        </Field>
       </div>
     </Dialog>
   );
@@ -215,7 +256,12 @@ function Legal() {
             <Card key={k}>
               <h3 className="font-semibold">{t(`legal.${k}`)}</h3>
               <p className="mt-1 text-sm text-muted">
-                {v ? t('content.version', { v: v.version, date: fmtDate(v.publishedAt ?? v.createdAt, tz) }) : t('content.notPublished')}
+                {v
+                  ? t('content.version', {
+                      v: v.version,
+                      date: fmtDate(v.publishedAt ?? v.createdAt, tz),
+                    })
+                  : t('content.notPublished')}
               </p>
               <div className="mt-3 flex flex-wrap gap-2">
                 {isOwner ? (
@@ -234,8 +280,17 @@ function Legal() {
         })}
       </div>
       <p className="mt-4 text-sm text-muted">{t('content.legalNote')}</p>
-      <LegalDialog kind={editing} current={editing ? latest(editing) : undefined} onClose={() => setEditing(null)} />
-      <Dialog open={!!history} onClose={() => setHistory(null)} wide title={history ? t(`legal.${history}`) : ''}>
+      <LegalDialog
+        kind={editing}
+        current={editing ? latest(editing) : undefined}
+        onClose={() => setEditing(null)}
+      />
+      <Dialog
+        open={!!history}
+        onClose={() => setHistory(null)}
+        wide
+        title={history ? t(`legal.${history}`) : ''}
+      >
         <ul className="flex flex-col divide-y divide-border">
           {(list.data ?? [])
             .filter((v) => v.kind === history)
@@ -256,7 +311,15 @@ function Legal() {
   );
 }
 
-function LegalDialog({ kind, current, onClose }: { kind: LegalKind | null; current?: LegalVersion; onClose: () => void }) {
+function LegalDialog({
+  kind,
+  current,
+  onClose,
+}: {
+  kind: LegalKind | null;
+  current?: LegalVersion;
+  onClose: () => void;
+}) {
   const t = useT();
   const [ru, setRu] = useState('');
   const [kk, setKk] = useState('');
@@ -264,11 +327,14 @@ function LegalDialog({ kind, current, onClose }: { kind: LegalKind | null; curre
     setRu(current?.bodyRu ?? '');
     setKk(current?.bodyKk ?? '');
   }, [kind, current]);
-  const save = useMutate(() => unwrap(contentAdminPublishLegal({ kind: kind!, bodyRu: ru.trim(), bodyKk: kk.trim() })), {
-    invalidate: [qk.legal],
-    done: 'content.published',
-    onSuccess: onClose,
-  });
+  const save = useMutate(
+    () => unwrap(contentAdminPublishLegal({ kind: kind!, bodyRu: ru.trim(), bodyKk: kk.trim() })),
+    {
+      invalidate: [qk.legal],
+      done: 'content.published',
+      onSuccess: onClose,
+    },
+  );
   return (
     <Dialog
       open={!!kind}
@@ -280,7 +346,10 @@ function LegalDialog({ kind, current, onClose }: { kind: LegalKind | null; curre
           <Button variant="outline" onClick={onClose}>
             {t('common.cancel')}
           </Button>
-          <Button disabled={!ru.trim() || !kk.trim() || save.isPending} onClick={() => save.mutate(undefined)}>
+          <Button
+            disabled={!ru.trim() || !kk.trim() || save.isPending}
+            onClick={() => save.mutate(undefined)}
+          >
             {t('content.publish')}
           </Button>
         </>
@@ -288,8 +357,26 @@ function LegalDialog({ kind, current, onClose }: { kind: LegalKind | null; curre
     >
       <div className="flex flex-col gap-4">
         <p className="rounded-xl bg-warning/10 p-3 text-sm">{t('content.publishWarning')}</p>
-        <Field label={t('content.textRu')}>{(id) => <Textarea id={id} value={ru} onChange={(e) => setRu(e.target.value)} className="min-h-48" />}</Field>
-        <Field label={t('content.textKk')}>{(id) => <Textarea id={id} value={kk} onChange={(e) => setKk(e.target.value)} className="min-h-48" />}</Field>
+        <Field label={t('content.textRu')}>
+          {(id) => (
+            <Textarea
+              id={id}
+              value={ru}
+              onChange={(e) => setRu(e.target.value)}
+              className="min-h-48"
+            />
+          )}
+        </Field>
+        <Field label={t('content.textKk')}>
+          {(id) => (
+            <Textarea
+              id={id}
+              value={kk}
+              onChange={(e) => setKk(e.target.value)}
+              className="min-h-48"
+            />
+          )}
+        </Field>
       </div>
     </Dialog>
   );

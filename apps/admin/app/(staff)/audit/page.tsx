@@ -61,10 +61,12 @@ export default function AuditPage() {
     pageSize: PAGE,
   });
   const pages = Math.max(1, Math.ceil((list.data?.total ?? 0) / PAGE));
-  const reset = <V,>(fn: (v: V) => void) => (v: V) => {
-    fn(v);
-    setPage(1);
-  };
+  const reset =
+    <V,>(fn: (v: V) => void) =>
+    (v: V) => {
+      fn(v);
+      setPage(1);
+    };
   return (
     <>
       <PageHeader title={t('audit.title')}>
@@ -85,7 +87,12 @@ export default function AuditPage() {
         </Field>
         <Field label={t('audit.actor')}>
           {(id) => (
-            <Select id={id} value={actorId} onChange={(e) => reset(setActorId)(e.target.value)} disabled={!isOwner && !staff.data}>
+            <Select
+              id={id}
+              value={actorId}
+              onChange={(e) => reset(setActorId)(e.target.value)}
+              disabled={!isOwner && !staff.data}
+            >
               <option value="">{t('audit.all')}</option>
               {(staff.data ?? []).map((s) => (
                 <option key={s.userId} value={s.userId}>
@@ -96,10 +103,30 @@ export default function AuditPage() {
           )}
         </Field>
         <Field label={t('audit.entityId')}>
-          {(id) => <Input id={id} value={entityId} onChange={(e) => reset(setEntityId)(e.target.value)} placeholder="uuid" />}
+          {(id) => (
+            <Input
+              id={id}
+              value={entityId}
+              onChange={(e) => reset(setEntityId)(e.target.value)}
+              placeholder="uuid"
+            />
+          )}
         </Field>
-        <Field label={t('audit.from')}>{(id) => <Input id={id} type="date" value={from} onChange={(e) => reset(setFrom)(e.target.value)} />}</Field>
-        <Field label={t('audit.to')}>{(id) => <Input id={id} type="date" value={to} onChange={(e) => reset(setTo)(e.target.value)} />}</Field>
+        <Field label={t('audit.from')}>
+          {(id) => (
+            <Input
+              id={id}
+              type="date"
+              value={from}
+              onChange={(e) => reset(setFrom)(e.target.value)}
+            />
+          )}
+        </Field>
+        <Field label={t('audit.to')}>
+          {(id) => (
+            <Input id={id} type="date" value={to} onChange={(e) => reset(setTo)(e.target.value)} />
+          )}
+        </Field>
       </div>
       {list.isLoading ? (
         <SkeletonRows />
@@ -114,13 +141,23 @@ export default function AuditPage() {
       )}
       {pages > 1 ? (
         <div className="mt-4 flex items-center justify-end gap-2 text-sm">
-          <Button size="sm" variant="outline" disabled={page <= 1} onClick={() => setPage(page - 1)}>
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={page <= 1}
+            onClick={() => setPage(page - 1)}
+          >
             {t('common.prev')}
           </Button>
           <span className="text-muted">
             {page} / {pages}
           </span>
-          <Button size="sm" variant="outline" disabled={page >= pages} onClick={() => setPage(page + 1)}>
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={page >= pages}
+            onClick={() => setPage(page + 1)}
+          >
             {t('common.next')}
           </Button>
         </div>
@@ -181,5 +218,7 @@ function diffKeys(before: unknown, after: unknown): Array<[string, unknown, unkn
   const b = (before && typeof before === 'object' ? before : {}) as Record<string, unknown>;
   const a = (after && typeof after === 'object' ? after : {}) as Record<string, unknown>;
   const keys = [...new Set([...Object.keys(b), ...Object.keys(a)])];
-  return keys.filter((k) => JSON.stringify(b[k]) !== JSON.stringify(a[k])).map((k) => [k, b[k], a[k]]);
+  return keys
+    .filter((k) => JSON.stringify(b[k]) !== JSON.stringify(a[k]))
+    .map((k) => [k, b[k], a[k]]);
 }

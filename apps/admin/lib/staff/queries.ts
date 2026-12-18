@@ -52,7 +52,10 @@ export const qk = {
 
 const DIR = 5 * 60_000;
 
-export const useSessions = (p: { from: string; to: string; branchId?: string }, opts: { refetchInterval?: number } = {}) =>
+export const useSessions = (
+  p: { from: string; to: string; branchId?: string },
+  opts: { refetchInterval?: number } = {},
+) =>
   useQuery({
     queryKey: [...qk.sessions, p],
     queryFn: () => unwrap(scheduleAdminSessions(p)),
@@ -76,9 +79,15 @@ export const useClients = (p: ClientsAdminListParams) =>
 export const useClient = (id: string) =>
   useQuery({ queryKey: qk.client(id), queryFn: () => unwrap(clientsAdminDetail(id)) });
 export const useClientBookings = (id: string) =>
-  useQuery({ queryKey: [...qk.client(id), 'bookings'], queryFn: () => unwrap(clientsAdminBookings(id)) });
+  useQuery({
+    queryKey: [...qk.client(id), 'bookings'],
+    queryFn: () => unwrap(clientsAdminBookings(id)),
+  });
 export const useClientOrders = (id: string) =>
-  useQuery({ queryKey: [...qk.client(id), 'orders'], queryFn: () => unwrap(clientsAdminOrders(id)) });
+  useQuery({
+    queryKey: [...qk.client(id), 'orders'],
+    queryFn: () => unwrap(clientsAdminOrders(id)),
+  });
 export const useHistory = (membershipId: string | null) =>
   useQuery({
     queryKey: qk.history(membershipId ?? ''),
@@ -89,11 +98,20 @@ export const useHistory = (membershipId: string | null) =>
 export const useTypes = () =>
   useQuery({ queryKey: qk.types, queryFn: () => unwrap(membershipsAdminTypes()), staleTime: DIR });
 export const useClassTypes = () =>
-  useQuery({ queryKey: qk.classTypes, queryFn: () => unwrap(directoryListClassType()), staleTime: DIR });
+  useQuery({
+    queryKey: qk.classTypes,
+    queryFn: () => unwrap(directoryListClassType()),
+    staleTime: DIR,
+  });
 export const useGoals = () =>
   useQuery({ queryKey: qk.goals, queryFn: () => unwrap(directoryListGoal()), staleTime: DIR });
-export const useTrainers = () =>
-  useQuery({ queryKey: qk.trainers, queryFn: () => unwrap(directoryListTrainer()), staleTime: DIR });
+export const useTrainers = (enabled = true) =>
+  useQuery({
+    queryKey: qk.trainers,
+    queryFn: () => unwrap(directoryListTrainer()),
+    staleTime: DIR,
+    enabled,
+  });
 export const useRooms = (branchId?: string) =>
   useQuery({
     queryKey: [...qk.rooms, branchId ?? 'all'],

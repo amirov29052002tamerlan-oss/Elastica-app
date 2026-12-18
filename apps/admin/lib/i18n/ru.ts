@@ -52,7 +52,15 @@ export const ru = {
     yes: 'да',
     no: 'нет',
   },
-  weekday: { 1: 'Понедельник', 2: 'Вторник', 3: 'Среда', 4: 'Четверг', 5: 'Пятница', 6: 'Суббота', 7: 'Воскресенье' },
+  weekday: {
+    1: 'Понедельник',
+    2: 'Вторник',
+    3: 'Среда',
+    4: 'Четверг',
+    5: 'Пятница',
+    6: 'Суббота',
+    7: 'Воскресенье',
+  },
   weekdayShort: { 1: 'Пн', 2: 'Вт', 3: 'Ср', 4: 'Чт', 5: 'Пт', 6: 'Сб', 7: 'Вс' },
   role: { client: 'Ученица', trainer: 'Тренер', admin: 'Администратор', owner: 'Владелец' },
   bookingStatus: {
@@ -63,7 +71,12 @@ export const ru = {
     no_show: 'Не пришла',
   },
   sessionStatus: { scheduled: 'По расписанию', cancelled: 'Отменено', completed: 'Прошло' },
-  waitlistStatus: { waiting: 'В очереди', offered: 'Предложено место', accepted: 'Записана', expired: 'Время вышло' },
+  waitlistStatus: {
+    waiting: 'В очереди',
+    offered: 'Предложено место',
+    accepted: 'Записана',
+    expired: 'Время вышло',
+  },
   membershipStatus: {
     pending_activation: 'Не активирован',
     active: 'Активен',
@@ -71,7 +84,13 @@ export const ru = {
     expired: 'Истёк',
     cancelled: 'Отменён',
   },
-  orderStatus: { pending: 'Ждёт оплаты', paid: 'Оплачен', expired: 'Истёк', failed: 'Ошибка', refunded: 'Возврат' },
+  orderStatus: {
+    pending: 'Ждёт оплаты',
+    paid: 'Оплачен',
+    expired: 'Истёк',
+    failed: 'Ошибка',
+    refunded: 'Возврат',
+  },
   provider: {
     cash: 'Наличные',
     kaspi_qr_pos: 'Kaspi QR на стойке',
@@ -412,7 +431,8 @@ export const ru = {
     published: 'Новая версия опубликована',
     history: 'Версии ({{n}})',
     showText: 'Показать текст',
-    legalNote: 'Старые версии сохраняются: в согласии ученицы записана версия, которую она приняла.',
+    legalNote:
+      'Старые версии сохраняются: в согласии ученицы записана версия, которую она приняла.',
     publishWarning: 'Публикация создаёт новую версию. Её увидят все ученицы приложения.',
     textRu: 'Текст (рус)',
     textKk: 'Текст (каз)',
@@ -437,7 +457,8 @@ export const ru = {
     codeUntil: 'Код действует до {{time}}',
     revoke: 'Отключить',
     revoked: 'Планшет отключён',
-    revokeText: 'Планшет «{{name}}» перестанет показывать QR. Подключить его снова можно новым кодом.',
+    revokeText:
+      'Планшет «{{name}}» перестанет показывать QR. Подключить его снова можно новым кодом.',
   },
   audit: {
     title: 'Журнал аудита',
@@ -553,7 +574,12 @@ export const ru = {
       altegio_mode: 'Режим Altegio',
       payment_provider: 'Оплата в приложении',
     },
-    contact: { phone: 'Телефон', whatsapp: 'WhatsApp', instagram: 'Instagram', two_gis_url: 'Ссылка 2ГИС' },
+    contact: {
+      phone: 'Телефон',
+      whatsapp: 'WhatsApp',
+      instagram: 'Instagram',
+      two_gis_url: 'Ссылка 2ГИС',
+    },
     option: {
       kiosk_qr: 'Ученица сканирует QR на планшете',
       client_qr: 'Администратор сканирует QR ученицы',

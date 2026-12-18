@@ -43,7 +43,12 @@ export default function TodayPage() {
         <Stat label={t('today.attended')} value={attended} />
       </div>
       <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
-        <SessionList sessions={sessions.data} loading={sessions.isLoading} groupByDay={false} empty={t('today.empty')} />
+        <SessionList
+          sessions={sessions.data}
+          loading={sessions.isLoading}
+          groupByDay={false}
+          empty={t('today.empty')}
+        />
         <Card className="h-fit">
           <h2 className="mb-3 font-semibold">{t('today.findClient')}</h2>
           <ClientPicker onPick={(c: ClientRow) => router.push(`/clients/${c.id}`)} />

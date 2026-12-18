@@ -17,7 +17,11 @@ import {
 export const dynamic = 'force-dynamic';
 
 const API = () =>
-  (process.env.API_INTERNAL_URL ?? process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3000').replace(/\/$/, '');
+  (
+    process.env.API_INTERNAL_URL ??
+    process.env.NEXT_PUBLIC_API_URL ??
+    'http://localhost:3000'
+  ).replace(/\/$/, '');
 
 type Ctx = { params: Promise<{ path: string[] }> };
 
@@ -30,8 +34,15 @@ function secure(req: NextRequest) {
 
 function setTokens(res: NextResponse, req: NextRequest, t: Tokens) {
   const base = { httpOnly: true, sameSite: 'strict' as const, secure: secure(req), path: '/' };
-  res.cookies.set(ACCESS_COOKIE, t.accessToken, { ...base, maxAge: Math.max(60, t.accessExpiresInSec - 30) });
-  res.cookies.set(REFRESH_COOKIE, t.refreshToken, { ...base, path: '/api', maxAge: REFRESH_TTL_SEC });
+  res.cookies.set(ACCESS_COOKIE, t.accessToken, {
+    ...base,
+    maxAge: Math.max(60, t.accessExpiresInSec - 30),
+  });
+  res.cookies.set(REFRESH_COOKIE, t.refreshToken, {
+    ...base,
+    path: '/api',
+    maxAge: REFRESH_TTL_SEC,
+  });
 }
 
 function clearTokens(res: NextResponse) {
@@ -39,7 +50,12 @@ function clearTokens(res: NextResponse) {
   res.cookies.set(REFRESH_COOKIE, '', { path: '/api', maxAge: 0 });
 }
 
-async function forward(req: NextRequest, path: string, body: ArrayBuffer | undefined, token?: string) {
+async function forward(
+  req: NextRequest,
+  path: string,
+  body: ArrayBuffer | undefined,
+  token?: string,
+) {
   const headers = new Headers();
   for (const h of FORWARD_HEADERS) {
     const v = req.headers.get(h);
@@ -129,7 +145,8 @@ async function handle(req: NextRequest, ctx: Ctx) {
   }
 
   let res = await forward(req, path, body, access);
-  if (res.status === 401 && !rotated && (await rotate())) res = await forward(req, path, body, access);
+  if (res.status === 401 && !rotated && (await rotate()))
+    res = await forward(req, path, body, access);
   const out = relay(res, await res.arrayBuffer());
   if (rotated) setTokens(out, req, rotated);
   else if (res.status === 401) clearTokens(out);

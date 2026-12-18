@@ -2,7 +2,9 @@ import type { HTMLAttributes, ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 
 export function Card({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn('rounded-2xl border border-border bg-surface p-5', className)} {...props} />;
+  return (
+    <div className={cn('rounded-2xl border border-border bg-surface p-5', className)} {...props} />
+  );
 }
 
 const tones = {
@@ -59,7 +61,15 @@ export function EmptyState({ title, action }: { title: ReactNode; action?: React
   );
 }
 
-export function PageHeader({ title, actions, children }: { title: ReactNode; actions?: ReactNode; children?: ReactNode }) {
+export function PageHeader({
+  title,
+  actions,
+  children,
+}: {
+  title: ReactNode;
+  actions?: ReactNode;
+  children?: ReactNode;
+}) {
   return (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
       <div>

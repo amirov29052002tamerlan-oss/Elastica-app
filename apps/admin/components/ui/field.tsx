@@ -1,4 +1,9 @@
-import type { InputHTMLAttributes, ReactNode, SelectHTMLAttributes, TextareaHTMLAttributes } from 'react';
+import type {
+  InputHTMLAttributes,
+  ReactNode,
+  SelectHTMLAttributes,
+  TextareaHTMLAttributes,
+} from 'react';
 import { useId } from 'react';
 import { cn } from '@/lib/utils';
 
@@ -54,7 +59,9 @@ export function Checkbox({
   ...props
 }: InputHTMLAttributes<HTMLInputElement> & { label: ReactNode }) {
   return (
-    <label className={cn('inline-flex min-h-9 cursor-pointer items-center gap-2 text-sm', className)}>
+    <label
+      className={cn('inline-flex min-h-9 cursor-pointer items-center gap-2 text-sm', className)}
+    >
       <input type="checkbox" className="size-4 accent-[var(--color-accent)]" {...props} />
       {label}
     </label>

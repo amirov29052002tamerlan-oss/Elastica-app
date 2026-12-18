@@ -18,7 +18,13 @@ import { useStaff } from '@/lib/staff/session';
 
 type StaffRole = (typeof STAFF_ROLE_VALUES)[number];
 
-function RolePicker({ value, onChange }: { value: StaffRole[]; onChange: (v: StaffRole[]) => void }) {
+function RolePicker({
+  value,
+  onChange,
+}: {
+  value: StaffRole[];
+  onChange: (v: StaffRole[]) => void;
+}) {
   const t = useT();
   return (
     <fieldset>
@@ -29,11 +35,14 @@ function RolePicker({ value, onChange }: { value: StaffRole[]; onChange: (v: Sta
             key={r}
             label={
               <span>
-                {t(`role.${r}`)} <span className="text-xs text-muted">· {t(`staff.roleHint.${r}`)}</span>
+                {t(`role.${r}`)}{' '}
+                <span className="text-xs text-muted">· {t(`staff.roleHint.${r}`)}</span>
               </span>
             }
             checked={value.includes(r)}
-            onChange={(e) => onChange(e.target.checked ? [...value, r] : value.filter((x) => x !== r))}
+            onChange={(e) =>
+              onChange(e.target.checked ? [...value, r] : value.filter((x) => x !== r))
+            }
           />
         ))}
       </div>
@@ -53,7 +62,9 @@ export default function StaffPage() {
       cell: (r) => (
         <span className="font-medium">
           {fullName(r)}
-          {r.userId === me.id ? <span className="ml-2 text-xs text-muted">{t('staff.you')}</span> : null}
+          {r.userId === me.id ? (
+            <span className="ml-2 text-xs text-muted">{t('staff.you')}</span>
+          ) : null}
         </span>
       ),
     },
@@ -88,7 +99,12 @@ export default function StaffPage() {
       {list.isLoading ? (
         <SkeletonRows />
       ) : list.data?.length ? (
-        <DataTable columns={columns} data={list.data} rowKey={(r) => r.userId} onRowClick={setEditing} />
+        <DataTable
+          columns={columns}
+          data={list.data}
+          rowKey={(r) => r.userId}
+          onRowClick={setEditing}
+        />
       ) : (
         <EmptyState title={t('common.empty')} />
       )}
@@ -110,10 +126,19 @@ function AddDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
   }, [open]);
   const phone = normalizePhone(f.phone);
   const save = useMutate(
-    () => unwrap(directoryAddStaff({ phone: phone!, firstName: f.firstName.trim(), lastName: f.lastName.trim(), roles })),
+    () =>
+      unwrap(
+        directoryAddStaff({
+          phone: phone!,
+          firstName: f.firstName.trim(),
+          lastName: f.lastName.trim(),
+          roles,
+        }),
+      ),
     { invalidate: [qk.staff, qk.trainers], done: 'staff.added', onSuccess: onClose },
   );
-  const txt = (k: keyof typeof f) => (e: { target: { value: string } }) => setF((p) => ({ ...p, [k]: e.target.value }));
+  const txt = (k: keyof typeof f) => (e: { target: { value: string } }) =>
+    setF((p) => ({ ...p, [k]: e.target.value }));
   return (
     <Dialog
       open={open}
@@ -125,7 +150,9 @@ function AddDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
             {t('common.cancel')}
           </Button>
           <Button
-            disabled={!phone || !f.firstName.trim() || !f.lastName.trim() || !roles.length || save.isPending}
+            disabled={
+              !phone || !f.firstName.trim() || !f.lastName.trim() || !roles.length || save.isPending
+            }
             onClick={() => save.mutate(undefined)}
           >
             {t('common.add')}
@@ -134,12 +161,20 @@ function AddDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
       }
     >
       <div className="flex flex-col gap-4">
-        <Field label={t('clients.phone')} hint={t('staff.phoneHint')} error={f.phone && !phone ? t('login.badPhone') : undefined}>
+        <Field
+          label={t('clients.phone')}
+          hint={t('staff.phoneHint')}
+          error={f.phone && !phone ? t('login.badPhone') : undefined}
+        >
           {(id) => <Input id={id} type="tel" value={f.phone} onChange={txt('phone')} />}
         </Field>
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label={t('clients.firstName')}>{(id) => <Input id={id} value={f.firstName} onChange={txt('firstName')} />}</Field>
-          <Field label={t('clients.lastName')}>{(id) => <Input id={id} value={f.lastName} onChange={txt('lastName')} />}</Field>
+          <Field label={t('clients.firstName')}>
+            {(id) => <Input id={id} value={f.firstName} onChange={txt('firstName')} />}
+          </Field>
+          <Field label={t('clients.lastName')}>
+            {(id) => <Input id={id} value={f.lastName} onChange={txt('lastName')} />}
+          </Field>
         </div>
         <RolePicker value={roles} onChange={setRoles} />
       </div>

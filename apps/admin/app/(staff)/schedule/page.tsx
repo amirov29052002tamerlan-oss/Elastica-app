@@ -31,7 +31,14 @@ export default function SchedulePage() {
   const today = zonedDate(new Date(), tz);
 
   const copy = useMutate(
-    () => unwrap(scheduleAdminCopyWeek({ branchId: branch!.id, fromWeek: monday, toWeek: addDays(monday, 7) })),
+    () =>
+      unwrap(
+        scheduleAdminCopyWeek({
+          branchId: branch!.id,
+          fromWeek: monday,
+          toWeek: addDays(monday, 7),
+        }),
+      ),
     {
       invalidate: [qk.sessions],
       onSuccess: (r) => {
@@ -54,7 +61,11 @@ export default function SchedulePage() {
                 {t('schedule.templates')}
               </Button>
             </Link>
-            <Button variant="outline" onClick={() => setCopyOpen(true)} disabled={!sessions.data?.length}>
+            <Button
+              variant="outline"
+              onClick={() => setCopyOpen(true)}
+              disabled={!sessions.data?.length}
+            >
               <Copy className="size-4" aria-hidden />
               {t('schedule.copyWeek')}
             </Button>
@@ -66,13 +77,23 @@ export default function SchedulePage() {
         }
       >
         <div className="mt-3 flex items-center gap-2">
-          <Button variant="outline" size="icon" aria-label={t('schedule.prevWeek')} onClick={() => setMonday(addDays(monday, -7))}>
+          <Button
+            variant="outline"
+            size="icon"
+            aria-label={t('schedule.prevWeek')}
+            onClick={() => setMonday(addDays(monday, -7))}
+          >
             <ChevronLeft className="size-4" />
           </Button>
           <Button variant="outline" size="sm" onClick={() => setMonday(mondayOf(new Date(), tz))}>
             {t('schedule.thisWeek')}
           </Button>
-          <Button variant="outline" size="icon" aria-label={t('schedule.nextWeek')} onClick={() => setMonday(addDays(monday, 7))}>
+          <Button
+            variant="outline"
+            size="icon"
+            aria-label={t('schedule.nextWeek')}
+            onClick={() => setMonday(addDays(monday, 7))}
+          >
             <ChevronRight className="size-4" />
           </Button>
           <span className="ml-2 text-sm font-medium" aria-live="polite">

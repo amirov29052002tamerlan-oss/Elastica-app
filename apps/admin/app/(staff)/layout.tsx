@@ -57,7 +57,12 @@ interface NavItem {
 
 const NAV: NavItem[] = [
   { href: '/', key: 'nav.today', icon: Home, show: (s) => s.isAdmin },
-  { href: '/trainer', key: 'nav.trainer', icon: Dumbbell, show: (s) => s.me.roles.includes('trainer') },
+  {
+    href: '/trainer',
+    key: 'nav.trainer',
+    icon: Dumbbell,
+    show: (s) => s.me.roles.includes('trainer'),
+  },
   { href: '/schedule', key: 'nav.schedule', icon: CalendarDays, show: (s) => s.isAdmin },
   { href: '/clients', key: 'nav.clients', icon: Users, show: (s) => s.isAdmin },
   { href: '/catalog', key: 'nav.catalog', icon: Ticket, show: (s) => s.isAdmin },
@@ -98,7 +103,9 @@ function Shell({ children }: { children: ReactNode }) {
           aria-current={active(n.href) ? 'page' : undefined}
           className={cn(
             'flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium',
-            active(n.href) ? 'bg-accent text-accent-foreground' : 'text-foreground hover:bg-surface-muted',
+            active(n.href)
+              ? 'bg-accent text-accent-foreground'
+              : 'text-foreground hover:bg-surface-muted',
           )}
         >
           <n.icon className="size-4 shrink-0" aria-hidden />

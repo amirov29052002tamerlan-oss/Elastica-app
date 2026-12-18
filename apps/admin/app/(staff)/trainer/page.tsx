@@ -15,13 +15,16 @@ export default function TrainerPage() {
   const { me, tz, isAdmin } = useStaff();
   const [range, setRange] = useState<'today' | 'week'>('today');
   // A trainer who is also an admin sees every session in the API, so filter by her trainer id.
-  const trainers = useTrainers();
+  const trainers = useTrainers(isAdmin);
   const own = trainers.data?.find((x) => x.userId === me.id);
   const today = zonedDate(new Date(), tz);
   const from = zonedTimeToUtc(today, '00:00', tz).toISOString();
   const to = zonedTimeToUtc(addDays(today, range === 'today' ? 1 : 7), '00:00', tz).toISOString();
   const waiting = isAdmin && trainers.isLoading;
-  const sessions = useSessions({ from, to, ...(own ? { trainerId: own.id } : {}) }, { refetchInterval: 60_000 });
+  const sessions = useSessions(
+    { from, to, ...(own ? { trainerId: own.id } : {}) },
+    { refetchInterval: 60_000 },
+  );
   return (
     <>
       <PageHeader title={t('trainer.title', { name: fullName(me) })}>

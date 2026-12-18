@@ -84,7 +84,11 @@ export default function LoginPage() {
           </form>
         ) : (
           <form onSubmit={verify} className="flex flex-col gap-4">
-            <Field label={t('login.code')} hint={t('login.codeSent', { phone })} error={error ?? undefined}>
+            <Field
+              label={t('login.code')}
+              hint={t('login.codeSent', { phone })}
+              error={error ?? undefined}
+            >
               {(id) => (
                 <Input
                   id={id}

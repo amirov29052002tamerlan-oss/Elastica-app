@@ -55,10 +55,10 @@ export default function ClientCardPage() {
   const [edit, setEdit] = useState(false);
   const [merge, setMerge] = useState(false);
   const [action, setAction] = useState<{ m: Membership; a: MembershipAction } | null>(null);
-  const block = useMutate(
-    (isBlocked: boolean) => unwrap(clientsAdminUpdate(id, { isBlocked })),
-    { invalidate: [qk.client(id), qk.clients], done: 'clients.saved' },
-  );
+  const block = useMutate((isBlocked: boolean) => unwrap(clientsAdminUpdate(id, { isBlocked })), {
+    invalidate: [qk.client(id), qk.clients],
+    done: 'clients.saved',
+  });
 
   if (client.isLoading) return <SkeletonRows rows={6} />;
   const c = client.data;
@@ -77,7 +77,10 @@ export default function ClientCardPage() {
 
   return (
     <>
-      <Link href="/clients" className="mb-3 inline-flex items-center gap-1 text-sm text-muted hover:text-foreground">
+      <Link
+        href="/clients"
+        className="mb-3 inline-flex items-center gap-1 text-sm text-muted hover:text-foreground"
+      >
         <ArrowLeft className="size-4" /> {t('clients.title')}
       </Link>
       <PageHeader
@@ -104,7 +107,11 @@ export default function ClientCardPage() {
               <Button variant="outline" onClick={() => setMerge(true)}>
                 {t('clients.merge')}
               </Button>
-              <Button variant="ghost" onClick={() => block.mutate(!c.isBlocked)} disabled={block.isPending}>
+              <Button
+                variant="ghost"
+                onClick={() => block.mutate(!c.isBlocked)}
+                disabled={block.isPending}
+              >
                 {c.isBlocked ? t('clients.unblock') : t('clients.block')}
               </Button>
             </>
@@ -113,8 +120,11 @@ export default function ClientCardPage() {
       >
         <p className="mt-1 text-sm text-muted">
           {fmtPhone(c.phone)}
-          {c.birthDate ? ` · ${t('clients.born', { date: fmtDate(`${c.birthDate}T12:00:00Z`, 'UTC') })}` : ''} ·{' '}
-          {t('clients.visitsTotal', { n: c.visitsTotal })} · {t('clients.since', { date: fmtDate(c.createdAt, tz) })}
+          {c.birthDate
+            ? ` · ${t('clients.born', { date: fmtDate(`${c.birthDate}T12:00:00Z`, 'UTC') })}`
+            : ''}{' '}
+          · {t('clients.visitsTotal', { n: c.visitsTotal })} ·{' '}
+          {t('clients.since', { date: fmtDate(c.createdAt, tz) })}
         </p>
       </PageHeader>
 
@@ -124,7 +134,9 @@ export default function ClientCardPage() {
           <EmptyState
             title={t('clients.noMemberships')}
             action={
-              c.mergedIntoId || c.isBlocked ? null : <Button onClick={() => setSell(true)}>{t('clients.sell')}</Button>
+              c.mergedIntoId || c.isBlocked ? null : (
+                <Button onClick={() => setSell(true)}>{t('clients.sell')}</Button>
+              )
             }
           />
         ) : (
@@ -142,14 +154,21 @@ export default function ClientCardPage() {
                 </p>
                 <p className="mt-1 text-sm text-muted">
                   {m.reserved ? `${t('membership.reserved', { n: m.reserved })} · ` : ''}
-                  {m.expiresAt ? t('membership.until', { date: fmtDate(m.expiresAt, tz) }) : t('membership.notStarted')}
+                  {m.expiresAt
+                    ? t('membership.until', { date: fmtDate(m.expiresAt, tz) })
+                    : t('membership.notStarted')}
                   {m.status === 'frozen' && m.frozenUntil
                     ? ` · ${t('membership.frozenUntil', { date: fmtDate(m.frozenUntil, tz) })}`
                     : ''}
                 </p>
                 <div className="mt-3 flex flex-wrap gap-1">
                   {actionsFor(m).map((a) => (
-                    <Button key={a} size="sm" variant={a === 'cancel' ? 'danger' : 'outline'} onClick={() => setAction({ m, a })}>
+                    <Button
+                      key={a}
+                      size="sm"
+                      variant={a === 'cancel' ? 'danger' : 'outline'}
+                      onClick={() => setAction({ m, a })}
+                    >
                       {t(`membership.action.${a}`)}
                     </Button>
                   ))}
@@ -191,7 +210,10 @@ function Visits({ id }: { id: string }) {
   const { tz } = useStaff();
   const rows = useClientBookings(id);
   const columns: Array<Column<ClientBooking>> = [
-    { header: t('clients.when'), cell: (b) => <span className="whitespace-nowrap">{fmtDateTime(b.session.startsAt, tz)}</span> },
+    {
+      header: t('clients.when'),
+      cell: (b) => <span className="whitespace-nowrap">{fmtDateTime(b.session.startsAt, tz)}</span>,
+    },
     {
       header: t('clients.class'),
       cell: (b) => (
@@ -202,7 +224,10 @@ function Visits({ id }: { id: string }) {
     },
     { header: t('schedule.trainer'), cell: (b) => b.session.trainerName },
     { header: t('roster.membership'), cell: (b) => b.membershipName ?? '—' },
-    { header: t('roster.status'), cell: (b) => <Badge tone={bookingTone[b.status]}>{t(`bookingStatus.${b.status}`)}</Badge> },
+    {
+      header: t('roster.status'),
+      cell: (b) => <Badge tone={bookingTone[b.status]}>{t(`bookingStatus.${b.status}`)}</Badge>,
+    },
   ];
   if (rows.isLoading) return <SkeletonRows />;
   if (!rows.data?.length) return <EmptyState title={t('clients.noVisits')} />;
@@ -217,9 +242,19 @@ function Orders({ id }: { id: string }) {
     { header: '№', cell: (o) => <span className="font-mono text-xs">{o.number}</span> },
     { header: t('clients.when'), cell: (o) => fmtDateTime(o.paidAt ?? o.createdAt, tz) },
     { header: t('sale.type'), cell: (o) => o.membershipTypeName },
-    { header: t('clients.amount'), cell: (o) => <span className="whitespace-nowrap">{fmtMoney(o.amountKzt)}</span> },
+    {
+      header: t('clients.amount'),
+      cell: (o) => <span className="whitespace-nowrap">{fmtMoney(o.amountKzt)}</span>,
+    },
     { header: t('sale.method'), cell: (o) => t(`provider.${o.provider}`) },
-    { header: t('roster.status'), cell: (o) => <Badge tone={o.status === 'paid' ? 'success' : 'neutral'}>{t(`orderStatus.${o.status}`)}</Badge> },
+    {
+      header: t('roster.status'),
+      cell: (o) => (
+        <Badge tone={o.status === 'paid' ? 'success' : 'neutral'}>
+          {t(`orderStatus.${o.status}`)}
+        </Badge>
+      ),
+    },
     { header: t('clients.soldBy'), cell: (o) => o.soldByName ?? '—' },
   ];
   if (rows.isLoading) return <SkeletonRows />;
@@ -227,7 +262,13 @@ function Orders({ id }: { id: string }) {
   return <DataTable columns={columns} data={rows.data} rowKey={(o) => o.id} />;
 }
 
-function Notes({ id, notes }: { id: string; notes: Array<{ id: string; body: string; authorName: string | null; createdAt: string }> }) {
+function Notes({
+  id,
+  notes,
+}: {
+  id: string;
+  notes: Array<{ id: string; body: string; authorName: string | null; createdAt: string }>;
+}) {
   const t = useT();
   const { tz } = useStaff();
   const [body, setBody] = useState('');
@@ -235,7 +276,9 @@ function Notes({ id, notes }: { id: string; notes: Array<{ id: string; body: str
     invalidate: [qk.client(id)],
     onSuccess: () => setBody(''),
   });
-  const del = useMutate((noteId: string) => unwrap(clientsAdminDeleteNote(noteId)), { invalidate: [qk.client(id)] });
+  const del = useMutate((noteId: string) => unwrap(clientsAdminDeleteNote(noteId)), {
+    invalidate: [qk.client(id)],
+  });
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-col gap-2">
@@ -246,7 +289,11 @@ function Notes({ id, notes }: { id: string; notes: Array<{ id: string; body: str
           onChange={(e) => setBody(e.target.value)}
           maxLength={2000}
         />
-        <Button className="self-end" disabled={!body.trim() || add.isPending} onClick={() => add.mutate(undefined)}>
+        <Button
+          className="self-end"
+          disabled={!body.trim() || add.isPending}
+          onClick={() => add.mutate(undefined)}
+        >
           {t('clients.addNote')}
         </Button>
       </div>
@@ -254,7 +301,12 @@ function Notes({ id, notes }: { id: string; notes: Array<{ id: string; body: str
         <Card key={n.id} className="p-4">
           <div className="flex items-start justify-between gap-2">
             <p className="text-sm whitespace-pre-wrap">{n.body}</p>
-            <Button size="icon" variant="ghost" aria-label={t('clients.deleteNote')} onClick={() => del.mutate(n.id)}>
+            <Button
+              size="icon"
+              variant="ghost"
+              aria-label={t('clients.deleteNote')}
+              onClick={() => del.mutate(n.id)}
+            >
               <Trash2 className="size-4" />
             </Button>
           </div>
@@ -274,7 +326,13 @@ function EditDialog({
 }: {
   open: boolean;
   onClose: () => void;
-  client: { id: string; phone: string | null; firstName: string | null; lastName: string | null; birthDate: string | null };
+  client: {
+    id: string;
+    phone: string | null;
+    firstName: string | null;
+    lastName: string | null;
+    birthDate: string | null;
+  };
 }) {
   const t = useT();
   const [form, setForm] = useState({ phone: '', firstName: '', lastName: '', birthDate: '' });
@@ -301,7 +359,8 @@ function EditDialog({
     { invalidate: [qk.client(client.id), qk.clients], done: 'clients.saved', onSuccess: onClose },
   );
   const valid = !!phone && form.firstName.trim() && form.lastName.trim();
-  const set = (k: keyof typeof form) => (e: { target: { value: string } }) => setForm((f) => ({ ...f, [k]: e.target.value }));
+  const set = (k: keyof typeof form) => (e: { target: { value: string } }) =>
+    setForm((f) => ({ ...f, [k]: e.target.value }));
   return (
     <Dialog
       open={open}
@@ -319,11 +378,19 @@ function EditDialog({
       }
     >
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label={t('clients.phone')} className="sm:col-span-2" error={form.phone && !phone ? t('login.badPhone') : undefined}>
+        <Field
+          label={t('clients.phone')}
+          className="sm:col-span-2"
+          error={form.phone && !phone ? t('login.badPhone') : undefined}
+        >
           {(id) => <Input id={id} type="tel" value={form.phone} onChange={set('phone')} />}
         </Field>
-        <Field label={t('clients.firstName')}>{(id) => <Input id={id} value={form.firstName} onChange={set('firstName')} />}</Field>
-        <Field label={t('clients.lastName')}>{(id) => <Input id={id} value={form.lastName} onChange={set('lastName')} />}</Field>
+        <Field label={t('clients.firstName')}>
+          {(id) => <Input id={id} value={form.firstName} onChange={set('firstName')} />}
+        </Field>
+        <Field label={t('clients.lastName')}>
+          {(id) => <Input id={id} value={form.lastName} onChange={set('lastName')} />}
+        </Field>
         <Field label={t('clients.birthDate')} hint={t('common.optional')}>
           {(id) => <Input id={id} type="date" value={form.birthDate} onChange={set('birthDate')} />}
         </Field>
@@ -340,7 +407,14 @@ function MergeDialog({
 }: {
   open: boolean;
   onClose: () => void;
-  main: { id: string; phone: string | null; firstName: string | null; lastName: string | null; visitsTotal: number; memberships: Membership[] };
+  main: {
+    id: string;
+    phone: string | null;
+    firstName: string | null;
+    lastName: string | null;
+    visitsTotal: number;
+    memberships: Membership[];
+  };
 }) {
   const t = useT();
   const router = useRouter();
@@ -400,7 +474,9 @@ function MergeDialog({
               <p className="text-sm">{t('clients.membershipsN', { n: main.memberships.length })}</p>
             </Card>
             <Card className="p-4">
-              <p className="text-xs font-medium text-danger uppercase">{t('clients.mergeRemove')}</p>
+              <p className="text-xs font-medium text-danger uppercase">
+                {t('clients.mergeRemove')}
+              </p>
               <p className="font-semibold">{fullName(dup)}</p>
               <p className="text-sm text-muted">{fmtPhone(dup.phone)}</p>
               <p className="text-sm">{t('clients.membershipsN', { n: dup.activeMemberships })}</p>
@@ -411,7 +487,14 @@ function MergeDialog({
           </div>
           <p className="rounded-xl bg-warning/10 p-3 text-sm">{t('clients.mergeWarning')}</p>
           <Field label={t('common.comment')} hint={t('membership.commentRequired')}>
-            {(id) => <Textarea id={id} value={comment} onChange={(e) => setComment(e.target.value)} maxLength={500} />}
+            {(id) => (
+              <Textarea
+                id={id}
+                value={comment}
+                onChange={(e) => setComment(e.target.value)}
+                maxLength={500}
+              />
+            )}
           </Field>
         </div>
       )}

@@ -39,7 +39,12 @@ export default function TemplatesPage() {
   const names = useMemo(
     () => ({
       ct: new Map((classTypes.data ?? []).map((c) => [c.id, c.nameRu])),
-      tr: new Map((trainers.data ?? []).map((x) => [x.id, [x.firstName, x.lastName].filter(Boolean).join(' ')])),
+      tr: new Map(
+        (trainers.data ?? []).map((x) => [
+          x.id,
+          [x.firstName, x.lastName].filter(Boolean).join(' '),
+        ]),
+      ),
       room: new Map((rooms.data ?? []).map((r) => [r.id, r.name])),
     }),
     [classTypes.data, trainers.data, rooms.data],
@@ -47,14 +52,17 @@ export default function TemplatesPage() {
   const roomIds = new Set((rooms.data ?? []).map((r) => r.id));
   const rows = (templates.data ?? []).filter((x) => roomIds.has(x.roomId));
 
-  const end = useMutate(
-    (id: string) => unwrap(scheduleUpdateTemplate(id, { validTo: today })),
-    { invalidate: [qk.templates], done: 'templates.ended' },
-  );
+  const end = useMutate((id: string) => unwrap(scheduleUpdateTemplate(id, { validTo: today })), {
+    invalidate: [qk.templates],
+    done: 'templates.ended',
+  });
 
   const columns: Array<Column<ScheduleTemplate>> = [
     { header: t('templates.weekday'), cell: (r) => t(`weekday.${r.weekday}`) },
-    { header: t('templates.time'), cell: (r) => `${r.startTime} · ${r.durationMin} ${t('common.min')}` },
+    {
+      header: t('templates.time'),
+      cell: (r) => `${r.startTime} · ${t('common.min', { n: r.durationMin })}`,
+    },
     { header: t('schedule.classType'), cell: (r) => names.ct.get(r.classTypeId) ?? '—' },
     { header: t('schedule.trainer'), cell: (r) => names.tr.get(r.trainerId) ?? '—' },
     { header: t('schedule.room'), cell: (r) => names.room.get(r.roomId) ?? '—' },
@@ -77,7 +85,12 @@ export default function TemplatesPage() {
       header: '',
       cell: (r) =>
         !r.validTo || r.validTo > today ? (
-          <Button size="sm" variant="outline" onClick={() => end.mutate(r.id)} disabled={end.isPending}>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => end.mutate(r.id)}
+            disabled={end.isPending}
+          >
             {t('templates.end')}
           </Button>
         ) : null,
@@ -100,7 +113,12 @@ export default function TemplatesPage() {
       {templates.isLoading ? (
         <SkeletonRows />
       ) : (
-        <DataTable columns={columns} data={rows} rowKey={(r) => r.id} empty={t('templates.empty')} />
+        <DataTable
+          columns={columns}
+          data={rows}
+          rowKey={(r) => r.id}
+          empty={t('templates.empty')}
+        />
       )}
       <TemplateForm open={open} onClose={() => setOpen(false)} />
     </>
@@ -141,7 +159,8 @@ function TemplateForm({ open, onClose }: { open: boolean; onClose: () => void })
     validFrom: f.validFrom,
     validTo: f.validTo || null,
   });
-  const ready = f.classTypeId && f.trainerId && f.weekdays.length && /^\d\d:\d\d$/.test(f.startTime);
+  const ready =
+    f.classTypeId && f.trainerId && f.weekdays.length && /^\d\d:\d\d$/.test(f.startTime);
   const check = useMutate(() => unwrap(scheduleAdminPreview(body())), { onSuccess: setPreview });
   const create = useMutate(() => unwrap(scheduleCreateTemplates(body())), {
     invalidate: [qk.templates, qk.sessions],
@@ -180,11 +199,13 @@ function TemplateForm({ open, onClose }: { open: boolean; onClose: () => void })
           {(id) => (
             <Select id={id} value={f.classTypeId} onChange={set('classTypeId')}>
               <option value="">—</option>
-              {(classTypes.data ?? []).filter((c) => !c.isArchived).map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.nameRu}
-                </option>
-              ))}
+              {(classTypes.data ?? [])
+                .filter((c) => !c.isArchived)
+                .map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.nameRu}
+                  </option>
+                ))}
             </Select>
           )}
         </Field>
@@ -192,22 +213,30 @@ function TemplateForm({ open, onClose }: { open: boolean; onClose: () => void })
           {(id) => (
             <Select id={id} value={f.trainerId} onChange={set('trainerId')}>
               <option value="">—</option>
-              {(trainers.data ?? []).filter((x) => x.isActive).map((x) => (
-                <option key={x.id} value={x.id}>
-                  {[x.firstName, x.lastName].filter(Boolean).join(' ')}
-                </option>
-              ))}
+              {(trainers.data ?? [])
+                .filter((x) => x.isActive)
+                .map((x) => (
+                  <option key={x.id} value={x.id}>
+                    {[x.firstName, x.lastName].filter(Boolean).join(' ')}
+                  </option>
+                ))}
             </Select>
           )}
         </Field>
         <Field label={t('schedule.room')}>
           {(id) => (
-            <Select id={id} value={f.roomId || rooms.data?.find((r) => r.isActive)?.id || ''} onChange={set('roomId')}>
-              {(rooms.data ?? []).filter((r) => r.isActive).map((r) => (
-                <option key={r.id} value={r.id}>
-                  {r.name}
-                </option>
-              ))}
+            <Select
+              id={id}
+              value={f.roomId || rooms.data?.find((r) => r.isActive)?.id || ''}
+              onChange={set('roomId')}
+            >
+              {(rooms.data ?? [])
+                .filter((r) => r.isActive)
+                .map((r) => (
+                  <option key={r.id} value={r.id}>
+                    {r.name}
+                  </option>
+                ))}
             </Select>
           )}
         </Field>
@@ -223,11 +252,16 @@ function TemplateForm({ open, onClose }: { open: boolean; onClose: () => void })
                   aria-pressed={on}
                   onClick={() => {
                     setPreview(null);
-                    setF((x) => ({ ...x, weekdays: on ? x.weekdays.filter((w) => w !== d) : [...x.weekdays, d] }));
+                    setF((x) => ({
+                      ...x,
+                      weekdays: on ? x.weekdays.filter((w) => w !== d) : [...x.weekdays, d],
+                    }));
                   }}
                   className={cn(
                     'min-h-10 min-w-12 rounded-xl border px-3 text-sm font-medium',
-                    on ? 'border-accent bg-accent text-accent-foreground' : 'border-border bg-surface',
+                    on
+                      ? 'border-accent bg-accent text-accent-foreground'
+                      : 'border-border bg-surface',
                   )}
                 >
                   {t(`weekdayShort.${d}`)}
@@ -237,13 +271,26 @@ function TemplateForm({ open, onClose }: { open: boolean; onClose: () => void })
           </div>
         </fieldset>
         <Field label={t('templates.time')} hint={t('schedule.studioTime', { tz })}>
-          {(id) => <Input id={id} type="time" value={f.startTime} onChange={set('startTime')} step={300} />}
+          {(id) => (
+            <Input id={id} type="time" value={f.startTime} onChange={set('startTime')} step={300} />
+          )}
         </Field>
         <Field label={t('schedule.duration')}>
-          {(id) => <Input id={id} type="number" min={10} max={600} value={f.durationMin} onChange={set('durationMin')} />}
+          {(id) => (
+            <Input
+              id={id}
+              type="number"
+              min={10}
+              max={600}
+              value={f.durationMin}
+              onChange={set('durationMin')}
+            />
+          )}
         </Field>
         <Field label={t('schedule.capacity')} hint={t('schedule.capacityHint')}>
-          {(id) => <Input id={id} type="number" min={1} value={f.capacity} onChange={set('capacity')} />}
+          {(id) => (
+            <Input id={id} type="number" min={1} value={f.capacity} onChange={set('capacity')} />
+          )}
         </Field>
         <Field label={t('templates.validFrom')}>
           {(id) => <Input id={id} type="date" value={f.validFrom} onChange={set('validFrom')} />}
@@ -258,7 +305,9 @@ function TemplateForm({ open, onClose }: { open: boolean; onClose: () => void })
           <p className="mt-1 text-muted">{preview.dates.map((d) => fmtDay(d)).join(', ') || '—'}</p>
           {preview.conflicts.length ? (
             <>
-              <p className="mt-3 font-medium text-danger">{t('templates.conflicts', { n: preview.conflicts.length })}</p>
+              <p className="mt-3 font-medium text-danger">
+                {t('templates.conflicts', { n: preview.conflicts.length })}
+              </p>
               <ul className="mt-1 list-inside list-disc text-muted">
                 {preview.conflicts.map((c) => (
                   <li key={c.date}>

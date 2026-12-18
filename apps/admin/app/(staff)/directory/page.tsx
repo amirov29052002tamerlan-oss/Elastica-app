@@ -30,7 +30,14 @@ import { unwrap } from '@/lib/api';
 import { fmtPhone, fullName } from '@/lib/format';
 import { useT } from '@/lib/i18n';
 import { useMutate } from '@/lib/staff/mutate';
-import { qk, useBranches, useClassTypes, useGoals, useRooms, useTrainers } from '@/lib/staff/queries';
+import {
+  qk,
+  useBranches,
+  useClassTypes,
+  useGoals,
+  useRooms,
+  useTrainers,
+} from '@/lib/staff/queries';
 import { branchesKey, useStaff } from '@/lib/staff/session';
 
 type TabKey = 'classTypes' | 'trainers' | 'rooms' | 'goals' | 'branches';
@@ -64,19 +71,39 @@ export default function DirectoryPage() {
         }))}
       />
       {tab === 'classTypes' ? (
-        <ClassTypes onEdit={isOwner ? setEditing : undefined} editing={editing as AdminClassType | 'new' | null} close={() => setEditing(null)} />
+        <ClassTypes
+          onEdit={isOwner ? setEditing : undefined}
+          editing={editing as AdminClassType | 'new' | null}
+          close={() => setEditing(null)}
+        />
       ) : null}
       {tab === 'trainers' ? (
-        <Trainers onEdit={isOwner ? setEditing : undefined} editing={editing as AdminTrainer | 'new' | null} close={() => setEditing(null)} />
+        <Trainers
+          onEdit={isOwner ? setEditing : undefined}
+          editing={editing as AdminTrainer | 'new' | null}
+          close={() => setEditing(null)}
+        />
       ) : null}
       {tab === 'rooms' ? (
-        <Rooms onEdit={isOwner ? setEditing : undefined} editing={editing as AdminRoom | 'new' | null} close={() => setEditing(null)} />
+        <Rooms
+          onEdit={isOwner ? setEditing : undefined}
+          editing={editing as AdminRoom | 'new' | null}
+          close={() => setEditing(null)}
+        />
       ) : null}
       {tab === 'goals' ? (
-        <Goals onEdit={isOwner ? setEditing : undefined} editing={editing as AdminGoal | 'new' | null} close={() => setEditing(null)} />
+        <Goals
+          onEdit={isOwner ? setEditing : undefined}
+          editing={editing as AdminGoal | 'new' | null}
+          close={() => setEditing(null)}
+        />
       ) : null}
       {tab === 'branches' ? (
-        <Branches onEdit={isOwner ? setEditing : undefined} editing={editing as AdminBranch | 'new' | null} close={() => setEditing(null)} />
+        <Branches
+          onEdit={isOwner ? setEditing : undefined}
+          editing={editing as AdminBranch | 'new' | null}
+          close={() => setEditing(null)}
+        />
       ) : null}
     </>
   );
@@ -106,7 +133,11 @@ function List<T extends { id: string }>({
 }
 
 const active = (t: (k: string) => string, on: boolean) =>
-  on ? <Badge tone="success">{t('directory.active')}</Badge> : <Badge>{t('directory.hidden')}</Badge>;
+  on ? (
+    <Badge tone="success">{t('directory.active')}</Badge>
+  ) : (
+    <Badge>{t('directory.hidden')}</Badge>
+  );
 
 function FormDialog({
   open,
@@ -153,7 +184,8 @@ function useForm<F extends Record<string, unknown>>(open: unknown, init: () => F
   const [f, setF] = useState<F>(init);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => setF(init()), [open]);
-  const txt = (k: keyof F) => (e: { target: { value: string } }) => setF((p) => ({ ...p, [k]: e.target.value }));
+  const txt = (k: keyof F) => (e: { target: { value: string } }) =>
+    setF((p) => ({ ...p, [k]: e.target.value }));
   const set = <K extends keyof F>(k: K, v: F[K]) => setF((p) => ({ ...p, [k]: v }));
   return { f, txt, set };
 }
@@ -212,7 +244,11 @@ function ClassTypes({ onEdit, editing, close }: TabProps<AdminClassType>) {
     { header: t('schedule.level'), cell: (r) => r.level ?? '—' },
     {
       header: t('directory.goals'),
-      cell: (r) => r.goalIds.map((g) => goals.data?.find((x) => x.id === g)?.nameRu).filter(Boolean).join(', ') || '—',
+      cell: (r) =>
+        r.goalIds
+          .map((g) => goals.data?.find((x) => x.id === g)?.nameRu)
+          .filter(Boolean)
+          .join(', ') || '—',
     },
     { header: '', cell: (r) => active(t, !r.isArchived) },
   ];
@@ -227,19 +263,44 @@ function ClassTypes({ onEdit, editing, close }: TabProps<AdminClassType>) {
         valid={!!(body.nameRu && body.nameKk && /^#[0-9a-fA-F]{6}$/.test(f.color))}
         pending={save.isPending}
       >
-        <Field label={t('catalog.nameRu')}>{(id) => <Input id={id} value={f.nameRu} onChange={txt('nameRu')} />}</Field>
-        <Field label={t('catalog.nameKk')}>{(id) => <Input id={id} value={f.nameKk} onChange={txt('nameKk')} />}</Field>
-        <Field label={t('catalog.descriptionRu')}>{(id) => <Textarea id={id} value={f.descriptionRu} onChange={txt('descriptionRu')} />}</Field>
-        <Field label={t('catalog.descriptionKk')}>{(id) => <Textarea id={id} value={f.descriptionKk} onChange={txt('descriptionKk')} />}</Field>
-        <Field label={t('directory.bringRu')}>{(id) => <Input id={id} value={f.whatToBringRu} onChange={txt('whatToBringRu')} />}</Field>
-        <Field label={t('directory.bringKk')}>{(id) => <Input id={id} value={f.whatToBringKk} onChange={txt('whatToBringKk')} />}</Field>
+        <Field label={t('catalog.nameRu')}>
+          {(id) => <Input id={id} value={f.nameRu} onChange={txt('nameRu')} />}
+        </Field>
+        <Field label={t('catalog.nameKk')}>
+          {(id) => <Input id={id} value={f.nameKk} onChange={txt('nameKk')} />}
+        </Field>
+        <Field label={t('catalog.descriptionRu')}>
+          {(id) => <Textarea id={id} value={f.descriptionRu} onChange={txt('descriptionRu')} />}
+        </Field>
+        <Field label={t('catalog.descriptionKk')}>
+          {(id) => <Textarea id={id} value={f.descriptionKk} onChange={txt('descriptionKk')} />}
+        </Field>
+        <Field label={t('directory.bringRu')}>
+          {(id) => <Input id={id} value={f.whatToBringRu} onChange={txt('whatToBringRu')} />}
+        </Field>
+        <Field label={t('directory.bringKk')}>
+          {(id) => <Input id={id} value={f.whatToBringKk} onChange={txt('whatToBringKk')} />}
+        </Field>
         <Field label={t('directory.color')}>
-          {(id) => <Input id={id} type="color" value={f.color} onChange={txt('color')} className="h-11 w-24 p-1" />}
+          {(id) => (
+            <Input
+              id={id}
+              type="color"
+              value={f.color}
+              onChange={txt('color')}
+              className="h-11 w-24 p-1"
+            />
+          )}
         </Field>
         <Field label={t('schedule.level')} hint={t('common.optional')}>
           {(id) => <Input id={id} value={f.level} onChange={txt('level')} maxLength={40} />}
         </Field>
-        <ImageUpload kind="class_type" label={t('directory.image')} value={f.imageUrl} onChange={(v) => set('imageUrl', v)} />
+        <ImageUpload
+          kind="class_type"
+          label={t('directory.image')}
+          value={f.imageUrl}
+          onChange={(v) => set('imageUrl', v)}
+        />
         <fieldset>
           <legend className="mb-1.5 text-sm font-medium">{t('directory.goals')}</legend>
           <div className="flex flex-wrap gap-x-4">
@@ -248,12 +309,23 @@ function ClassTypes({ onEdit, editing, close }: TabProps<AdminClassType>) {
                 key={g.id}
                 label={g.nameRu}
                 checked={f.goalIds.includes(g.id)}
-                onChange={(e) => set('goalIds', e.target.checked ? [...f.goalIds, g.id] : f.goalIds.filter((x) => x !== g.id))}
+                onChange={(e) =>
+                  set(
+                    'goalIds',
+                    e.target.checked ? [...f.goalIds, g.id] : f.goalIds.filter((x) => x !== g.id),
+                  )
+                }
               />
             ))}
           </div>
         </fieldset>
-        {cur ? <Checkbox label={t('directory.hide')} checked={f.isArchived} onChange={(e) => set('isArchived', e.target.checked)} /> : null}
+        {cur ? (
+          <Checkbox
+            label={t('directory.hide')}
+            checked={f.isArchived}
+            onChange={(e) => set('isArchived', e.target.checked)}
+          />
+        ) : null}
       </FormDialog>
     </>
   );
@@ -288,7 +360,9 @@ function Trainers({ onEdit, editing, close }: TabProps<AdminTrainer>) {
   };
   const save = useMutate(
     () =>
-      cur ? unwrap(directoryUpdateTrainer(cur.id, common)) : unwrap(directoryCreateTrainer({ ...common, phone: phone! })),
+      cur
+        ? unwrap(directoryUpdateTrainer(cur.id, common))
+        : unwrap(directoryCreateTrainer({ ...common, phone: phone! })),
     { invalidate: [qk.trainers, qk.staff], done: 'directory.saved', onSuccess: close },
   );
   const columns: Array<Column<AdminTrainer>> = [
@@ -306,7 +380,11 @@ function Trainers({ onEdit, editing, close }: TabProps<AdminTrainer>) {
     { header: t('clients.phone'), cell: (r) => fmtPhone(r.phone) },
     {
       header: t('directory.classTypes'),
-      cell: (r) => r.classTypeIds.map((c) => classTypes.data?.find((x) => x.id === c)?.nameRu).filter(Boolean).join(', ') || '—',
+      cell: (r) =>
+        r.classTypeIds
+          .map((c) => classTypes.data?.find((x) => x.id === c)?.nameRu)
+          .filter(Boolean)
+          .join(', ') || '—',
     },
     { header: '', cell: (r) => active(t, r.isActive) },
   ];
@@ -322,15 +400,32 @@ function Trainers({ onEdit, editing, close }: TabProps<AdminTrainer>) {
         pending={save.isPending}
       >
         {!cur ? (
-          <Field label={t('clients.phone')} className="sm:col-span-2" hint={t('directory.trainerPhoneHint')}>
+          <Field
+            label={t('clients.phone')}
+            className="sm:col-span-2"
+            hint={t('directory.trainerPhoneHint')}
+          >
             {(id) => <Input id={id} type="tel" value={f.phone} onChange={txt('phone')} />}
           </Field>
         ) : null}
-        <Field label={t('clients.firstName')}>{(id) => <Input id={id} value={f.firstName} onChange={txt('firstName')} />}</Field>
-        <Field label={t('clients.lastName')}>{(id) => <Input id={id} value={f.lastName} onChange={txt('lastName')} />}</Field>
-        <Field label={t('directory.bioRu')}>{(id) => <Textarea id={id} value={f.bioRu} onChange={txt('bioRu')} />}</Field>
-        <Field label={t('directory.bioKk')}>{(id) => <Textarea id={id} value={f.bioKk} onChange={txt('bioKk')} />}</Field>
-        <ImageUpload kind="trainer" label={t('directory.photo')} value={f.photoUrl} onChange={(v) => set('photoUrl', v)} />
+        <Field label={t('clients.firstName')}>
+          {(id) => <Input id={id} value={f.firstName} onChange={txt('firstName')} />}
+        </Field>
+        <Field label={t('clients.lastName')}>
+          {(id) => <Input id={id} value={f.lastName} onChange={txt('lastName')} />}
+        </Field>
+        <Field label={t('directory.bioRu')}>
+          {(id) => <Textarea id={id} value={f.bioRu} onChange={txt('bioRu')} />}
+        </Field>
+        <Field label={t('directory.bioKk')}>
+          {(id) => <Textarea id={id} value={f.bioKk} onChange={txt('bioKk')} />}
+        </Field>
+        <ImageUpload
+          kind="trainer"
+          label={t('directory.photo')}
+          value={f.photoUrl}
+          onChange={(v) => set('photoUrl', v)}
+        />
         <fieldset>
           <legend className="mb-1.5 text-sm font-medium">{t('directory.classTypes')}</legend>
           <div className="flex flex-wrap gap-x-4">
@@ -342,13 +437,22 @@ function Trainers({ onEdit, editing, close }: TabProps<AdminTrainer>) {
                   label={c.nameRu}
                   checked={f.classTypeIds.includes(c.id)}
                   onChange={(e) =>
-                    set('classTypeIds', e.target.checked ? [...f.classTypeIds, c.id] : f.classTypeIds.filter((x) => x !== c.id))
+                    set(
+                      'classTypeIds',
+                      e.target.checked
+                        ? [...f.classTypeIds, c.id]
+                        : f.classTypeIds.filter((x) => x !== c.id),
+                    )
                   }
                 />
               ))}
           </div>
         </fieldset>
-        <Checkbox label={t('directory.activeLabel')} checked={f.isActive} onChange={(e) => set('isActive', e.target.checked)} />
+        <Checkbox
+          label={t('directory.activeLabel')}
+          checked={f.isActive}
+          onChange={(e) => set('isActive', e.target.checked)}
+        />
       </FormDialog>
     </>
   );
@@ -370,15 +474,29 @@ function Rooms({ onEdit, editing, close }: TabProps<AdminRoom>) {
   const save = useMutate(
     () =>
       cur
-        ? unwrap(directoryUpdateRoom(cur.id, { name: f.name.trim(), defaultCapacity: Number(f.defaultCapacity), isActive: f.isActive }))
+        ? unwrap(
+            directoryUpdateRoom(cur.id, {
+              name: f.name.trim(),
+              defaultCapacity: Number(f.defaultCapacity),
+              isActive: f.isActive,
+            }),
+          )
         : unwrap(
-            directoryCreateRoom({ branchId: f.branchId, name: f.name.trim(), defaultCapacity: Number(f.defaultCapacity), isActive: true }),
+            directoryCreateRoom({
+              branchId: f.branchId,
+              name: f.name.trim(),
+              defaultCapacity: Number(f.defaultCapacity),
+              isActive: true,
+            }),
           ),
     { invalidate: [qk.rooms], done: 'directory.saved', onSuccess: close },
   );
   const columns: Array<Column<AdminRoom>> = [
     { header: t('directory.name'), cell: (r) => <span className="font-medium">{r.name}</span> },
-    { header: t('nav.branch'), cell: (r) => branches.find((b) => b.id === r.branchId)?.name ?? '—' },
+    {
+      header: t('nav.branch'),
+      cell: (r) => branches.find((b) => b.id === r.branchId)?.name ?? '—',
+    },
     { header: t('schedule.capacity'), cell: (r) => r.defaultCapacity },
     { header: '', cell: (r) => active(t, r.isActive) },
   ];
@@ -404,11 +522,27 @@ function Rooms({ onEdit, editing, close }: TabProps<AdminRoom>) {
             </Select>
           )}
         </Field>
-        <Field label={t('directory.name')}>{(id) => <Input id={id} value={f.name} onChange={txt('name')} />}</Field>
-        <Field label={t('schedule.capacity')}>
-          {(id) => <Input id={id} type="number" min={1} value={f.defaultCapacity} onChange={txt('defaultCapacity')} />}
+        <Field label={t('directory.name')}>
+          {(id) => <Input id={id} value={f.name} onChange={txt('name')} />}
         </Field>
-        {cur ? <Checkbox label={t('directory.activeLabel')} checked={f.isActive} onChange={(e) => set('isActive', e.target.checked)} /> : null}
+        <Field label={t('schedule.capacity')}>
+          {(id) => (
+            <Input
+              id={id}
+              type="number"
+              min={1}
+              value={f.defaultCapacity}
+              onChange={txt('defaultCapacity')}
+            />
+          )}
+        </Field>
+        {cur ? (
+          <Checkbox
+            label={t('directory.activeLabel')}
+            checked={f.isActive}
+            onChange={(e) => set('isActive', e.target.checked)}
+          />
+        ) : null}
       </FormDialog>
     </>
   );
@@ -427,16 +561,28 @@ function Goals({ onEdit, editing, close }: TabProps<AdminGoal>) {
     sort: String(cur?.sort ?? (list.data?.length ?? 0) * 10),
     isActive: cur?.isActive ?? true,
   }));
-  const body = { code: f.code.trim(), nameRu: f.nameRu.trim(), nameKk: f.nameKk.trim(), sort: Number(f.sort), isActive: f.isActive };
-  const save = useMutate(() => (cur ? unwrap(directoryUpdateGoal(cur.id, body)) : unwrap(directoryCreateGoal(body))), {
-    invalidate: [qk.goals],
-    done: 'directory.saved',
-    onSuccess: close,
-  });
+  const body = {
+    code: f.code.trim(),
+    nameRu: f.nameRu.trim(),
+    nameKk: f.nameKk.trim(),
+    sort: Number(f.sort),
+    isActive: f.isActive,
+  };
+  const save = useMutate(
+    () => (cur ? unwrap(directoryUpdateGoal(cur.id, body)) : unwrap(directoryCreateGoal(body))),
+    {
+      invalidate: [qk.goals],
+      done: 'directory.saved',
+      onSuccess: close,
+    },
+  );
   const columns: Array<Column<AdminGoal>> = [
     { header: t('directory.name'), cell: (r) => <span className="font-medium">{r.nameRu}</span> },
     { header: t('catalog.nameKk'), cell: (r) => r.nameKk },
-    { header: t('directory.code'), cell: (r) => <span className="font-mono text-xs">{r.code}</span> },
+    {
+      header: t('directory.code'),
+      cell: (r) => <span className="font-mono text-xs">{r.code}</span>,
+    },
     { header: '', cell: (r) => active(t, r.isActive) },
   ];
   return (
@@ -451,13 +597,23 @@ function Goals({ onEdit, editing, close }: TabProps<AdminGoal>) {
         valid={!!(/^[a-z][a-z0-9_]{1,39}$/.test(body.code) && body.nameRu && body.nameKk)}
         pending={save.isPending}
       >
-        <Field label={t('catalog.nameRu')}>{(id) => <Input id={id} value={f.nameRu} onChange={txt('nameRu')} />}</Field>
-        <Field label={t('catalog.nameKk')}>{(id) => <Input id={id} value={f.nameKk} onChange={txt('nameKk')} />}</Field>
+        <Field label={t('catalog.nameRu')}>
+          {(id) => <Input id={id} value={f.nameRu} onChange={txt('nameRu')} />}
+        </Field>
+        <Field label={t('catalog.nameKk')}>
+          {(id) => <Input id={id} value={f.nameKk} onChange={txt('nameKk')} />}
+        </Field>
         <Field label={t('directory.code')} hint={t('directory.codeHint')}>
           {(id) => <Input id={id} value={f.code} onChange={txt('code')} />}
         </Field>
-        <Field label={t('directory.sort')}>{(id) => <Input id={id} type="number" min={0} value={f.sort} onChange={txt('sort')} />}</Field>
-        <Checkbox label={t('directory.activeLabel')} checked={f.isActive} onChange={(e) => set('isActive', e.target.checked)} />
+        <Field label={t('directory.sort')}>
+          {(id) => <Input id={id} type="number" min={0} value={f.sort} onChange={txt('sort')} />}
+        </Field>
+        <Checkbox
+          label={t('directory.activeLabel')}
+          checked={f.isActive}
+          onChange={(e) => set('isActive', e.target.checked)}
+        />
       </FormDialog>
     </>
   );
@@ -486,11 +642,14 @@ function Branches({ onEdit, editing, close }: TabProps<AdminBranch>) {
     lng: num(f.lng),
     isActive: f.isActive,
   };
-  const save = useMutate(() => (cur ? unwrap(directoryUpdateBranch(cur.id, body)) : unwrap(directoryCreateBranch(body))), {
-    invalidate: [branchesKey],
-    done: 'directory.saved',
-    onSuccess: close,
-  });
+  const save = useMutate(
+    () => (cur ? unwrap(directoryUpdateBranch(cur.id, body)) : unwrap(directoryCreateBranch(body))),
+    {
+      invalidate: [branchesKey],
+      done: 'directory.saved',
+      onSuccess: close,
+    },
+  );
   const columns: Array<Column<AdminBranch>> = [
     { header: t('directory.name'), cell: (r) => <span className="font-medium">{r.name}</span> },
     { header: t('directory.address'), cell: (r) => r.address ?? '—' },
@@ -505,17 +664,35 @@ function Branches({ onEdit, editing, close }: TabProps<AdminBranch>) {
         title={cur ? cur.name : t('directory.newBranch')}
         onClose={close}
         onSave={() => save.mutate(undefined)}
-        valid={!!(body.name && body.timezone) && !Number.isNaN(body.lat ?? 0) && !Number.isNaN(body.lng ?? 0)}
+        valid={
+          !!(body.name && body.timezone) &&
+          !Number.isNaN(body.lat ?? 0) &&
+          !Number.isNaN(body.lng ?? 0)
+        }
         pending={save.isPending}
       >
-        <Field label={t('directory.name')}>{(id) => <Input id={id} value={f.name} onChange={txt('name')} />}</Field>
-        <Field label={t('directory.address')}>{(id) => <Input id={id} value={f.address} onChange={txt('address')} />}</Field>
-        <Field label={t('directory.timezone')}>{(id) => <Input id={id} value={f.timezone} onChange={txt('timezone')} />}</Field>
+        <Field label={t('directory.name')}>
+          {(id) => <Input id={id} value={f.name} onChange={txt('name')} />}
+        </Field>
+        <Field label={t('directory.address')}>
+          {(id) => <Input id={id} value={f.address} onChange={txt('address')} />}
+        </Field>
+        <Field label={t('directory.timezone')}>
+          {(id) => <Input id={id} value={f.timezone} onChange={txt('timezone')} />}
+        </Field>
         <div className="grid grid-cols-2 gap-2">
-          <Field label={t('directory.lat')}>{(id) => <Input id={id} inputMode="decimal" value={f.lat} onChange={txt('lat')} />}</Field>
-          <Field label={t('directory.lng')}>{(id) => <Input id={id} inputMode="decimal" value={f.lng} onChange={txt('lng')} />}</Field>
+          <Field label={t('directory.lat')}>
+            {(id) => <Input id={id} inputMode="decimal" value={f.lat} onChange={txt('lat')} />}
+          </Field>
+          <Field label={t('directory.lng')}>
+            {(id) => <Input id={id} inputMode="decimal" value={f.lng} onChange={txt('lng')} />}
+          </Field>
         </div>
-        <Checkbox label={t('directory.activeLabel')} checked={f.isActive} onChange={(e) => set('isActive', e.target.checked)} />
+        <Checkbox
+          label={t('directory.activeLabel')}
+          checked={f.isActive}
+          onChange={(e) => set('isActive', e.target.checked)}
+        />
       </FormDialog>
     </>
   );

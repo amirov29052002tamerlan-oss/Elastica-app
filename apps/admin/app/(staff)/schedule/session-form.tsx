@@ -96,8 +96,10 @@ export function SessionForm({
     { invalidate, done: 'schedule.saved', onSuccess: onClose },
   );
   const busy = create.isPending || update.isPending;
-  const set = (k: keyof typeof f) => (e: { target: { value: string } }) => setF((x) => ({ ...x, [k]: e.target.value }));
-  const ready = f.classTypeId && f.trainerId && f.roomId && f.startsAt && Number(f.durationMin) >= 10;
+  const set = (k: keyof typeof f) => (e: { target: { value: string } }) =>
+    setF((x) => ({ ...x, [k]: e.target.value }));
+  const ready =
+    f.classTypeId && f.trainerId && f.roomId && f.startsAt && Number(f.durationMin) >= 10;
 
   const activeTrainers = (trainers.data ?? []).filter((x) => x.isActive || x.id === f.trainerId);
   return (
@@ -122,7 +124,12 @@ export function SessionForm({
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label={t('schedule.classType')} className="sm:col-span-2">
           {(id) => (
-            <Select id={id} value={f.classTypeId} onChange={set('classTypeId')} disabled={!!session}>
+            <Select
+              id={id}
+              value={f.classTypeId}
+              onChange={set('classTypeId')}
+              disabled={!!session}
+            >
               <option value="">—</option>
               {(classTypes.data ?? [])
                 .filter((c) => !c.isArchived || c.id === f.classTypeId)
@@ -161,13 +168,42 @@ export function SessionForm({
           )}
         </Field>
         <Field label={t('schedule.startsAt')} hint={t('schedule.studioTime', { tz })}>
-          {(id) => <Input id={id} type="datetime-local" value={f.startsAt} onChange={set('startsAt')} step={300} />}
+          {(id) => (
+            <Input
+              id={id}
+              type="datetime-local"
+              value={f.startsAt}
+              onChange={set('startsAt')}
+              step={300}
+            />
+          )}
         </Field>
         <Field label={t('schedule.duration')}>
-          {(id) => <Input id={id} type="number" min={10} max={600} value={f.durationMin} onChange={set('durationMin')} />}
+          {(id) => (
+            <Input
+              id={id}
+              type="number"
+              min={10}
+              max={600}
+              value={f.durationMin}
+              onChange={set('durationMin')}
+            />
+          )}
         </Field>
-        <Field label={t('schedule.capacity')} hint={session ? undefined : t('schedule.capacityHint')}>
-          {(id) => <Input id={id} type="number" min={1} max={500} value={f.capacity} onChange={set('capacity')} />}
+        <Field
+          label={t('schedule.capacity')}
+          hint={session ? undefined : t('schedule.capacityHint')}
+        >
+          {(id) => (
+            <Input
+              id={id}
+              type="number"
+              min={1}
+              max={500}
+              value={f.capacity}
+              onChange={set('capacity')}
+            />
+          )}
         </Field>
         <Field label={t('schedule.level')}>
           {(id) => <Input id={id} value={f.level} onChange={set('level')} maxLength={40} />}

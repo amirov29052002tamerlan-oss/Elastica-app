@@ -49,18 +49,33 @@ export function layoutWeek<T extends GridSession>(
     if (day < 0) continue;
     const p = zonedParts(new Date(s.startsAt), tz);
     const startMin = p.hour * 60 + p.minute;
-    const duration = Math.max(15, Math.round((Date.parse(s.endsAt) - Date.parse(s.startsAt)) / 60000));
+    const duration = Math.max(
+      15,
+      Math.round((Date.parse(s.endsAt) - Date.parse(s.startsAt)) / 60000),
+    );
     startHour = Math.min(startHour, p.hour);
     endHour = Math.max(endHour, Math.min(24, Math.ceil((startMin + duration) / 60)));
-    placed.push({ session: s, day, top: startMin, height: duration, room: allRooms.findIndex((r) => r.id === s.room.id) });
+    placed.push({
+      session: s,
+      day,
+      top: startMin,
+      height: duration,
+      room: allRooms.findIndex((r) => r.id === s.room.id),
+    });
   }
   const cells = days.map(() => allRooms.map(() => [] as Array<Placed<T>>));
   for (const p of placed) {
-    cells[p.day]![p.room]!.push({ session: p.session, day: p.day, top: p.top - startHour * 60, height: p.height });
+    cells[p.day]![p.room]!.push({
+      session: p.session,
+      day: p.day,
+      top: p.top - startHour * 60,
+      height: p.height,
+    });
   }
   for (const day of cells) for (const col of day) col.sort((a, b) => a.top - b.top);
   return { days, rooms: allRooms, startHour, endHour, cells };
 }
 
 /** Share of seats taken, 0..1, for the fill bar. */
-export const fillRatio = (booked: number, capacity: number) => (capacity > 0 ? Math.min(1, booked / capacity) : 0);
+export const fillRatio = (booked: number, capacity: number) =>
+  capacity > 0 ? Math.min(1, booked / capacity) : 0;

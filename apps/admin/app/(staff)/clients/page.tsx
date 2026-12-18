@@ -48,12 +48,23 @@ export default function ClientsPage() {
         </span>
       ),
     },
-    { header: t('clients.phone'), cell: (r) => <span className="whitespace-nowrap">{fmtPhone(r.phone)}</span> },
+    {
+      header: t('clients.phone'),
+      cell: (r) => <span className="whitespace-nowrap">{fmtPhone(r.phone)}</span>,
+    },
     {
       header: t('clients.memberships'),
-      cell: (r) => (r.activeMemberships ? <Badge tone="success">{r.activeMemberships}</Badge> : <span className="text-muted">—</span>),
+      cell: (r) =>
+        r.activeMemberships ? (
+          <Badge tone="success">{r.activeMemberships}</Badge>
+        ) : (
+          <span className="text-muted">—</span>
+        ),
     },
-    { header: t('clients.lastVisit'), cell: (r) => (r.lastVisitAt ? fmtDate(r.lastVisitAt, tz) : '—') },
+    {
+      header: t('clients.lastVisit'),
+      cell: (r) => (r.lastVisitAt ? fmtDate(r.lastVisitAt, tz) : '—'),
+    },
   ];
 
   return (
@@ -89,18 +100,33 @@ export default function ClientsPage() {
       )}
       {pages > 1 ? (
         <div className="mt-4 flex items-center justify-end gap-2 text-sm">
-          <Button size="sm" variant="outline" disabled={page <= 1} onClick={() => setPage(page - 1)}>
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={page <= 1}
+            onClick={() => setPage(page - 1)}
+          >
             {t('common.prev')}
           </Button>
           <span>
             {page} / {pages}
           </span>
-          <Button size="sm" variant="outline" disabled={page >= pages} onClick={() => setPage(page + 1)}>
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={page >= pages}
+            onClick={() => setPage(page + 1)}
+          >
             {t('common.next')}
           </Button>
         </div>
       ) : null}
-      <NewClientDialog open={open} onClose={() => setOpen(false)} onCreated={(id) => router.push(`/clients/${id}`)} initial={q} />
+      <NewClientDialog
+        open={open}
+        onClose={() => setOpen(false)}
+        onCreated={(id) => router.push(`/clients/${id}`)}
+        initial={q}
+      />
     </>
   );
 }
@@ -122,7 +148,12 @@ function NewClientDialog({
   useEffect(() => {
     if (open) {
       setError(null);
-      setF({ phone: normalizePhone(initial) ? initial : '', firstName: '', lastName: '', birthDate: '' });
+      setF({
+        phone: normalizePhone(initial) ? initial : '',
+        firstName: '',
+        lastName: '',
+        birthDate: '',
+      });
     }
   }, [open, initial]);
   const phone = normalizePhone(f.phone);
@@ -143,7 +174,8 @@ function NewClientDialog({
       onSuccess: (c) => onCreated(c.id),
     },
   );
-  const set = (k: keyof typeof f) => (e: { target: { value: string } }) => setF((x) => ({ ...x, [k]: e.target.value }));
+  const set = (k: keyof typeof f) => (e: { target: { value: string } }) =>
+    setF((x) => ({ ...x, [k]: e.target.value }));
   return (
     <Dialog
       open={open}
@@ -172,11 +204,28 @@ function NewClientDialog({
       }
     >
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label={t('clients.phone')} className="sm:col-span-2" error={f.phone && !phone ? t('login.badPhone') : undefined}>
-          {(id) => <Input id={id} type="tel" placeholder="+7 707 123 45 67" value={f.phone} onChange={set('phone')} autoFocus />}
+        <Field
+          label={t('clients.phone')}
+          className="sm:col-span-2"
+          error={f.phone && !phone ? t('login.badPhone') : undefined}
+        >
+          {(id) => (
+            <Input
+              id={id}
+              type="tel"
+              placeholder="+7 707 123 45 67"
+              value={f.phone}
+              onChange={set('phone')}
+              autoFocus
+            />
+          )}
         </Field>
-        <Field label={t('clients.firstName')}>{(id) => <Input id={id} value={f.firstName} onChange={set('firstName')} />}</Field>
-        <Field label={t('clients.lastName')}>{(id) => <Input id={id} value={f.lastName} onChange={set('lastName')} />}</Field>
+        <Field label={t('clients.firstName')}>
+          {(id) => <Input id={id} value={f.firstName} onChange={set('firstName')} />}
+        </Field>
+        <Field label={t('clients.lastName')}>
+          {(id) => <Input id={id} value={f.lastName} onChange={set('lastName')} />}
+        </Field>
         <Field label={t('clients.birthDate')} hint={t('common.optional')}>
           {(id) => <Input id={id} type="date" value={f.birthDate} onChange={set('birthDate')} />}
         </Field>

@@ -28,17 +28,27 @@ export function ImageUpload({
   const input = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const pick = async (file: File) => {
-    if (!(UPLOAD_CONTENT_TYPES as readonly string[]).includes(file.type)) return toast(t('upload.badType'), 'error');
+    if (!(UPLOAD_CONTENT_TYPES as readonly string[]).includes(file.type))
+      return toast(t('upload.badType'), 'error');
     if (file.size > UPLOAD_MAX_BYTES) return toast(t('upload.tooBig'), 'error');
     setBusy(true);
     try {
-      const ticket = await unwrap(contentAdminUpload({ kind, contentType: file.type as ContentType, size: file.size }));
-      const res = await fetch(ticket.uploadUrl, { method: 'PUT', body: file, headers: { 'Content-Type': file.type } });
+      const ticket = await unwrap(
+        contentAdminUpload({ kind, contentType: file.type as ContentType, size: file.size }),
+      );
+      const res = await fetch(ticket.uploadUrl, {
+        method: 'PUT',
+        body: file,
+        headers: { 'Content-Type': file.type },
+      });
       if (!res.ok) throw new Error(`upload ${res.status}`);
       onChange(ticket.publicUrl);
     } catch (err) {
       const code = errorCode(err);
-      toast(code === 'UPLOAD_UNAVAILABLE' ? t('errors.UPLOAD_UNAVAILABLE') : t('upload.failed'), 'error');
+      toast(
+        code === 'UPLOAD_UNAVAILABLE' ? t('errors.UPLOAD_UNAVAILABLE') : t('upload.failed'),
+        'error',
+      );
     } finally {
       setBusy(false);
       if (input.current) input.current.value = '';
@@ -49,7 +59,11 @@ export function ImageUpload({
       <span className="text-sm font-medium">{label}</span>
       <div className="flex items-center gap-3">
         {value ? (
-          <img src={value} alt="" className="size-16 rounded-xl border border-border object-cover" />
+          <img
+            src={value}
+            alt=""
+            className="size-16 rounded-xl border border-border object-cover"
+          />
         ) : (
           <div className="flex size-16 items-center justify-center rounded-xl border border-dashed border-border text-muted">
             <ImagePlus className="size-5" />
@@ -59,7 +73,12 @@ export function ImageUpload({
           {busy ? t('upload.uploading') : value ? t('upload.replace') : t('upload.choose')}
         </Button>
         {value ? (
-          <Button variant="ghost" size="icon" aria-label={t('upload.remove')} onClick={() => onChange(null)}>
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label={t('upload.remove')}
+            onClick={() => onChange(null)}
+          >
             <X className="size-4" />
           </Button>
         ) : null}
