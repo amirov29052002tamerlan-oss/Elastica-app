@@ -16,6 +16,7 @@ import {
   Ticket,
   Users,
   UserCog,
+  Wallet,
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -24,6 +25,7 @@ import { Select } from '@/components/ui/field';
 import { Skeleton } from '@/components/ui/misc';
 import { configureStaffClient } from '@/lib/api';
 import { useT } from '@/lib/i18n';
+import { useReviewCount } from '@/lib/staff/queries';
 import { StaffSessionProvider, useStaff } from '@/lib/staff/session';
 import { cn } from '@/lib/utils';
 
@@ -65,6 +67,7 @@ const NAV: NavItem[] = [
   },
   { href: '/schedule', key: 'nav.schedule', icon: CalendarDays, show: (s) => s.isAdmin },
   { href: '/clients', key: 'nav.clients', icon: Users, show: (s) => s.isAdmin },
+  { href: '/payments', key: 'nav.payments', icon: Wallet, show: (s) => s.isAdmin },
   { href: '/catalog', key: 'nav.catalog', icon: Ticket, show: (s) => s.isAdmin },
   { href: '/directory', key: 'nav.directory', icon: Building2, show: (s) => s.isAdmin },
   { href: '/content', key: 'nav.content', icon: Newspaper, show: (s) => s.isAdmin },
@@ -88,6 +91,7 @@ function Shell({ children }: { children: ReactNode }) {
   }, [s.isTrainerOnly, path]);
 
   const items = NAV.filter((n) => n.show(s));
+  const review = useReviewCount(s.isAdmin).data?.count ?? 0;
   const active = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
   const logout = async () => {
     await authLogout({ refreshToken: 'cookie' }).catch(() => undefined); // the BFF uses the cookie
@@ -110,6 +114,14 @@ function Shell({ children }: { children: ReactNode }) {
         >
           <n.icon className="size-4 shrink-0" aria-hidden />
           {t(n.key)}
+          {n.href === '/payments' && review > 0 ? (
+            <span
+              className="ml-auto rounded-full bg-warning px-2 text-xs leading-5 text-white"
+              aria-label={`${t('payments.review')}: ${review}`}
+            >
+              {review}
+            </span>
+          ) : null}
         </Link>
       ))}
     </nav>

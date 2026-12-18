@@ -43,7 +43,11 @@ const GROUPS: Array<{ key: string; keys: SettingKey[] }> = [
       'geo_radius_m',
     ],
   },
-  { key: 'memberships', keys: ['auto_activate_days', 'order_ttl_minutes', 'payment_provider'] },
+  { key: 'memberships', keys: ['auto_activate_days'] },
+  {
+    key: 'payments',
+    keys: ['online_sale_enabled', 'order_ttl_minutes', 'kaspi_manual_url', 'trial_once_per_client'],
+  },
   {
     key: 'notifications',
     keys: [
@@ -61,8 +65,10 @@ const GROUPS: Array<{ key: string; keys: SettingKey[] }> = [
 const ENUMS: Partial<Record<SettingKey, readonly string[]>> = {
   checkin_mode: ['kiosk_qr', 'client_qr'],
   altegio_mode: ['import', 'mirror', 'off'],
-  payment_provider: ['mock', 'kaspi_manual', 'kaspi_direct', 'kaspi_integrator'],
 };
+
+/** Text settings that may be empty: stored as null. */
+const NULLABLE_TEXT = new Set<SettingKey>(['kaspi_manual_url']);
 
 const CONTACTS = ['phone', 'whatsapp', 'instagram', 'two_gis_url'] as const;
 
@@ -74,7 +80,7 @@ function toDraft(s: Settings): Draft {
     if (typeof v === 'boolean') d[k] = v;
     else if (v && typeof v === 'object')
       d[k] = Object.fromEntries(Object.entries(v).map(([a, b]) => [a, (b as string | null) ?? '']));
-    else d[k] = String(v);
+    else d[k] = v === null ? '' : String(v);
   }
   return d;
 }
@@ -93,6 +99,8 @@ function diff(draft: Draft, base: Settings): { patch: Record<string, unknown>; b
         bad.push(k);
         continue;
       }
+    } else if (NULLABLE_TEXT.has(k)) {
+      value = String(v ?? '').trim() || null;
     } else if (k === 'studio_contacts') {
       value = Object.fromEntries(
         Object.entries(v as Record<string, string>).map(([a, b]) => [a, b.trim() || null]),
@@ -250,7 +258,7 @@ export default function SettingsPage() {
                             step={typeof def === 'number' ? 'any' : undefined}
                             value={draft[k] as string}
                             onChange={(e) => set(k, e.target.value)}
-                            className="max-w-48"
+                            className={NULLABLE_TEXT.has(k) ? undefined : 'max-w-48'}
                           />
                         )
                       }

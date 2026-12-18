@@ -249,6 +249,8 @@ const membershipTypeFields = {
   freezeDaysAllowed: z.number().int().min(0).max(365),
   activation: z.enum(ACTIVATION_MODES),
   isOnlineSale: z.boolean(),
+  /** Manual Kaspi mode: Kaspi Pay link with this type's price (settings.kaspi_manual_url otherwise). */
+  kaspiPayUrl: z.string().trim().url().max(500).nullable().optional(),
   isTrial: z.boolean(),
   badge: z.enum(BADGES).nullable(),
   classTypeIds: z.array(uuidSchema).min(1),

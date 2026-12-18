@@ -25,6 +25,7 @@ import { unwrap } from '@/lib/api';
 import { fmtDate, fmtDateTime, fmtMoney, fmtPhone, fullName } from '@/lib/format';
 import { useT } from '@/lib/i18n';
 import { useMutate } from '@/lib/staff/mutate';
+import { OrderDialog } from '@/components/staff/order-dialog';
 import { qk, useClient, useClientBookings, useClientOrders } from '@/lib/staff/queries';
 import { useStaff } from '@/lib/staff/session';
 import { type MembershipAction, MembershipActionDialog, SellDialog } from './membership-dialogs';
@@ -238,6 +239,7 @@ function Orders({ id }: { id: string }) {
   const t = useT();
   const { tz } = useStaff();
   const rows = useClientOrders(id);
+  const [openId, setOpenId] = useState<string | null>(null);
   const columns: Array<Column<Order>> = [
     { header: '№', cell: (o) => <span className="font-mono text-xs">{o.number}</span> },
     { header: t('clients.when'), cell: (o) => fmtDateTime(o.paidAt ?? o.createdAt, tz) },
@@ -259,7 +261,17 @@ function Orders({ id }: { id: string }) {
   ];
   if (rows.isLoading) return <SkeletonRows />;
   if (!rows.data?.length) return <EmptyState title={t('clients.noOrders')} />;
-  return <DataTable columns={columns} data={rows.data} rowKey={(o) => o.id} />;
+  return (
+    <>
+      <DataTable
+        columns={columns}
+        data={rows.data}
+        rowKey={(o) => o.id}
+        onRowClick={(o) => setOpenId(o.id)}
+      />
+      <OrderDialog id={openId} onClose={() => setOpenId(null)} />
+    </>
+  );
 }
 
 function Notes({

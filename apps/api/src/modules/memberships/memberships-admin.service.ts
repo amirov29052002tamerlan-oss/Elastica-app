@@ -38,6 +38,7 @@ function toAdminType(t: TypeRow): AdminMembershipType {
     freezeDaysAllowed: t.freezeDaysAllowed,
     activation: t.activation,
     isOnlineSale: t.isOnlineSale,
+    kaspiPayUrl: t.kaspiPayUrl,
     isTrial: t.isTrial,
     badge: t.badge,
     classTypeIds: t.classTypes.map((c) => c.classTypeId),

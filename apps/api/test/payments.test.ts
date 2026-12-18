@@ -589,6 +589,37 @@ describe('providers and configuration', () => {
     );
   });
 
+  it('owner sets the Kaspi Pay links: in settings (nullable) and on a membership type', async () => {
+    const url = 'https://pay.kaspi.kz/pay/elastica';
+    try {
+      const set = await http()
+        .patch('/settings')
+        .set('Authorization', as('owner'))
+        .send({ kaspi_manual_url: url })
+        .expect(200);
+      expect(set.body.kaspi_manual_url).toBe(url);
+      const cleared = await http()
+        .patch('/settings')
+        .set('Authorization', as('owner'))
+        .send({ kaspi_manual_url: null })
+        .expect(200);
+      expect(cleared.body.kaspi_manual_url).toBeNull();
+    } finally {
+      await t.prisma.setting.deleteMany({ where: { key: 'kaspi_manual_url', branchId: null } });
+    }
+    const type = await http()
+      .patch(`/admin/membership-types/${w.types.p1.id}`)
+      .set('Authorization', as('owner'))
+      .send({ kaspiPayUrl: `${url}-1` })
+      .expect(200);
+    expect(type.body.kaspiPayUrl).toBe(`${url}-1`);
+    await http()
+      .patch(`/admin/membership-types/${w.types.p1.id}`)
+      .set('Authorization', as('owner'))
+      .send({ kaspiPayUrl: 'not a url' })
+      .expect(400);
+  });
+
   it('settle() is safe to call directly many times', async () => {
     const c = await client();
     const o = (await createOrder(c, w.types.p1.id).expect(201)).body;
