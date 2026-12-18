@@ -14,3 +14,14 @@ export const paginationSchema = z.object({
   limit: z.coerce.number().int().min(1).max(100).default(20),
   cursor: z.string().optional(),
 });
+
+/**
+ * Normalizes a Kazakhstan phone typed by a person (8 707 123-45-67, +7 (707) 1234567,
+ * 7071234567) to E.164 +7XXXXXXXXXX. Returns null when it is not a full number.
+ */
+export function normalizePhone(input: string): string | null {
+  let d = input.replace(/\D/g, '');
+  if (d.length === 11 && (d.startsWith('8') || d.startsWith('7'))) d = d.slice(1);
+  if (d.length !== 10) return null;
+  return `+7${d}`;
+}

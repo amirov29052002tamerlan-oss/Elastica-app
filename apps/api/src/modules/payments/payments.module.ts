@@ -1,5 +1,10 @@
 import { Module } from '@nestjs/common';
+import { SalesController } from './sales.controller.js';
+import { SalesService } from './sales.service.js';
 
-// Stage 0: empty module, filled in later stages (see CLAUDE.md, "Этапы разработки").
-@Module({})
+// Stage 4: sales at the front desk. Online payments (Kaspi) arrive in stage 5.
+@Module({
+  controllers: [SalesController],
+  providers: [SalesService],
+})
 export class PaymentsModule {}

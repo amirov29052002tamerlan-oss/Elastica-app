@@ -95,7 +95,11 @@ export class BookingsService {
         },
       );
     }
-    if (session.startsAt.getTime() > now.getTime() + s.booking_window_days * DAY) {
+    // staff may book further ahead than the app's window (a client phones about next month)
+    if (
+      input.source !== 'admin' &&
+      session.startsAt.getTime() > now.getTime() + s.booking_window_days * DAY
+    ) {
       throw new AppException(
         'BOOKING_CLOSED',
         'Booking is not open yet',

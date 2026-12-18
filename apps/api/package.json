@@ -20,6 +20,8 @@
     "openapi": "tsx scripts/export-openapi.ts"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.1193.0",
+    "@aws-sdk/s3-request-presigner": "^3.1193.0",
     "@elastica/shared": "workspace:*",
     "@nestjs/common": "^12.6.3",
     "@nestjs/core": "^12.6.3",

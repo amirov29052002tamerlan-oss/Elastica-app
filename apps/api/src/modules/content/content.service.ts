@@ -66,7 +66,7 @@ export class ContentService {
   private async latestLegal() {
     const rows = await this.prisma.legalDocument.findMany({
       where: { kind: { in: [...LEGAL_KINDS] }, publishedAt: { lte: this.clock.now() } },
-      orderBy: { publishedAt: 'desc' },
+      orderBy: [{ publishedAt: 'desc' }, { createdAt: 'desc' }],
     });
     const seen = new Set<string>();
     return rows.filter((r) => !seen.has(r.kind) && seen.add(r.kind));

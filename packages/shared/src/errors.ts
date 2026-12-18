@@ -35,6 +35,12 @@ export const ERROR_CODES = [
   // schedule
   'SCHEDULE_CONFLICT',
   'CAPACITY_BELOW_BOOKED',
+  // staff
+  'PHONE_TAKEN',
+  'LAST_OWNER',
+  'MERGE_NOT_ALLOWED',
+  'IN_USE',
+  'UPLOAD_UNAVAILABLE',
   // memberships
   'MEMBERSHIP_INVALID',
   'FREEZE_LIMIT_EXCEEDED',
