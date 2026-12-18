@@ -13,6 +13,7 @@ import {
   NotificationsService,
   sessionParams,
 } from '../notifications/notifications.service.js';
+import { sessionInclude, toSessionDto } from '../schedule/schedule.service.js';
 import { SeatEvents } from '../schedule/seat-events.js';
 import { seatsHeld, seatsTaken } from '../schedule/seats.js';
 import { SettingsService } from '../settings/settings.service.js';
@@ -130,9 +131,15 @@ export class WaitlistService implements OnModuleInit {
   async mine(userId: string) {
     const rows = await this.prisma.waitlistEntry.findMany({
       where: { userId, status: { in: ['waiting', 'offered'] } },
+      include: { session: { include: sessionInclude } },
       orderBy: { createdAt: 'asc' },
     });
-    return Promise.all(rows.map((r) => this.toDto(r)));
+    return Promise.all(
+      rows.map(async ({ session, ...r }) => ({
+        ...(await this.toDto(r)),
+        session: toSessionDto(session, 0, null),
+      })),
+    );
   }
 
   /** Hands free seats of a session to the queue. Returns how many entries were processed. */

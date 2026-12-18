@@ -244,6 +244,7 @@ describe('HTTP', () => {
       .set('Authorization', auth)
       .expect(200);
     expect(mine.body).toHaveLength(1);
+    expect(mine.body[0].session).toMatchObject({ id: s.id, free: 0 });
     await request(t.app.getHttpServer())
       .delete(`/waitlist/${joined.body.id}`)
       .set('Authorization', auth)

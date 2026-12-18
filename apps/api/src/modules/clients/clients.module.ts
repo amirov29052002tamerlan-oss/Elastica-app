@@ -1,5 +1,9 @@
 import { Module } from '@nestjs/common';
+import { ClientsController } from './clients.controller.js';
+import { ClientsService } from './clients.service.js';
 
-// Stage 0: empty module, filled in later stages (see CLAUDE.md, "Этапы разработки").
-@Module({})
+@Module({
+  controllers: [ClientsController],
+  providers: [ClientsService],
+})
 export class ClientsModule {}

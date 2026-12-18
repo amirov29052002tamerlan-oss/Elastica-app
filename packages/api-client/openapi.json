@@ -426,6 +426,29 @@
           }
         ],
         "tags": ["auth"]
+      },
+      "delete": {
+        "operationId": "clientsRemove",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional on mutating requests: a repeated request with the same key replays the first response",
+            "schema": {}
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": ["clients"]
       }
     },
     "/goals": {
@@ -456,6 +479,200 @@
           }
         },
         "tags": ["auth"]
+      }
+    },
+    "/me/stats": {
+      "get": {
+        "operationId": "clientsStats",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional on mutating requests: a repeated request with the same key replays the first response",
+            "schema": {}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VisitStats"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": ["clients"]
+      }
+    },
+    "/app-config": {
+      "get": {
+        "operationId": "contentAppConfig",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional on mutating requests: a repeated request with the same key replays the first response",
+            "schema": {}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppConfig"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["content"]
+      }
+    },
+    "/legal/{kind}": {
+      "get": {
+        "operationId": "contentLegal",
+        "parameters": [
+          {
+            "name": "kind",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "enum": ["pd_consent", "studio_rules", "privacy", "offer"],
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional on mutating requests: a repeated request with the same key replays the first response",
+            "schema": {}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LegalDocument"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["content"]
+      }
+    },
+    "/banners": {
+      "get": {
+        "operationId": "contentBanners",
+        "parameters": [
+          {
+            "name": "branchId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional on mutating requests: a repeated request with the same key replays the first response",
+            "schema": {}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Banner"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": ["content"]
+      }
+    },
+    "/class-types": {
+      "get": {
+        "operationId": "contentClassTypes",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional on mutating requests: a repeated request with the same key replays the first response",
+            "schema": {}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ClassType"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": ["content"]
+      }
+    },
+    "/trainers": {
+      "get": {
+        "operationId": "contentTrainers",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional on mutating requests: a repeated request with the same key replays the first response",
+            "schema": {}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Trainer"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": ["content"]
       }
     },
     "/membership-types": {
@@ -1477,7 +1694,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/WaitlistEntry"
+                    "$ref": "#/components/schemas/MyWaitlistEntry"
                   }
                 }
               }
@@ -2537,9 +2754,15 @@
               "imageUrl": {
                 "nullable": true,
                 "type": "string"
+              },
+              "goals": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
               }
             },
-            "required": ["id", "nameRu", "nameKk", "color", "imageUrl"],
+            "required": ["id", "nameRu", "nameKk", "color", "imageUrl", "goals"],
             "additionalProperties": false
           },
           "trainer": {
@@ -3104,6 +3327,342 @@
         },
         "required": ["token"]
       },
+      "VisitStats": {
+        "type": "object",
+        "properties": {
+          "month": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "total": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "streakWeeks": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "bestStreakWeeks": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "favorites": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "classTypeId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "nameRu": {
+                  "type": "string"
+                },
+                "nameKk": {
+                  "type": "string"
+                },
+                "color": {
+                  "type": "string"
+                },
+                "count": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": ["classTypeId", "nameRu", "nameKk", "color", "count"],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": ["month", "total", "streakWeeks", "bestStreakWeeks", "favorites"],
+        "additionalProperties": false
+      },
+      "AppConfig": {
+        "type": "object",
+        "properties": {
+          "timezone": {
+            "type": "string"
+          },
+          "bookingWindowDays": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "bookingCloseMinutes": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "freeCancelHours": {
+            "type": "number"
+          },
+          "lateCancelBurns": {
+            "type": "boolean"
+          },
+          "checkinOpenMin": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "checkinCloseMin": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "checkinMode": {
+            "type": "string",
+            "enum": ["kiosk_qr", "client_qr"]
+          },
+          "geoCheckEnabled": {
+            "type": "boolean"
+          },
+          "waitlistEnabled": {
+            "type": "boolean"
+          },
+          "paymentProvider": {
+            "type": "string"
+          },
+          "contacts": {
+            "$ref": "#/components/schemas/StudioContacts"
+          },
+          "branches": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AppBranch"
+            }
+          },
+          "legal": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "enum": ["pd_consent", "studio_rules", "privacy", "offer"]
+                },
+                "version": {
+                  "type": "string"
+                }
+              },
+              "required": ["kind", "version"],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "timezone",
+          "bookingWindowDays",
+          "bookingCloseMinutes",
+          "freeCancelHours",
+          "lateCancelBurns",
+          "checkinOpenMin",
+          "checkinCloseMin",
+          "checkinMode",
+          "geoCheckEnabled",
+          "waitlistEnabled",
+          "paymentProvider",
+          "contacts",
+          "branches",
+          "legal"
+        ],
+        "additionalProperties": false
+      },
+      "StudioContacts": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "nullable": true,
+            "type": "string"
+          },
+          "whatsapp": {
+            "nullable": true,
+            "type": "string"
+          },
+          "instagram": {
+            "nullable": true,
+            "type": "string"
+          },
+          "twoGisUrl": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": ["phone", "whatsapp", "instagram", "twoGisUrl"],
+        "additionalProperties": false
+      },
+      "AppBranch": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "address": {
+            "nullable": true,
+            "type": "string"
+          },
+          "timezone": {
+            "type": "string"
+          },
+          "lat": {
+            "nullable": true,
+            "type": "number"
+          },
+          "lng": {
+            "nullable": true,
+            "type": "number"
+          }
+        },
+        "required": ["id", "name", "address", "timezone", "lat", "lng"],
+        "additionalProperties": false
+      },
+      "LegalDocument": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["pd_consent", "studio_rules", "privacy", "offer"]
+          },
+          "version": {
+            "type": "string"
+          },
+          "bodyRu": {
+            "type": "string"
+          },
+          "bodyKk": {
+            "type": "string"
+          },
+          "publishedAt": {
+            "nullable": true,
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": ["kind", "version", "bodyRu", "bodyKk", "publishedAt"],
+        "additionalProperties": false
+      },
+      "Banner": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "titleRu": {
+            "type": "string"
+          },
+          "titleKk": {
+            "type": "string"
+          },
+          "imageUrl": {
+            "type": "string"
+          },
+          "link": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": ["id", "titleRu", "titleKk", "imageUrl", "link"],
+        "additionalProperties": false
+      },
+      "ClassType": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "nameRu": {
+            "type": "string"
+          },
+          "nameKk": {
+            "type": "string"
+          },
+          "descriptionRu": {
+            "nullable": true,
+            "type": "string"
+          },
+          "descriptionKk": {
+            "nullable": true,
+            "type": "string"
+          },
+          "color": {
+            "type": "string"
+          },
+          "imageUrl": {
+            "nullable": true,
+            "type": "string"
+          },
+          "level": {
+            "nullable": true,
+            "type": "string"
+          },
+          "goals": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "nameRu",
+          "nameKk",
+          "descriptionRu",
+          "descriptionKk",
+          "color",
+          "imageUrl",
+          "level",
+          "goals"
+        ],
+        "additionalProperties": false
+      },
+      "Trainer": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "firstName": {
+            "nullable": true,
+            "type": "string"
+          },
+          "lastName": {
+            "nullable": true,
+            "type": "string"
+          },
+          "photoUrl": {
+            "nullable": true,
+            "type": "string"
+          },
+          "bioRu": {
+            "nullable": true,
+            "type": "string"
+          },
+          "bioKk": {
+            "nullable": true,
+            "type": "string"
+          },
+          "classTypeIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        },
+        "required": ["id", "firstName", "lastName", "photoUrl", "bioRu", "bioKk", "classTypeIds"],
+        "additionalProperties": false
+      },
       "MembershipType": {
         "type": "object",
         "properties": {
@@ -3546,6 +4105,12 @@
                 "nullable": true,
                 "type": "string"
               },
+              "goals": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
               "descriptionRu": {
                 "nullable": true,
                 "type": "string"
@@ -3569,6 +4134,7 @@
               "nameKk",
               "color",
               "imageUrl",
+              "goals",
               "descriptionRu",
               "descriptionKk",
               "whatToBringRu",
@@ -4075,6 +4641,39 @@
             "minimum": 1,
             "maximum": 9007199254740991
           },
+          "studio_contacts": {
+            "default": {
+              "phone": null,
+              "whatsapp": null,
+              "instagram": null,
+              "two_gis_url": null
+            },
+            "type": "object",
+            "properties": {
+              "phone": {
+                "default": null,
+                "nullable": true,
+                "type": "string"
+              },
+              "whatsapp": {
+                "default": null,
+                "nullable": true,
+                "type": "string"
+              },
+              "instagram": {
+                "default": null,
+                "nullable": true,
+                "type": "string"
+              },
+              "two_gis_url": {
+                "default": null,
+                "nullable": true,
+                "type": "string"
+              }
+            },
+            "required": ["phone", "whatsapp", "instagram", "two_gis_url"],
+            "additionalProperties": false
+          },
           "altegio_mode": {
             "default": "off",
             "type": "string",
@@ -4117,6 +4716,7 @@
           "otp_max_attempts",
           "otp_resend_sec",
           "otp_max_per_hour",
+          "studio_contacts",
           "altegio_mode",
           "payment_provider"
         ],
@@ -4289,6 +4889,37 @@
             "minimum": 1,
             "maximum": 9007199254740991
           },
+          "studio_contacts": {
+            "default": {
+              "phone": null,
+              "whatsapp": null,
+              "instagram": null,
+              "two_gis_url": null
+            },
+            "type": "object",
+            "properties": {
+              "phone": {
+                "default": null,
+                "nullable": true,
+                "type": "string"
+              },
+              "whatsapp": {
+                "default": null,
+                "nullable": true,
+                "type": "string"
+              },
+              "instagram": {
+                "default": null,
+                "nullable": true,
+                "type": "string"
+              },
+              "two_gis_url": {
+                "default": null,
+                "nullable": true,
+                "type": "string"
+              }
+            }
+          },
           "altegio_mode": {
             "default": "off",
             "type": "string",
@@ -4333,6 +4964,51 @@
           }
         },
         "required": ["id", "sessionId", "status", "position", "offeredUntil", "createdAt"],
+        "additionalProperties": false
+      },
+      "MyWaitlistEntry": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sessionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["waiting", "offered", "accepted", "expired", "cancelled"]
+          },
+          "position": {
+            "nullable": true,
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "offeredUntil": {
+            "nullable": true,
+            "type": "string",
+            "format": "date-time"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "session": {
+            "$ref": "#/components/schemas/Session"
+          }
+        },
+        "required": [
+          "id",
+          "sessionId",
+          "status",
+          "position",
+          "offeredUntil",
+          "createdAt",
+          "session"
+        ],
         "additionalProperties": false
       }
     }

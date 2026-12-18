@@ -62,6 +62,18 @@ describe('apiFetch', () => {
     expect(keys[0]).toBe(keys[1]);
   });
 
+  it('never refreshes for auth endpoints (a failing refresh must not wait for itself)', async () => {
+    const onUnauthorized = vi.fn(async () => true);
+    configureApiClient({
+      baseUrl: '',
+      fetch: async () => json(401, { code: 'UNAUTHORIZED', message: 'x' }),
+      onUnauthorized,
+    });
+    const err = await apiFetch('/auth/refresh', { method: 'POST' }).catch((e: unknown) => e);
+    expect(err).toMatchObject({ status: 401, code: 'UNAUTHORIZED' });
+    expect(onUnauthorized).not.toHaveBeenCalled();
+  });
+
   it('throws ApiRequestError with the API error code', async () => {
     configureApiClient({
       baseUrl: '',

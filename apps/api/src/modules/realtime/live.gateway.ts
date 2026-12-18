@@ -1,4 +1,4 @@
-import { Inject, Logger } from '@nestjs/common';
+import { Inject, Logger, type OnModuleDestroy } from '@nestjs/common';
 import {
   ConnectedSocket,
   MessageBody,
@@ -31,7 +31,10 @@ const dayRoom = (branchId: string, date: string) => `d:${branchId}:${date}`;
  * branch day) and gets `seats` events; each `watch` replaces the previous one.
  */
 @WebSocketGateway({ namespace: WS_NAMESPACES.live })
-export class LiveGateway implements OnGatewayInit {
+export class LiveGateway implements OnGatewayInit, OnModuleDestroy {
+  /** Set on shutdown: a push still in flight must not hit the closed Redis adapter. */
+  private closing = false;
+
   private readonly logger = new Logger(LiveGateway.name);
   @WebSocketServer() private ns!: Namespace;
 
@@ -51,10 +54,15 @@ export class LiveGateway implements OnGatewayInit {
     });
   }
 
+  onModuleDestroy() {
+    this.closing = true;
+  }
+
   async publish(sessionId: string) {
     const [c] = await seatCounts(this.prisma, [sessionId], this.clock.now());
     if (!c) return;
     const s = await this.settings.get(c.branchId);
+    if (this.closing) return;
     const event: SeatsEvent = {
       sessionId: c.sessionId,
       capacity: c.capacity,

@@ -3,8 +3,8 @@ import { type ApiErrorBody, ApiRequestError } from './errors';
 export interface ApiClientConfig {
   /** e.g. https://api.elastica.kz */
   baseUrl: string;
-  /** Current access token, or null when signed out. */
-  getAccessToken?: () => string | null | Promise<string | null>;
+  /** Current access token, or null when signed out. `url` is the path being called. */
+  getAccessToken?: (url: string) => string | null | Promise<string | null>;
   /** Called on 401: refresh the tokens and return true to retry once. */
   onUnauthorized?: () => Promise<boolean>;
   /** Idempotency-Key for a mutating request; default: a random UUID per call. */
@@ -47,14 +47,21 @@ export async function apiFetch<T>(url: string, init: RequestInit = {}): Promise<
   }
 
   const send = async () => {
-    const token = await config.getAccessToken?.();
+    const token = await config.getAccessToken?.(url);
     if (token) headers.set('Authorization', `Bearer ${token}`);
     else headers.delete('Authorization');
     return doFetch(`${config.baseUrl}${url}`, { ...init, method, headers });
   };
 
   let res = await send();
-  if (res.status === 401 && config.onUnauthorized && (await config.onUnauthorized())) {
+  // auth endpoints never retry: a failing refresh must not wait for another refresh
+  const isAuthCall = url.startsWith('/auth/');
+  if (
+    res.status === 401 &&
+    !isAuthCall &&
+    config.onUnauthorized &&
+    (await config.onUnauthorized())
+  ) {
     res = await send();
   }
   const text = res.status === 204 ? '' : await res.text();
