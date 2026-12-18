@@ -21,6 +21,10 @@ import {
   membershipsHistory,
   membershipsMine,
   membershipsUnfreeze,
+  ordersCancel,
+  ordersCreate,
+  ordersGet,
+  ordersMine,
   scheduleDetail,
   scheduleList,
   waitlistAccept,
@@ -29,6 +33,9 @@ import {
   waitlistMine,
 } from '@elastica/api-client';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useEffect } from 'react';
+import { AppState } from 'react-native';
+import { POLL_MS, shouldPoll } from '../lib/order';
 import { auth, useAuth } from './auth';
 
 // TanStack Query hooks over the generated client functions. Keys are grouped so a mutation
@@ -50,6 +57,8 @@ export const qk = {
   history: (id: string) => ['me', 'memberships', id, 'history'] as const,
   catalog: ['membership-types'] as const,
   stats: ['me', 'stats'] as const,
+  orders: ['me', 'orders'] as const,
+  order: (id: string) => ['me', 'orders', id] as const,
   legal: (kind: LegalKind) => ['legal', kind] as const,
 };
 
@@ -268,5 +277,65 @@ export function useDeleteAccount() {
       await auth.clear();
       qc.clear();
     },
+  });
+}
+
+// ---------- payments ----------
+
+export const useMyOrders = () =>
+  useQuery({
+    queryKey: qk.orders,
+    queryFn: async () => (await ordersMine()).data,
+    enabled: signedIn(),
+  });
+
+/**
+ * One order, polled every 3 s while it waits for payment and refetched when the client comes
+ * back from Kaspi (AppState «active»).
+ */
+export function useOrder(id: string | undefined) {
+  const qc = useQueryClient();
+  const query = useQuery({
+    queryKey: qk.order(id ?? ''),
+    queryFn: async () => (await ordersGet(id!)).data,
+    enabled: !!id && signedIn(),
+    staleTime: 0,
+    refetchInterval: (q) => (shouldPoll(q.state.data) ? POLL_MS : false),
+  });
+  const { refetch } = query;
+  useEffect(() => {
+    if (!id) return;
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state === 'active') void refetch();
+    });
+    return () => sub.remove();
+  }, [id, refetch]);
+  const status = query.data?.status;
+  useEffect(() => {
+    // paid or refunded: balances and history changed
+    if (status === 'paid' || status === 'refunded')
+      void qc.invalidateQueries({ queryKey: ['me'], refetchType: 'all' });
+  }, [status, qc]);
+  return query;
+}
+
+/** «Оплатить в Kaspi»: one Idempotency-Key per checkout, so a retry returns the same order. */
+export function useCreateOrder(idempotencyKey: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (typeId: string) =>
+      (await ordersCreate({ typeId }, { headers: { 'Idempotency-Key': idempotencyKey } })).data,
+    onSuccess: (o) => {
+      qc.setQueryData(qk.order(o.id), o);
+      void qc.invalidateQueries({ queryKey: qk.orders, exact: true });
+    },
+  });
+}
+
+export function useCancelOrder() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (id: string) => (await ordersCancel(id)).data,
+    onSuccess: (o) => qc.setQueryData(qk.order(o.id), o),
   });
 }

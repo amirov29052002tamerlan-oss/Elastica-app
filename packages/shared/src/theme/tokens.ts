@@ -31,6 +31,12 @@ export const palette = {
   },
 } as const;
 
+/**
+ * Partner colors that stay the same in both themes. Kaspi red for the «Оплатить в Kaspi» button
+ * (CLAUDE.md, «Оплата»); the Kaspi logo waits for their partner brand book.
+ */
+export const partnerColors = { kaspi: '#F14635', kaspiText: '#FFFFFF' } as const;
+
 export type ColorScheme = keyof typeof palette;
 export type ColorToken = keyof (typeof palette)['light'];
 

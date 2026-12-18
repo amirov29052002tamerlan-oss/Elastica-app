@@ -17,6 +17,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { APP_VERSION } from '../src/config';
 import { setupApi } from '../src/data/api';
 import { auth, useAuth } from '../src/data/auth';
+import { hydratePendingOrder } from '../src/data/pending-order';
 import { listenToNotificationTaps } from '../src/data/push';
 import { AsyncStorage } from '../src/data/storage';
 import { setLocale } from '../src/i18n';
@@ -63,6 +64,7 @@ export default function RootLayout() {
 
   useEffect(() => {
     void auth.hydrate();
+    void hydratePendingOrder();
     return listenToNotificationTaps();
   }, []);
   useEffect(() => {

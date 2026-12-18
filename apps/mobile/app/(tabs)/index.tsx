@@ -7,6 +7,7 @@ import { useAuth } from '../../src/data/auth';
 import { useAppConfig, useBanners, useMyBookings, useMyMemberships } from '../../src/data/queries';
 import { useCancelFlow } from '../../src/features/CancelBooking';
 import { MembershipCard } from '../../src/features/MembershipCard';
+import { PendingOrderCard } from '../../src/features/PendingOrderCard';
 import { useWhen } from '../../src/features/useDayLabel';
 import { checkinWindow, nextBooking } from '../../src/lib/booking';
 import { useLoc, useLocale, useNow, useTz } from '../../src/lib/hooks';
@@ -124,7 +125,8 @@ export default function HomeScreen() {
         </T>
       ) : null}
 
-      {/* membership */}
+      {/* membership; an order still being paid in Kaspi comes first */}
+      <PendingOrderCard />
       {memberships.isPending && !memberships.data ? (
         <SkeletonCard />
       ) : main ? (
