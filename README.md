@@ -41,14 +41,18 @@ pnpm dev                        # api :3000, admin :3001, Expo dev server
 To run api and admin in containers as well: `docker compose --profile app up -d --build`,
 and set `API_UPSTREAM=api:3000`, `ADMIN_UPSTREAM=admin:3001` in `.env` so Caddy proxies to them.
 
-### Demo data
+### Seed data
 
-The seed creates 1 branch, 2 rooms, 2 trainers, 4 class types, 6 membership types, a schedule
-from 7 days ago to 14 days ahead, and 20 clients (14 with passes in different states, bookings,
-check-ins and a full class with a waitlist). Staff phones: owner `+77000000001`, admin `+77000000002`,
-trainers `+77000000011`, `+77000000012`; clients `+77010000001`…`+77010000020`.
-Kiosk: a paired device with token `demo-kiosk-token-change-me`, and a second one waiting for
-pairing code `000000` (valid for 7 days after the seed). The seed refuses to run with `NODE_ENV=production`.
+The seed loads the studio's real branches, trainers, class types and weekly schedule (sent by the
+studio on 2026-12-18, `apps/api/prisma/seed/data.ts`): 2 branches (Nazhimedenova, Baitursynova 49/1)
+with one hall each, 11 trainers, 10 class types, a schedule from 7 days ago to 14 days ahead.
+Membership types, prices, staff and clients are still demo data: 6 membership types and 20 clients
+(14 with passes in different states, bookings, check-ins and a full class with a waitlist).
+Staff phones: owner `+77000000001`, admin `+77000000002`; trainers `+77000000011`…`+77000000021`
+(placeholders); clients `+77010000001`…`+77010000020`.
+Kiosk: a paired device in each branch with tokens `demo-kiosk-token-change-me` (Nazhimedenova) and
+`demo-kiosk-token-2-change-me` (Baitursynova), and a third one waiting for pairing code `000000`
+(valid for 7 days after the seed). The seed refuses to run with `NODE_ENV=production`.
 
 ### Kiosk and QR check-in (stage 2)
 
