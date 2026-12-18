@@ -15,6 +15,8 @@ export const NOTIFICATION_TYPES = [
   'visits_left_low',
   'membership_expiring',
   'booking_no_show',
+  'payment_paid',
+  'payment_refunded',
 ] as const;
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
 

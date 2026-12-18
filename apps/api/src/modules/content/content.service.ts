@@ -10,6 +10,7 @@ import {
 } from '@elastica/shared';
 import type { z } from 'zod';
 import { Clock } from '../../common/clock.js';
+import { ENV, type Env } from '../../config/env.js';
 import { AppException } from '../../common/errors/app-exception.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import { SettingsService } from '../settings/settings.service.js';
@@ -24,6 +25,7 @@ export class ContentService {
     @Inject(PrismaService) private readonly prisma: PrismaService,
     @Inject(SettingsService) private readonly settings: SettingsService,
     @Inject(Clock) private readonly clock: Clock,
+    @Inject(ENV) private readonly env: Env,
   ) {}
 
   async appConfig(): Promise<AppConfig> {
@@ -43,7 +45,9 @@ export class ContentService {
       checkinMode: s.checkin_mode,
       geoCheckEnabled: s.geo_check_enabled,
       waitlistEnabled: s.waitlist_enabled,
-      paymentProvider: s.payment_provider,
+      paymentProvider: this.env.PAYMENT_PROVIDER,
+      onlineSaleEnabled: s.online_sale_enabled,
+      paymentManual: this.env.PAYMENT_PROVIDER === 'kaspi_manual',
       contacts: {
         phone: s.studio_contacts.phone,
         whatsapp: s.studio_contacts.whatsapp,

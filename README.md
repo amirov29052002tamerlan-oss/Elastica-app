@@ -69,6 +69,28 @@ Kiosk: a paired device in each branch with tokens `demo-kiosk-token-change-me` (
 Realtime (socket.io, path `/ws`): `/live` seat counters (public), `/kiosk` (device token),
 `/staff` roster updates (access token). See `packages/shared/src/schemas/checkins.ts`.
 
+### Payments through Kaspi.kz (stage 5)
+
+`PAYMENT_PROVIDER` in `.env` picks how the app takes money (`apps/api/src/modules/payments`):
+
+- `mock` (development): «Оплатить в Kaspi» opens `/payments/mock/:orderId` on the API with
+  «Оплатить / Отклонить»; the button sends a webhook signed with `MOCK_PAYMENT_SECRET`. Refused with
+  `NODE_ENV=production` unless `PAYMENT_ALLOW_MOCK_IN_PRODUCTION=true` (local docker stack only).
+  `PUBLIC_API_URL` must be reachable from the phone.
+- `kaspi_manual` (start without an integration): the client pays by a Kaspi Pay link (per membership
+  type in the catalog, else `kaspi_manual_url` in the settings) with the order number in the comment;
+  an administrator finds the payment and presses «Оплачено» in «Оплаты».
+- `kaspi_direct`, `kaspi_integrator`: stubs with TODO until Kaspi or the integrator hands over their
+  API docs; the API refuses to start with them. Do not guess the link or webhook format.
+
+Flow: `POST /orders` (price from the catalog only, 15 minutes, one open order per type) → the app
+opens `paymentUrl` and polls `GET /orders/:id` → `POST /payments/webhook/:provider` stores every event
+in `payment_events`, then marks the order paid and issues the membership in one transaction (a
+repeated webhook changes nothing; a late or wrong-amount payment is flagged «Проверить»). Refunds:
+`POST /admin/orders/:id/refund`, owner only; the membership is closed with `refund` in the ledger.
+
+E2E on the web build of the app: `node apps/mobile/e2e/buy-membership.mjs --api-log /tmp/api.log`.
+
 ### Object storage
 
 Production stores trainer photos and banners in the hosting provider's S3 in Kazakhstan.

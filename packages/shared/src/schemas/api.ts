@@ -464,6 +464,10 @@ export const appConfigSchema = z
     geoCheckEnabled: z.boolean(),
     waitlistEnabled: z.boolean(),
     paymentProvider: z.string(),
+    /** Buying in the app is on; off = «contact the studio». */
+    onlineSaleEnabled: z.boolean(),
+    /** Manual Kaspi mode: the studio confirms each payment by hand. */
+    paymentManual: z.boolean(),
     contacts: studioContactsSchema,
     branches: z.array(appBranchSchema),
     /** Current published version of each legal text; consent stores the version. */

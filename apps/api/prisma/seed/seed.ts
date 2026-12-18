@@ -7,7 +7,7 @@ import {
   zonedTimeToUtc,
   type LedgerOp,
 } from '@elastica/shared';
-import type { PrismaClient } from '../../src/generated/prisma/client.js';
+import { Prisma, type PrismaClient } from '../../src/generated/prisma/client.js';
 import { encryptSecret, sha256 } from '../../src/common/crypto.js';
 import {
   BRANCHES,
@@ -128,7 +128,7 @@ export async function seed(
         instagram: 'elastica.studio',
         two_gis_url: 'https://2gis.kz/almaty',
       },
-    }).map(([key, value]) => ({ key, value })),
+    }).map(([key, value]) => ({ key, value: value ?? Prisma.JsonNull })),
   });
   for (const [key, token] of [
     [BRANCHES[0].key, DEMO_KIOSK_TOKEN],

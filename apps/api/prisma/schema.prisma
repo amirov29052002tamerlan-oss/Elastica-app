@@ -479,6 +479,8 @@ model MembershipType {
   freezeDaysAllowed Int            @default(0) @map("freeze_days_allowed")
   activation        ActivationMode @default(on_purchase)
   isOnlineSale      Boolean        @default(true) @map("is_online_sale")
+  // manual Kaspi mode: Kaspi Pay link with this price; settings.kaspi_manual_url otherwise
+  kaspiPayUrl       String?        @map("kaspi_pay_url")
   isTrial           Boolean        @default(false) @map("is_trial")
   badge             String? // "best_value" | "hit"
   sort              Int            @default(0)
@@ -574,6 +576,14 @@ model Order {
   expiresAt         DateTime            @map("expires_at") @db.Timestamptz
   paidAt            DateTime?           @map("paid_at") @db.Timestamptz
   paidLate          Boolean             @default(false) @map("paid_late") // paid after expiry -> review
+  // set when a person must look at the order: paid_late, amount_mismatch, provider_error
+  needsReview       Boolean             @default(false) @map("needs_review")
+  reviewReason      String?             @map("review_reason")
+  cancelReason      String?             @map("cancel_reason") // e.g. cancelled_by_client
+  confirmedById     String?             @map("confirmed_by_id") @db.Uuid // staff who confirmed a manual payment
+  refundedAmountKzt Int?                @map("refunded_amount_kzt")
+  refundedAt        DateTime?           @map("refunded_at") @db.Timestamptz
+  refundedById      String?             @map("refunded_by_id") @db.Uuid
   soldById          String?             @map("sold_by_id") @db.Uuid // staff for in-studio sale
   idempotencyKey    String?             @unique @map("idempotency_key")
   createdAt         DateTime            @default(now()) @map("created_at") @db.Timestamptz
@@ -587,6 +597,7 @@ model Order {
   @@unique([provider, providerPaymentId])
   @@index([userId, createdAt])
   @@index([status, expiresAt])
+  @@index([needsReview])
   @@map("orders")
 }
 
@@ -596,6 +607,7 @@ model PaymentEvent {
   provider    PaymentProviderKind
   rawPayload  Json                @map("raw_payload")
   signatureOk Boolean             @map("signature_ok")
+  result      String? // what the server did: paid, duplicate, bad_signature, amount_mismatch…
   receivedAt  DateTime            @default(now()) @map("received_at") @db.Timestamptz
   createdAt   DateTime            @default(now()) @map("created_at") @db.Timestamptz
   updatedAt   DateTime            @updatedAt @map("updated_at") @db.Timestamptz

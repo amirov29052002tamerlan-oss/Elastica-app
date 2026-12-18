@@ -4443,6 +4443,489 @@
         ],
         "tags": ["admin-sales"]
       }
+    },
+    "/orders": {
+      "post": {
+        "operationId": "ordersCreate",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional on mutating requests: a repeated request with the same key replays the first response",
+            "schema": {}
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateOrder"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClientOrder"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": ["orders"]
+      }
+    },
+    "/me/orders": {
+      "get": {
+        "operationId": "ordersMine",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional on mutating requests: a repeated request with the same key replays the first response",
+            "schema": {}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ClientOrder"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": ["orders"]
+      }
+    },
+    "/orders/{id}": {
+      "get": {
+        "operationId": "ordersGet",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional on mutating requests: a repeated request with the same key replays the first response",
+            "schema": {}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClientOrder"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": ["orders"]
+      }
+    },
+    "/orders/{id}/cancel": {
+      "post": {
+        "operationId": "ordersCancel",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional on mutating requests: a repeated request with the same key replays the first response",
+            "schema": {}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClientOrder"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": ["orders"]
+      }
+    },
+    "/admin/orders": {
+      "get": {
+        "operationId": "paymentsAdminList",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": 1,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": 25,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": ["pending", "paid", "expired", "failed", "refunded"]
+            }
+          },
+          {
+            "name": "provider",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "mock",
+                "kaspi_direct",
+                "kaspi_integrator",
+                "kaspi_manual",
+                "kaspi_qr_pos",
+                "cash",
+                "card_pos"
+              ]
+            }
+          },
+          {
+            "name": "needsReview",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": ["true", "false"]
+            }
+          },
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "maxLength": 80
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional on mutating requests: a repeated request with the same key replays the first response",
+            "schema": {}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminOrdersPage"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": ["admin-payments"]
+      }
+    },
+    "/admin/orders/review-count": {
+      "get": {
+        "operationId": "paymentsAdminReviewCount",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional on mutating requests: a repeated request with the same key replays the first response",
+            "schema": {}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrdersReviewCount"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": ["admin-payments"]
+      }
+    },
+    "/admin/orders/{id}": {
+      "get": {
+        "operationId": "paymentsAdminDetail",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional on mutating requests: a repeated request with the same key replays the first response",
+            "schema": {}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminOrderDetail"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": ["admin-payments"]
+      }
+    },
+    "/admin/orders/{id}/confirm": {
+      "post": {
+        "operationId": "paymentsAdminConfirm",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional on mutating requests: a repeated request with the same key replays the first response",
+            "schema": {}
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmOrder"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminOrderDetail"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": ["admin-payments"]
+      }
+    },
+    "/admin/orders/{id}/resolve-review": {
+      "post": {
+        "operationId": "paymentsAdminResolveReview",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional on mutating requests: a repeated request with the same key replays the first response",
+            "schema": {}
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmOrder"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminOrderDetail"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": ["admin-payments"]
+      }
+    },
+    "/admin/orders/{id}/refund": {
+      "post": {
+        "operationId": "paymentsAdminRefund",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional on mutating requests: a repeated request with the same key replays the first response",
+            "schema": {}
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefundOrder"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefundResult"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": ["admin-payments"]
+      }
     }
   },
   "info": {
@@ -6336,6 +6819,12 @@
           "paymentProvider": {
             "type": "string"
           },
+          "onlineSaleEnabled": {
+            "type": "boolean"
+          },
+          "paymentManual": {
+            "type": "boolean"
+          },
           "contacts": {
             "$ref": "#/components/schemas/StudioContacts"
           },
@@ -6375,6 +6864,8 @@
           "geoCheckEnabled",
           "waitlistEnabled",
           "paymentProvider",
+          "onlineSaleEnabled",
+          "paymentManual",
           "contacts",
           "branches",
           "legal"
@@ -6682,6 +7173,12 @@
           "isOnlineSale": {
             "type": "boolean"
           },
+          "kaspiPayUrl": {
+            "nullable": true,
+            "type": "string",
+            "maxLength": 500,
+            "format": "uri"
+          },
           "isTrial": {
             "type": "boolean"
           },
@@ -6803,6 +7300,12 @@
           "isOnlineSale": {
             "type": "boolean"
           },
+          "kaspiPayUrl": {
+            "nullable": true,
+            "type": "string",
+            "maxLength": 500,
+            "format": "uri"
+          },
           "isTrial": {
             "type": "boolean"
           },
@@ -6900,6 +7403,12 @@
           },
           "isOnlineSale": {
             "type": "boolean"
+          },
+          "kaspiPayUrl": {
+            "nullable": true,
+            "type": "string",
+            "maxLength": 500,
+            "format": "uri"
           },
           "isTrial": {
             "type": "boolean"
@@ -7205,6 +7714,489 @@
           }
         },
         "required": ["token", "platform"]
+      },
+      "CreateOrder": {
+        "type": "object",
+        "properties": {
+          "typeId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": ["typeId"],
+        "additionalProperties": false
+      },
+      "ClientOrder": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "number": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["pending", "paid", "expired", "failed", "refunded"]
+          },
+          "amountKzt": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "typeId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "typeNameRu": {
+            "type": "string"
+          },
+          "typeNameKk": {
+            "type": "string"
+          },
+          "provider": {
+            "type": "string",
+            "enum": [
+              "mock",
+              "kaspi_direct",
+              "kaspi_integrator",
+              "kaspi_manual",
+              "kaspi_qr_pos",
+              "cash",
+              "card_pos"
+            ]
+          },
+          "paymentUrl": {
+            "nullable": true,
+            "type": "string"
+          },
+          "manual": {
+            "type": "boolean"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "paidAt": {
+            "nullable": true,
+            "type": "string",
+            "format": "date-time"
+          },
+          "refundedAmountKzt": {
+            "nullable": true,
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "membership": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Membership"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "number",
+          "status",
+          "amountKzt",
+          "typeId",
+          "typeNameRu",
+          "typeNameKk",
+          "provider",
+          "paymentUrl",
+          "manual",
+          "expiresAt",
+          "paidAt",
+          "refundedAmountKzt",
+          "createdAt",
+          "membership"
+        ],
+        "additionalProperties": false
+      },
+      "AdminOrdersPage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminOrder"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": ["items", "total"],
+        "additionalProperties": false
+      },
+      "AdminOrder": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "number": {
+            "type": "string"
+          },
+          "membershipTypeName": {
+            "type": "string"
+          },
+          "amountKzt": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "status": {
+            "type": "string",
+            "enum": ["pending", "paid", "expired", "failed", "refunded"]
+          },
+          "provider": {
+            "type": "string",
+            "enum": [
+              "mock",
+              "kaspi_direct",
+              "kaspi_integrator",
+              "kaspi_manual",
+              "kaspi_qr_pos",
+              "cash",
+              "card_pos"
+            ]
+          },
+          "paidAt": {
+            "nullable": true,
+            "type": "string",
+            "format": "date-time"
+          },
+          "soldByName": {
+            "nullable": true,
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "userId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "clientName": {
+            "type": "string"
+          },
+          "clientPhone": {
+            "type": "string"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "paidLate": {
+            "type": "boolean"
+          },
+          "needsReview": {
+            "type": "boolean"
+          },
+          "reviewReason": {
+            "nullable": true,
+            "type": "string",
+            "enum": ["paid_late", "amount_mismatch", "provider_error"]
+          },
+          "cancelReason": {
+            "nullable": true,
+            "type": "string"
+          },
+          "refundedAmountKzt": {
+            "nullable": true,
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "refundedAt": {
+            "nullable": true,
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "number",
+          "membershipTypeName",
+          "amountKzt",
+          "status",
+          "provider",
+          "paidAt",
+          "soldByName",
+          "createdAt",
+          "userId",
+          "clientName",
+          "clientPhone",
+          "expiresAt",
+          "paidLate",
+          "needsReview",
+          "reviewReason",
+          "cancelReason",
+          "refundedAmountKzt",
+          "refundedAt"
+        ],
+        "additionalProperties": false
+      },
+      "OrdersReviewCount": {
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": ["count"],
+        "additionalProperties": false
+      },
+      "AdminOrderDetail": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "number": {
+            "type": "string"
+          },
+          "membershipTypeName": {
+            "type": "string"
+          },
+          "amountKzt": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "status": {
+            "type": "string",
+            "enum": ["pending", "paid", "expired", "failed", "refunded"]
+          },
+          "provider": {
+            "type": "string",
+            "enum": [
+              "mock",
+              "kaspi_direct",
+              "kaspi_integrator",
+              "kaspi_manual",
+              "kaspi_qr_pos",
+              "cash",
+              "card_pos"
+            ]
+          },
+          "paidAt": {
+            "nullable": true,
+            "type": "string",
+            "format": "date-time"
+          },
+          "soldByName": {
+            "nullable": true,
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "userId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "clientName": {
+            "type": "string"
+          },
+          "clientPhone": {
+            "type": "string"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "paidLate": {
+            "type": "boolean"
+          },
+          "needsReview": {
+            "type": "boolean"
+          },
+          "reviewReason": {
+            "nullable": true,
+            "type": "string",
+            "enum": ["paid_late", "amount_mismatch", "provider_error"]
+          },
+          "cancelReason": {
+            "nullable": true,
+            "type": "string"
+          },
+          "refundedAmountKzt": {
+            "nullable": true,
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "refundedAt": {
+            "nullable": true,
+            "type": "string",
+            "format": "date-time"
+          },
+          "paymentUrl": {
+            "nullable": true,
+            "type": "string"
+          },
+          "providerPaymentId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "membership": {
+            "nullable": true,
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "status": {
+                "type": "string"
+              },
+              "visitsTotal": {
+                "nullable": true,
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "visitsLeft": {
+                "nullable": true,
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": ["id", "status", "visitsTotal", "visitsLeft"],
+            "additionalProperties": false
+          },
+          "events": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PaymentEvent"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "number",
+          "membershipTypeName",
+          "amountKzt",
+          "status",
+          "provider",
+          "paidAt",
+          "soldByName",
+          "createdAt",
+          "userId",
+          "clientName",
+          "clientPhone",
+          "expiresAt",
+          "paidLate",
+          "needsReview",
+          "reviewReason",
+          "cancelReason",
+          "refundedAmountKzt",
+          "refundedAt",
+          "paymentUrl",
+          "providerPaymentId",
+          "membership",
+          "events"
+        ],
+        "additionalProperties": false
+      },
+      "PaymentEvent": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "provider": {
+            "type": "string",
+            "enum": [
+              "mock",
+              "kaspi_direct",
+              "kaspi_integrator",
+              "kaspi_manual",
+              "kaspi_qr_pos",
+              "cash",
+              "card_pos"
+            ]
+          },
+          "receivedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "signatureOk": {
+            "type": "boolean"
+          },
+          "result": {
+            "nullable": true,
+            "type": "string"
+          },
+          "rawPayload": {}
+        },
+        "required": ["id", "provider", "receivedAt", "signatureOk", "result", "rawPayload"],
+        "additionalProperties": false
+      },
+      "ConfirmOrder": {
+        "type": "object",
+        "properties": {
+          "comment": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 500
+          }
+        },
+        "required": ["comment"]
+      },
+      "RefundOrder": {
+        "type": "object",
+        "properties": {
+          "amountKzt": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "comment": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 500
+          }
+        },
+        "required": ["comment"]
+      },
+      "RefundResult": {
+        "type": "object",
+        "properties": {
+          "order": {
+            "$ref": "#/components/schemas/AdminOrder"
+          },
+          "manualRefund": {
+            "type": "boolean"
+          },
+          "cancelledBookings": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": ["order", "manualRefund", "cancelledBookings"],
+        "additionalProperties": false
       },
       "StudioSale": {
         "type": "object",
@@ -8183,10 +9175,19 @@
             "type": "string",
             "enum": ["import", "mirror", "off"]
           },
-          "payment_provider": {
-            "default": "mock",
+          "online_sale_enabled": {
+            "default": true,
+            "type": "boolean"
+          },
+          "kaspi_manual_url": {
+            "default": null,
+            "nullable": true,
             "type": "string",
-            "enum": ["mock", "kaspi_manual", "kaspi_direct", "kaspi_integrator"]
+            "format": "uri"
+          },
+          "trial_once_per_client": {
+            "default": true,
+            "type": "boolean"
           }
         },
         "required": [
@@ -8222,7 +9223,9 @@
           "otp_max_per_hour",
           "studio_contacts",
           "altegio_mode",
-          "payment_provider"
+          "online_sale_enabled",
+          "kaspi_manual_url",
+          "trial_once_per_client"
         ],
         "additionalProperties": false
       },
@@ -8429,10 +9432,19 @@
             "type": "string",
             "enum": ["import", "mirror", "off"]
           },
-          "payment_provider": {
-            "default": "mock",
+          "online_sale_enabled": {
+            "default": true,
+            "type": "boolean"
+          },
+          "kaspi_manual_url": {
+            "default": null,
+            "nullable": true,
             "type": "string",
-            "enum": ["mock", "kaspi_manual", "kaspi_direct", "kaspi_integrator"]
+            "format": "uri"
+          },
+          "trial_once_per_client": {
+            "default": true,
+            "type": "boolean"
           }
         }
       },

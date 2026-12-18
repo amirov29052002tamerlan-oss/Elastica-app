@@ -98,7 +98,11 @@ export default function ProfileScreen() {
           title={t('profile.notifications')}
           onPress={() => router.push('/profile/notifications')}
         />
-        <ListRow title={t('profile.payments')} hint={t('profile.paymentsSoon')} />
+        <ListRow
+          testID="profile-payments"
+          title={t('profile.payments')}
+          onPress={() => router.push('/payments')}
+        />
       </Section>
 
       <Section title={t('profile.language')}>

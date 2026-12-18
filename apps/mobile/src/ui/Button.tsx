@@ -1,4 +1,4 @@
-import { radius, sizes, spacing } from '@elastica/shared';
+import { partnerColors, radius, sizes, spacing } from '@elastica/shared';
 import type { ReactNode } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View, type ViewStyle } from 'react-native';
 import { T } from './Text';
@@ -7,7 +7,7 @@ import { useTheme } from './theme';
 export interface ButtonProps {
   title: string;
   onPress?: () => void;
-  variant?: 'primary' | 'secondary' | 'ghost' | 'danger';
+  variant?: 'primary' | 'secondary' | 'ghost' | 'danger' | 'kaspi';
   loading?: boolean;
   disabled?: boolean;
   icon?: ReactNode;
@@ -34,13 +34,17 @@ export function Button({
     secondary: c.surfaceMuted,
     ghost: 'transparent',
     danger: c.surfaceMuted,
+    kaspi: partnerColors.kaspi,
   }[variant];
   const fg = {
     primary: 'accentText',
     secondary: 'text',
     ghost: 'accent',
     danger: 'danger',
+    kaspi: 'accentText',
   }[variant] as 'accentText' | 'text' | 'accent' | 'danger';
+  // Kaspi red keeps white text in both themes
+  const fgColor = variant === 'kaspi' ? partnerColors.kaspiText : c[fg];
   const off = disabled || loading;
   return (
     <Pressable
@@ -58,11 +62,17 @@ export function Button({
       ]}
     >
       {loading ? (
-        <ActivityIndicator color={c[fg]} />
+        <ActivityIndicator color={fgColor} />
       ) : (
         <View style={styles.row}>
           {icon}
-          <T variant="label" color={fg} bold center>
+          <T
+            variant="label"
+            color={fg}
+            bold
+            center
+            style={variant === 'kaspi' ? { color: fgColor } : undefined}
+          >
             {title}
           </T>
         </View>

@@ -6,8 +6,8 @@ import { Button, Sheet, T } from '../ui';
 export const whatsappUrl = (phone: string) => `https://wa.me/${phone.replace(/\D/g, '')}`;
 
 /**
- * Until stage 5 (Kaspi) a membership is bought in the studio: the sheet links to WhatsApp
- * and a call. Stage 5 replaces it with the «Оплатить в Kaspi» flow.
+ * While buying in the app is off (settings.online_sale_enabled), a membership is bought in the
+ * studio: the sheet links to WhatsApp and a call. Otherwise «Купить» opens the checkout.
  */
 export function BuySheet({
   visible,

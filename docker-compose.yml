@@ -100,6 +100,9 @@ services:
       S3_ENDPOINT: http://s3:9000
       # local stack only: codes go to the api log until an SMS gateway is connected
       OTP_ALLOW_MOCK_IN_PRODUCTION: ${OTP_ALLOW_MOCK_IN_PRODUCTION:-true}
+      # local stack only: the «Оплатить / Отклонить» page until Kaspi is connected
+      PAYMENT_ALLOW_MOCK_IN_PRODUCTION: ${PAYMENT_ALLOW_MOCK_IN_PRODUCTION:-true}
+      PUBLIC_API_URL: ${PUBLIC_API_URL:-http://api.localhost}
     depends_on:
       postgres:
         condition: service_healthy

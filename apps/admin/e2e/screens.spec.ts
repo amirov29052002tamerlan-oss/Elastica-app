@@ -10,6 +10,7 @@ const PAGES = [
   ['today', '/'],
   ['schedule', '/schedule'],
   ['clients', '/clients'],
+  ['payments', '/payments'],
   ['catalog', '/catalog'],
   ['directory', '/directory'],
   ['settings', '/settings'],

@@ -18,6 +18,10 @@ import {
   directoryListStaff,
   directoryListTrainer,
   kioskList,
+  paymentsAdminDetail,
+  paymentsAdminList,
+  type PaymentsAdminListParams,
+  paymentsAdminReviewCount,
   membershipsAdminTypes,
   membershipsHistory,
   scheduleAdminSessions,
@@ -48,6 +52,8 @@ export const qk = {
   audit: ['admin', 'audit'] as const,
   kiosks: ['admin', 'kiosks'] as const,
   history: (id: string) => ['admin', 'history', id] as const,
+  orders: ['admin', 'orders'] as const,
+  order: (id: string) => ['admin', 'orders', id] as const,
 };
 
 const DIR = 5 * 60_000;
@@ -141,4 +147,25 @@ export const useKiosks = (branchId?: string) =>
   useQuery({
     queryKey: [...qk.kiosks, branchId ?? 'all'],
     queryFn: () => unwrap(kioskList(branchId ? { branchId } : undefined)),
+  });
+
+export const useOrders = (p: PaymentsAdminListParams) =>
+  useQuery({
+    queryKey: [...qk.orders, 'list', p],
+    queryFn: () => unwrap(paymentsAdminList(p)),
+    placeholderData: keepPreviousData,
+  });
+export const useOrder = (id: string | null) =>
+  useQuery({
+    queryKey: qk.order(id ?? ''),
+    queryFn: () => unwrap(paymentsAdminDetail(id!)),
+    enabled: !!id,
+  });
+/** Badge in the menu: orders waiting for a person. */
+export const useReviewCount = (enabled: boolean) =>
+  useQuery({
+    queryKey: [...qk.orders, 'review-count'],
+    queryFn: () => unwrap(paymentsAdminReviewCount()),
+    enabled,
+    refetchInterval: 60_000,
   });

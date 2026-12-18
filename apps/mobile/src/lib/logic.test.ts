@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
+import type { ClientOrder } from '@elastica/api-client';
 import { checkinWindow, isLateCancel, nextBooking, parseKioskQr } from './booking';
 import { errorCode, errorKey } from './errors';
+import { keepPending, mmss, orderView, secondsLeft, shouldPoll } from './order';
 import { formatPhone, parseBirthDate, phoneDigits, toE164 } from './phone';
+import { pushRoute } from './push-route';
 import {
   EMPTY_FILTERS,
   activeFilterCount,
@@ -179,5 +182,48 @@ describe('API errors', () => {
     expect(errorKey({ code: 'NO_SEATS' })).toBe('errors.NO_SEATS');
     expect(errorCode(new TypeError('Network request failed'))).toBe('INTERNAL');
     expect(errorCode({ code: 'SOMETHING_NEW' })).toBe('INTERNAL');
+  });
+});
+
+describe('payment order screen', () => {
+  const o = (status: ClientOrder['status'], manual = false) => ({ status, manual });
+
+  it('maps statuses to what the screen shows', () => {
+    expect(orderView(o('pending'))).toBe('waiting');
+    expect(orderView(o('pending', true))).toBe('manual');
+    expect(orderView(o('paid'))).toBe('paid');
+    expect(orderView(o('expired'))).toBe('expired');
+    expect(orderView(o('failed'))).toBe('failed');
+    expect(orderView(o('refunded'))).toBe('refunded');
+  });
+
+  it('polls only while the payment is open', () => {
+    expect(shouldPoll(undefined)).toBe(true);
+    expect(shouldPoll({ status: 'pending' })).toBe(true);
+    expect(shouldPoll({ status: 'paid' })).toBe(false);
+    expect(shouldPoll({ status: 'expired' })).toBe(false);
+  });
+
+  it('counts down to the order expiry', () => {
+    const now = new Date('2026-12-18T10:00:00Z');
+    expect(secondsLeft('2026-12-18T10:15:00Z', now)).toBe(900);
+    expect(secondsLeft('2026-12-18T09:00:00Z', now)).toBe(0);
+    expect(mmss(899)).toBe('14:59');
+    expect(mmss(0)).toBe('00:00');
+  });
+
+  it('keeps the open order on Home until it is settled, a day at most', () => {
+    const saved = { id: 'a', savedAt: 0 };
+    expect(keepPending(null, undefined, 0)).toBe(false);
+    expect(keepPending(saved, undefined, 1000)).toBe(true);
+    expect(keepPending(saved, { id: 'a', status: 'pending' }, 1000)).toBe(true);
+    expect(keepPending(saved, { id: 'a', status: 'paid' }, 1000)).toBe(false);
+    expect(keepPending(saved, { id: 'a', status: 'pending' }, 25 * 3_600_000)).toBe(false);
+  });
+
+  it('a payment push opens its order', () => {
+    expect(pushRoute({ type: 'payment_paid', orderId: 'o1', membershipId: 'm1' })).toBe(
+      '/order/o1',
+    );
   });
 });

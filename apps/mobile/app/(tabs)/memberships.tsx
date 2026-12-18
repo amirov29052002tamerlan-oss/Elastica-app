@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import {
+  useAppConfig,
   useCatalog,
   useClassTypes,
   useFreeze,
@@ -160,8 +161,11 @@ function Catalog({ fitFor, onShowAll }: { fitFor?: string; onShowAll: () => void
   const { t } = useTranslation();
   const loc = useLoc();
   const locale = useLocale();
+  const router = useRouter();
   const catalog = useCatalog();
   const classTypes = useClassTypes();
+  const onlineSale = useAppConfig().data?.onlineSaleEnabled ?? true;
+  // online sale off: «contact the studio» sheet instead of the checkout
   const [buying, setBuying] = useState<MembershipType | null>(null);
   if (catalog.isPending && !catalog.data) return <SkeletonCard />;
   const all = catalog.data ?? [];
@@ -211,7 +215,11 @@ function Catalog({ fitFor, onShowAll }: { fitFor?: string; onShowAll: () => void
       {loc(m.descriptionRu, m.descriptionKk) ? (
         <T variant="caption">{loc(m.descriptionRu, m.descriptionKk)}</T>
       ) : null}
-      <Button testID={`buy-${m.id}`} title={t('catalog.buy')} onPress={() => setBuying(m)} />
+      <Button
+        testID={`buy-${m.id}`}
+        title={t('catalog.buy')}
+        onPress={() => (onlineSale ? router.push(`/checkout/${m.id}`) : setBuying(m))}
+      />
     </Card>
   );
 

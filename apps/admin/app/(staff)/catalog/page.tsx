@@ -155,6 +155,7 @@ type Form = {
   freezeDaysAllowed: string;
   activation: 'on_purchase' | 'on_first_visit';
   isOnlineSale: boolean;
+  kaspiPayUrl: string;
   isTrial: boolean;
   badge: '' | (typeof BADGES)[number];
   classTypeIds: string[];
@@ -174,6 +175,7 @@ const empty: Form = {
   freezeDaysAllowed: '7',
   activation: 'on_purchase',
   isOnlineSale: true,
+  kaspiPayUrl: '',
   isTrial: false,
   badge: '',
   classTypeIds: [],
@@ -212,6 +214,7 @@ function TypeDialog({
         freezeDaysAllowed: String(value.freezeDaysAllowed),
         activation: value.activation,
         isOnlineSale: value.isOnlineSale,
+        kaspiPayUrl: value.kaspiPayUrl ?? '',
         isTrial: value.isTrial,
         badge: (value.badge ?? '') as Form['badge'],
         classTypeIds: value.classTypeIds,
@@ -232,6 +235,7 @@ function TypeDialog({
     freezeDaysAllowed: Number(f.freezeDaysAllowed || 0),
     activation: f.activation,
     isOnlineSale: f.isOnlineSale,
+    kaspiPayUrl: f.kaspiPayUrl.trim() || null,
     isTrial: f.isTrial,
     badge: f.badge || null,
     classTypeIds: f.classTypeIds,
@@ -384,6 +388,20 @@ function TypeDialog({
             </Select>
           )}
         </Field>
+        <div className="sm:col-span-2">
+          <Field label={t('catalog.kaspiPayUrl')} hint={t('catalog.kaspiPayUrlHint')}>
+            {(id) => (
+              <Input
+                id={id}
+                type="url"
+                inputMode="url"
+                placeholder="https://pay.kaspi.kz/pay/…"
+                value={f.kaspiPayUrl}
+                onChange={(e) => set('kaspiPayUrl')(e.target.value)}
+              />
+            )}
+          </Field>
+        </div>
         <div className="flex flex-wrap gap-4 sm:col-span-2">
           <Checkbox
             label={t('catalog.onlineSale')}
