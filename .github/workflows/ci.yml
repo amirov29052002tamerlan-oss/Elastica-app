@@ -102,7 +102,12 @@ jobs:
 
       # stage 8: a backup of the seeded database restores into an empty one, table by table
       - name: Backup restores
-        run: DATABASE_URL=postgresql://elastica:elastica@localhost:5432/elastica infra/backup/test.sh
+        # in the backup image: the runner's own pg_dump is newer than the server
+        run: |
+          docker build -t elastica-backup infra/backup
+          docker run --rm --network host -v "$PWD/infra/backup:/backup:ro" --entrypoint sh \
+            -e DATABASE_URL=postgresql://elastica:elastica@localhost:5432/elastica \
+            elastica-backup /backup/test.sh
 
       - name: Start API and admin
         run: |
