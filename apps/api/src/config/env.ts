@@ -59,9 +59,18 @@ const envSchema = z
     // Address of this API as the phone and the payment provider see it (mock page, webhooks).
     PUBLIC_API_URL: z.string().url().default('http://localhost:3000'),
 
+    // Altegio (CLAUDE.md «Интеграция с Altegio»). API v1 (group events, memberships) takes the
+    // partner token of the developer account plus the user token of a studio employee; API v3
+    // (clients, team members) takes an API key. Location ids live on the branches in the admin.
+    ALTEGIO_BASE_URL: z.string().url().default('https://api.alteg.io/api'),
     ALTEGIO_PARTNER_TOKEN: z.string().optional(),
     ALTEGIO_USER_TOKEN: z.string().optional(),
-    ALTEGIO_LOCATION_ID: z.string().optional(),
+    ALTEGIO_API_KEY: z.string().optional(),
+    ALTEGIO_CHAIN_ID: z
+      .string()
+      .regex(/^\d+$/, 'Altegio chain id is a number')
+      .optional()
+      .or(z.literal('').transform(() => undefined)),
   })
   .superRefine((env, ctx) => {
     if (

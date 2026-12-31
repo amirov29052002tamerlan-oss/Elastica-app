@@ -4926,6 +4926,458 @@
         ],
         "tags": ["admin-payments"]
       }
+    },
+    "/admin/integrations/altegio": {
+      "get": {
+        "operationId": "altegioAdminStatus",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional on mutating requests: a repeated request with the same key replays the first response",
+            "schema": {}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AltegioStatus"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": ["admin-altegio"]
+      }
+    },
+    "/admin/integrations/altegio/mode": {
+      "put": {
+        "operationId": "altegioAdminSetMode",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional on mutating requests: a repeated request with the same key replays the first response",
+            "schema": {}
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AltegioSetMode"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AltegioStatus"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": ["admin-altegio"]
+      }
+    },
+    "/admin/integrations/altegio/check": {
+      "post": {
+        "operationId": "altegioAdminCheck",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional on mutating requests: a repeated request with the same key replays the first response",
+            "schema": {}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AltegioCheck"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": ["admin-altegio"]
+      }
+    },
+    "/admin/integrations/altegio/runs": {
+      "get": {
+        "operationId": "altegioAdminListRuns",
+        "parameters": [
+          {
+            "name": "kind",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": ["import", "reconcile"]
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": 10,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional on mutating requests: a repeated request with the same key replays the first response",
+            "schema": {}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AltegioRunList"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": ["admin-altegio"]
+      }
+    },
+    "/admin/integrations/altegio/runs/{id}": {
+      "get": {
+        "operationId": "altegioAdminRun",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional on mutating requests: a repeated request with the same key replays the first response",
+            "schema": {}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AltegioRun"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": ["admin-altegio"]
+      }
+    },
+    "/admin/integrations/altegio/import/dry-run": {
+      "post": {
+        "operationId": "altegioAdminDryRun",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional on mutating requests: a repeated request with the same key replays the first response",
+            "schema": {}
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AltegioRun"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": ["admin-altegio"]
+      }
+    },
+    "/admin/integrations/altegio/import/apply": {
+      "post": {
+        "operationId": "altegioAdminApply",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional on mutating requests: a repeated request with the same key replays the first response",
+            "schema": {}
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AltegioApplyImport"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AltegioRun"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": ["admin-altegio"]
+      }
+    },
+    "/admin/integrations/altegio/reconcile": {
+      "post": {
+        "operationId": "altegioAdminReconcile",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional on mutating requests: a repeated request with the same key replays the first response",
+            "schema": {}
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AltegioRun"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": ["admin-altegio"]
+      }
+    },
+    "/admin/integrations/altegio/reconcile/push": {
+      "post": {
+        "operationId": "altegioAdminPush",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional on mutating requests: a repeated request with the same key replays the first response",
+            "schema": {}
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AltegioPushMembership"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AltegioPushResult"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": ["admin-altegio"]
+      }
+    },
+    "/admin/integrations/altegio/tasks": {
+      "get": {
+        "operationId": "altegioAdminTasks",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": 1,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": 25,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": ["pending", "processing", "sent", "skipped", "failed"]
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional on mutating requests: a repeated request with the same key replays the first response",
+            "schema": {}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AltegioTasksPage"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": ["admin-altegio"]
+      }
+    },
+    "/admin/integrations/altegio/tasks/retry": {
+      "post": {
+        "operationId": "altegioAdminRetry",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional on mutating requests: a repeated request with the same key replays the first response",
+            "schema": {}
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AltegioRetryTasks"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AltegioRetryResult"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": ["admin-altegio"]
+      }
     }
   },
   "info": {
@@ -7063,6 +7515,595 @@
         "required": ["id", "firstName", "lastName", "photoUrl", "bioRu", "bioKk", "classTypeIds"],
         "additionalProperties": false
       },
+      "AltegioStatus": {
+        "type": "object",
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": ["import", "mirror", "off"]
+          },
+          "credentials": {
+            "type": "object",
+            "properties": {
+              "partnerToken": {
+                "type": "boolean"
+              },
+              "userToken": {
+                "type": "boolean"
+              },
+              "apiKey": {
+                "type": "boolean"
+              },
+              "chainId": {
+                "type": "boolean"
+              }
+            },
+            "required": ["partnerToken", "userToken", "apiKey", "chainId"],
+            "additionalProperties": false
+          },
+          "configured": {
+            "type": "boolean"
+          },
+          "branches": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "locationId": {
+                  "nullable": true,
+                  "type": "string"
+                }
+              },
+              "required": ["id", "name", "locationId"],
+              "additionalProperties": false
+            }
+          },
+          "running": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AltegioRun"
+              }
+            ]
+          },
+          "lastDryRun": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AltegioRun"
+              }
+            ]
+          },
+          "lastImport": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AltegioRun"
+              }
+            ]
+          },
+          "lastReconcile": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AltegioRun"
+              }
+            ]
+          },
+          "tasks": {
+            "$ref": "#/components/schemas/AltegioTaskCounts"
+          },
+          "reconcileTime": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "mode",
+          "credentials",
+          "configured",
+          "branches",
+          "running",
+          "lastDryRun",
+          "lastImport",
+          "lastReconcile",
+          "tasks",
+          "reconcileTime"
+        ],
+        "additionalProperties": false
+      },
+      "AltegioRun": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "type": "string",
+            "enum": ["import", "reconcile"]
+          },
+          "dryRun": {
+            "type": "boolean"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["running", "done", "failed"]
+          },
+          "startedByName": {
+            "nullable": true,
+            "type": "string"
+          },
+          "basedOnId": {
+            "nullable": true,
+            "type": "string",
+            "format": "uuid"
+          },
+          "error": {
+            "nullable": true,
+            "type": "string"
+          },
+          "startedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "finishedAt": {
+            "nullable": true,
+            "type": "string",
+            "format": "date-time"
+          },
+          "import": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AltegioImportReport"
+              }
+            ]
+          },
+          "reconcile": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AltegioReconcileReport"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "dryRun",
+          "status",
+          "startedByName",
+          "basedOnId",
+          "error",
+          "startedAt",
+          "finishedAt",
+          "import",
+          "reconcile"
+        ],
+        "additionalProperties": false
+      },
+      "AltegioImportReport": {
+        "type": "object",
+        "properties": {
+          "counts": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/AltegioImportCounts"
+            },
+            "required": [
+              "classTypes",
+              "trainers",
+              "clients",
+              "membershipTypes",
+              "memberships",
+              "sessions",
+              "bookings"
+            ]
+          },
+          "problems": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AltegioImportProblem"
+            }
+          },
+          "problemsTotal": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "changedSinceDryRun": {
+            "type": "boolean"
+          },
+          "requests": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": ["counts", "problems", "problemsTotal", "requests"],
+        "additionalProperties": false
+      },
+      "AltegioImportCounts": {
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "created": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "linked": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "updated": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "unchanged": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "skipped": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": ["total", "created", "linked", "updated", "unchanged", "skipped"],
+        "additionalProperties": false
+      },
+      "AltegioImportProblem": {
+        "type": "object",
+        "properties": {
+          "entity": {
+            "type": "string",
+            "enum": [
+              "classTypes",
+              "trainers",
+              "clients",
+              "membershipTypes",
+              "memberships",
+              "sessions",
+              "bookings"
+            ]
+          },
+          "altegioId": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "label": {
+            "nullable": true,
+            "type": "string"
+          },
+          "detail": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": ["entity", "altegioId", "code", "label", "detail"],
+        "additionalProperties": false
+      },
+      "AltegioReconcileReport": {
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "matched": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "matchedPercent": {
+            "type": "number"
+          },
+          "mismatches": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AltegioMismatch"
+            }
+          },
+          "requests": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": ["total", "matched", "matchedPercent", "mismatches", "requests"],
+        "additionalProperties": false
+      },
+      "AltegioMismatch": {
+        "type": "object",
+        "properties": {
+          "field": {
+            "type": "string",
+            "enum": [
+              "balance",
+              "expires",
+              "frozen",
+              "missing_in_altegio",
+              "only_elastica",
+              "only_altegio"
+            ]
+          },
+          "membershipId": {
+            "nullable": true,
+            "type": "string",
+            "format": "uuid"
+          },
+          "altegioId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "clientId": {
+            "nullable": true,
+            "type": "string",
+            "format": "uuid"
+          },
+          "clientName": {
+            "nullable": true,
+            "type": "string"
+          },
+          "typeName": {
+            "nullable": true,
+            "type": "string"
+          },
+          "ours": {
+            "nullable": true,
+            "type": "string"
+          },
+          "theirs": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "field",
+          "membershipId",
+          "altegioId",
+          "clientId",
+          "clientName",
+          "typeName",
+          "ours",
+          "theirs"
+        ],
+        "additionalProperties": false
+      },
+      "AltegioTaskCounts": {
+        "type": "object",
+        "properties": {
+          "pending": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "processing": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "failed": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "sentLastDay": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "skippedLastDay": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": ["pending", "processing", "failed", "sentLastDay", "skippedLastDay"],
+        "additionalProperties": false
+      },
+      "AltegioSetMode": {
+        "type": "object",
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": ["import", "mirror", "off"]
+          }
+        },
+        "required": ["mode"],
+        "additionalProperties": false
+      },
+      "AltegioCheck": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "checks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "ok": {
+                  "type": "boolean"
+                },
+                "error": {
+                  "nullable": true,
+                  "type": "string"
+                }
+              },
+              "required": ["name", "ok", "error"],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": ["ok", "checks"],
+        "additionalProperties": false
+      },
+      "AltegioRunList": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/AltegioRun"
+        }
+      },
+      "AltegioApplyImport": {
+        "type": "object",
+        "properties": {
+          "dryRunId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": ["dryRunId"],
+        "additionalProperties": false
+      },
+      "AltegioPushMembership": {
+        "type": "object",
+        "properties": {
+          "membershipId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": ["membershipId"],
+        "additionalProperties": false
+      },
+      "AltegioPushResult": {
+        "type": "object",
+        "properties": {
+          "result": {
+            "type": "string"
+          }
+        },
+        "required": ["result"],
+        "additionalProperties": false
+      },
+      "AltegioTasksPage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AltegioTask"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": ["items", "total"],
+        "additionalProperties": false
+      },
+      "AltegioTask": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "entity": {
+            "type": "string",
+            "enum": ["booking", "membership", "session"]
+          },
+          "entityId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["pending", "processing", "sent", "skipped", "failed"]
+          },
+          "attempts": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "nextAttemptAt": {
+            "nullable": true,
+            "type": "string",
+            "format": "date-time"
+          },
+          "lastError": {
+            "nullable": true,
+            "type": "string"
+          },
+          "result": {
+            "nullable": true,
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "entity",
+          "entityId",
+          "status",
+          "attempts",
+          "nextAttemptAt",
+          "lastError",
+          "result",
+          "createdAt",
+          "updatedAt"
+        ],
+        "additionalProperties": false
+      },
+      "AltegioRetryTasks": {
+        "type": "object",
+        "properties": {
+          "ids": {
+            "maxItems": 500,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "AltegioRetryResult": {
+        "type": "object",
+        "properties": {
+          "retried": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": ["retried"],
+        "additionalProperties": false
+      },
       "StaffFreeze": {
         "type": "object",
         "properties": {
@@ -9175,6 +10216,23 @@
             "type": "string",
             "enum": ["import", "mirror", "off"]
           },
+          "altegio_import_weeks": {
+            "default": 4,
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 12
+          },
+          "altegio_reconcile_time": {
+            "default": "03:00",
+            "type": "string",
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+          },
+          "altegio_sync_max_attempts": {
+            "default": 10,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
+          },
           "online_sale_enabled": {
             "default": true,
             "type": "boolean"
@@ -9223,6 +10281,9 @@
           "otp_max_per_hour",
           "studio_contacts",
           "altegio_mode",
+          "altegio_import_weeks",
+          "altegio_reconcile_time",
+          "altegio_sync_max_attempts",
           "online_sale_enabled",
           "kaspi_manual_url",
           "trial_once_per_client"
@@ -9431,6 +10492,23 @@
             "default": "off",
             "type": "string",
             "enum": ["import", "mirror", "off"]
+          },
+          "altegio_import_weeks": {
+            "default": 4,
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 12
+          },
+          "altegio_reconcile_time": {
+            "default": "03:00",
+            "type": "string",
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+          },
+          "altegio_sync_max_attempts": {
+            "default": 10,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
           },
           "online_sale_enabled": {
             "default": true,
@@ -10013,9 +11091,23 @@
           },
           "isActive": {
             "type": "boolean"
+          },
+          "altegioLocationId": {
+            "nullable": true,
+            "type": "string",
+            "pattern": "^\\d{1,12}$"
           }
         },
-        "required": ["id", "name", "address", "timezone", "lat", "lng", "isActive"],
+        "required": [
+          "id",
+          "name",
+          "address",
+          "timezone",
+          "lat",
+          "lng",
+          "isActive",
+          "altegioLocationId"
+        ],
         "additionalProperties": false
       },
       "BranchInput": {
@@ -10050,6 +11142,11 @@
           },
           "isActive": {
             "type": "boolean"
+          },
+          "altegioLocationId": {
+            "nullable": true,
+            "type": "string",
+            "pattern": "^\\d{1,12}$"
           }
         },
         "required": ["name", "address", "timezone", "lat", "lng", "isActive"]
@@ -10086,6 +11183,11 @@
           },
           "isActive": {
             "type": "boolean"
+          },
+          "altegioLocationId": {
+            "nullable": true,
+            "type": "string",
+            "pattern": "^\\d{1,12}$"
           }
         },
         "additionalProperties": false

@@ -1,5 +1,6 @@
 // Generated from openapi.json by orval (`pnpm generate`): typed functions and TanStack Query
 // hooks per API tag, plus models. The transport is ./http.ts.
+export * from './generated/admin-altegio/admin-altegio';
 export * from './generated/admin-audit/admin-audit';
 export * from './generated/admin-clients/admin-clients';
 export * from './generated/admin-content/admin-content';

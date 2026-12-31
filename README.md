@@ -122,6 +122,25 @@ pnpm --filter @elastica/api-client generate   # regenerates src/generated (also 
 
 A unit test fails when `openapi.json` is out of date.
 
+## Altegio (stage 6)
+
+`apps/api/src/modules/integrations/altegio`, the admin page «Altegio». The mode is the setting
+`altegio_mode`: `off`, `import` (one-off transfer) or `mirror` (our changes are repeated in Altegio).
+
+- Access goes in `.env` only: `ALTEGIO_PARTNER_TOKEN` and `ALTEGIO_USER_TOKEN` (API v1: classes,
+  memberships), `ALTEGIO_API_KEY` (API v3: clients, staff), `ALTEGIO_CHAIN_ID`. The location id of each
+  branch is set in the admin, «Справочники → Филиалы».
+- Import: a dry run first (nothing changes, a report of what would be created, linked and skipped),
+  then «Применить». It matches by `altegio_id`, phone and name, so a repeat creates nothing.
+  CLI: `pnpm --filter @elastica/api altegio:import` (dry run) and `-- --apply <dryRunId>`.
+- Mirror: Postgres triggers put changed bookings, memberships and classes in `altegio_sync_tasks`
+  (only in `mirror` mode); a BullMQ worker sends them every 10 s, respecting 200 requests/min and
+  5/s, with backoff. A failed sync never blocks a booking. Memberships sold in the app must be
+  added in Altegio by hand (its API cannot create them); reconciliation lists them.
+- Reconciliation: every night after `altegio_reconcile_time` balances, expiry and freezes are compared;
+  nothing is fixed automatically, the admin can push our value.
+- Local mock: `pnpm --filter @elastica/api altegio:mock` (see `apps/admin/e2e/README.md`).
+
 ## Checks
 
 ```bash

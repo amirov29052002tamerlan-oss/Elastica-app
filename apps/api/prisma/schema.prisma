@@ -750,3 +750,83 @@ model AuditLog {
   @@index([actorId, createdAt])
   @@map("audit_log")
 }
+
+// ---------- Altegio (stage 6) ----------
+
+enum AltegioTaskStatus {
+  pending
+  processing
+  sent
+  skipped
+  failed
+}
+
+enum AltegioRunKind {
+  import
+  reconcile
+}
+
+enum AltegioRunStatus {
+  running
+  done
+  failed
+}
+
+/// Transactional outbox of the mirror mode. Rows are written by database triggers on
+/// bookings, memberships and class_sessions in the same transaction as the change
+/// (migration stage6_altegio), so a change can never be lost or block the app.
+/// The worker reads the current state of the entity and makes Altegio match it.
+model AltegioSyncTask {
+  id            String            @id @default(uuid()) @db.Uuid
+  entity        String // booking | membership | session
+  entityId      String            @map("entity_id") @db.Uuid
+  status        AltegioTaskStatus @default(pending)
+  attempts      Int               @default(0)
+  nextAttemptAt DateTime?         @map("next_attempt_at") @db.Timestamptz // null = due now
+  lockedAt      DateTime?         @map("locked_at") @db.Timestamptz
+  lastError     String?           @map("last_error") // code and short reason, never personal data
+  result        String? // what was done or why it was skipped
+  sentAt        DateTime?         @map("sent_at") @db.Timestamptz
+  createdAt     DateTime          @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt     DateTime          @updatedAt @map("updated_at") @db.Timestamptz
+
+  // raw SQL: UNIQUE (entity, entity_id) WHERE status = 'pending'
+  @@index([status, nextAttemptAt])
+  @@index([entity, entityId])
+  @@map("altegio_sync_tasks")
+}
+
+/// Import (dry run or applied) and reconciliation runs with their reports.
+model AltegioRun {
+  id          String           @id @default(uuid()) @db.Uuid
+  kind        AltegioRunKind
+  dryRun      Boolean          @default(false) @map("dry_run")
+  status      AltegioRunStatus @default(running)
+  startedById String?          @map("started_by_id") @db.Uuid // null = nightly job
+  basedOnId   String?          @map("based_on_id") @db.Uuid // applied import: its dry run
+  error       String?
+  summary     Json?
+  report      Json?
+  startedAt   DateTime         @default(now()) @map("started_at") @db.Timestamptz
+  finishedAt  DateTime?        @map("finished_at") @db.Timestamptz
+  createdAt   DateTime         @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt   DateTime         @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@index([kind, startedAt])
+  @@map("altegio_runs")
+}
+
+/// Every request to Altegio: no bodies and no personal data, only the method, the path
+/// with numeric ids, the status and the timing. Cleaned after 30 days.
+model AltegioApiLog {
+  id         String   @id @default(uuid()) @db.Uuid
+  method     String
+  path       String
+  status     Int // 0 = network error or timeout
+  durationMs Int      @map("duration_ms")
+  errorCode  String?  @map("error_code")
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  @@index([createdAt])
+  @@map("altegio_api_log")
+}

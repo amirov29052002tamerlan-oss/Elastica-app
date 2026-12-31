@@ -75,7 +75,14 @@ const toBranch = (b: BranchRow): AdminBranch => ({
   lat: b.lat === null ? null : Number(b.lat),
   lng: b.lng === null ? null : Number(b.lng),
   isActive: b.isActive,
+  altegioLocationId: b.altegioId,
 });
+
+/** API field `altegioLocationId` is the `altegio_id` column of the branch. */
+function branchData<T extends { altegioLocationId?: string | null }>(input: T) {
+  const { altegioLocationId, ...rest } = input;
+  return altegioLocationId === undefined ? rest : { ...rest, altegioId: altegioLocationId };
+}
 
 /**
  * Directories of the studio: class types, client goals, trainers, rooms, branches.
@@ -319,9 +326,14 @@ export class DirectoryService {
 
   async createBranch(input: z.infer<typeof branchInputSchema>, actorId: string) {
     assertTimeZone(input.timezone);
-    const b = await this.prisma.branch.create({
-      data: { ...input, qrSecretEnc: encryptSecret(randomBytes(32), this.env.QR_SECRET_ENC_KEY) },
-    });
+    const b = await this.prisma.branch
+      .create({
+        data: {
+          ...branchData(input),
+          qrSecretEnc: encryptSecret(randomBytes(32), this.env.QR_SECRET_ENC_KEY),
+        },
+      })
+      .catch(altegioLocationTaken);
     await this.log(actorId, 'branch', b.id, 'create', input);
     return toBranch(b);
   }
@@ -330,10 +342,27 @@ export class DirectoryService {
     if (patch.timezone) assertTimeZone(patch.timezone);
     const before = await this.prisma.branch.findUnique({ where: { id } });
     if (!before) throw notFound('Branch');
-    const b = await this.prisma.branch.update({ where: { id }, data: patch });
+    const b = await this.prisma.branch
+      .update({ where: { id }, data: branchData(patch) })
+      .catch(altegioLocationTaken);
     await this.log(actorId, 'branch', id, 'update', patch, toBranch(before));
     return toBranch(b);
   }
+}
+
+/** Two branches cannot point at the same Altegio location. */
+function altegioLocationTaken(err: unknown): never {
+  if (isUniqueViolation(err)) {
+    throw new AppException(
+      'IN_USE',
+      'Altegio location is used by another branch',
+      HttpStatus.CONFLICT,
+      {
+        field: 'altegioLocationId',
+      },
+    );
+  }
+  throw err;
 }
 
 function assertTimeZone(tz: string) {

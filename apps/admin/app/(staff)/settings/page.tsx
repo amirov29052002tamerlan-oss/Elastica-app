@@ -59,7 +59,16 @@ const GROUPS: Array<{ key: string; keys: SettingKey[] }> = [
     ],
   },
   { key: 'login', keys: ['otp_ttl_sec', 'otp_max_attempts', 'otp_resend_sec', 'otp_max_per_hour'] },
-  { key: 'studio', keys: ['timezone', 'studio_contacts', 'altegio_mode'] },
+  { key: 'studio', keys: ['timezone', 'studio_contacts'] },
+  {
+    key: 'altegio',
+    keys: [
+      'altegio_mode',
+      'altegio_import_weeks',
+      'altegio_reconcile_time',
+      'altegio_sync_max_attempts',
+    ],
+  },
 ];
 
 const ENUMS: Partial<Record<SettingKey, readonly string[]>> = {

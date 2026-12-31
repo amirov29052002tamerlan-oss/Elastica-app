@@ -68,6 +68,11 @@ export const ERROR_CODES = [
   'PAYMENT_PROVIDER_NOT_CONFIGURED',
   'ORDER_NOT_PAYABLE',
   'ORDER_NOT_REFUNDABLE',
+  // altegio
+  'ALTEGIO_NOT_CONFIGURED',
+  'ALTEGIO_UNAVAILABLE',
+  'ALTEGIO_RUN_IN_PROGRESS',
+  'ALTEGIO_WRONG_MODE',
 ] as const;
 
 export type ErrorCode = (typeof ERROR_CODES)[number];
