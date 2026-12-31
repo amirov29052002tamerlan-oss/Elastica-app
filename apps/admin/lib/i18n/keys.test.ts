@@ -5,13 +5,20 @@ import {
   ALTEGIO_MISMATCH_FIELDS,
   ALTEGIO_MODES,
   ALTEGIO_RUN_STATUSES,
+  APP_LINKS,
   BOOKING_STATUSES,
+  CAMPAIGN_STATUSES,
   DEFAULT_SETTINGS,
   LEDGER_OPS,
   LEGAL_KINDS,
   MEMBERSHIP_STATUSES,
   ORDER_STATUSES,
+  PAYMENT_PROVIDERS,
+  REPORT_KINDS,
+  SEGMENT_KINDS,
+  SEGMENT_PARAMS,
   STUDIO_PAYMENT_METHODS,
+  VISIT_METHODS,
 } from '@elastica/shared';
 import { describe, expect, it } from 'vitest';
 import { adminTranslate } from './admin';
@@ -63,6 +70,19 @@ describe('admin i18n', () => {
       ...ALTEGIO_MISMATCH_FIELDS.map((f) => `altegio.mismatch.${f}`),
       ...ALTEGIO_RUN_STATUSES.map((s) => `altegio.runStatus.${s}`),
       ...ALTEGIO_MODES.flatMap((m) => [`altegio.modeHint.${m}`, `settings.option.${m}`]),
+      ...APP_LINKS.map((l) => `link.${l.slice(4)}`),
+      ...PAYMENT_PROVIDERS.map((p) => `provider.${p}`),
+      ...REPORT_KINDS.flatMap((r) => [`reports.tab.${r}`, `reports.note.${r}`]),
+      ...VISIT_METHODS.map((m) => `reports.visitMethod.${m}`),
+      ...CAMPAIGN_STATUSES.map((c) => `campaigns.status.${c}`),
+      ...SEGMENT_KINDS.flatMap((k) => [
+        `campaigns.segment.${k}`,
+        `campaigns.segmentHint.${k}`,
+        ...Object.keys(SEGMENT_PARAMS[k]).map((p) => `campaigns.${p}.${k}`),
+      ]),
+      ...['no_consent', 'weekly_limit', 'account_closed', 'cancelled'].map(
+        (r) => `campaigns.reason.${r}`,
+      ),
       ...['adjust', 'freeze', 'unfreeze', 'extend', 'cancel', 'history'].map(
         (a) => `membership.action.${a}`,
       ),

@@ -106,8 +106,8 @@ roles checked by global guards), `settings` (business rules from the `settings` 
 `schedule` (sessions with free seats, templates, staff changes), `bookings` (row lock on the session,
 membership picked by earliest expiry, free / late cancellation), `memberships` (the ledger is the only
 way to change a balance; freeze, expiry, activation, manual adjust), `waitlist` (offers with a timer,
-auto-booking close to the start), `notifications` (stored in the user's language; push is a mock until
-stage 3), `jobs` (BullMQ: reminders, no-shows, expiry, unfreeze, auto-activation, waitlist offers,
+auto-booking close to the start), `notifications` (stored in the user's language, sent as push, see
+stage 7), `jobs` (BullMQ: reminders, no-shows, expiry, unfreeze, auto-activation, waitlist offers,
 sessions from templates).
 
 Every mutating request may send `Idempotency-Key`: a repeat replays the first response (Redis, 24 h).
@@ -140,6 +140,23 @@ A unit test fails when `openapi.json` is out of date.
 - Reconciliation: every night after `altegio_reconcile_time` balances, expiry and freezes are compared;
   nothing is fixed automatically, the admin can push our value.
 - Local mock: `pnpm --filter @elastica/api altegio:mock` (see `apps/admin/e2e/README.md`).
+
+## Reports and mailings (stage 7)
+
+- `reports`: `GET /admin/reports/{summary,occupancy,visits,sales,no-shows,clients}` and `/export`
+  (xlsx or csv), owner only. Days are studio days, both dates included, at most 366. An occupied seat
+  is `booked`, `attended` or `no_show`; a late cancellation frees it. Sales are net of refunds, a
+  refund counts on its own day. Every download is written to the audit log.
+- `campaigns`: a push plus a message in the app to one of five segments. It goes only to clients who
+  agreed to news themselves (`users.marketing_consent_at`; asked at sign-up and once on Home, switched
+  in the profile), at most `marketing_max_per_week` times in 7 days and never in quiet hours. The
+  `campaigns-send` job sends in batches; one row per mailing and client makes a restart safe.
+- Push: `PUSH_PROVIDER=mock` writes to the log, `expo` sends through the Expo push service
+  (`EXPO_ACCESS_TOKEN` is optional). A phone gets a token only in a build with an EAS project id (`extra.eas.projectId`)
+  and Apple / Google push keys, which belong to stage 8. The `push-receipts` job collects delivery
+  results and drops dead devices.
+- E2E: `apps/admin/e2e/stage7-reports-campaigns.spec.ts` (`JOBS_RUN=1` when the API runs with jobs) and
+  `node apps/mobile/e2e/inbox.mjs --api-log /tmp/api.log`.
 
 ## Checks
 

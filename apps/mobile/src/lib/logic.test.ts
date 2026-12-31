@@ -1,3 +1,4 @@
+import { APP_LINKS } from '@elastica/shared';
 import { describe, expect, it } from 'vitest';
 import type { ClientOrder } from '@elastica/api-client';
 import { checkinWindow, isLateCancel, nextBooking, parseKioskQr } from './booking';
@@ -219,6 +220,23 @@ describe('payment order screen', () => {
     expect(keepPending(saved, { id: 'a', status: 'pending' }, 1000)).toBe(true);
     expect(keepPending(saved, { id: 'a', status: 'paid' }, 1000)).toBe(false);
     expect(keepPending(saved, { id: 'a', status: 'pending' }, 25 * 3_600_000)).toBe(false);
+  });
+
+  it('a mailing or a banner leads to a screen or a web page, nothing else', () => {
+    const open = (link: unknown) => pushRoute({ type: 'marketing', link });
+    for (const link of APP_LINKS) expect(open(link)).toMatch(/^\//);
+    expect(open('app:catalog')).toBe('/memberships?tab=catalog');
+    expect(open('https://elastica.kz/a')).toBe('https://elastica.kz/a');
+    for (const bad of [
+      null,
+      undefined,
+      '',
+      'app:nope',
+      'http://a.kz',
+      'toString',
+      'javascript:alert(1)',
+    ])
+      expect(open(bad)).toBeNull();
   });
 
   it('a payment push opens its order', () => {

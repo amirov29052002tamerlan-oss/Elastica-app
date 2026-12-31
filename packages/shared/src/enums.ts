@@ -85,6 +85,12 @@ export type CheckinMethod = (typeof CHECKIN_METHODS)[number];
 export const PLATFORMS = ['ios', 'android', 'web'] as const;
 export type Platform = (typeof PLATFORMS)[number];
 
+export const CAMPAIGN_STATUSES = ['draft', 'scheduled', 'sending', 'sent', 'cancelled'] as const;
+export type CampaignStatus = (typeof CAMPAIGN_STATUSES)[number];
+
+export const CAMPAIGN_RECIPIENT_STATUSES = ['pending', 'sent', 'skipped'] as const;
+export type CampaignRecipientStatus = (typeof CAMPAIGN_RECIPIENT_STATUSES)[number];
+
 export const ALTEGIO_MODES = ['import', 'mirror', 'off'] as const;
 export type AltegioMode = (typeof ALTEGIO_MODES)[number];
 

@@ -25,3 +25,24 @@ export function normalizePhone(input: string): string | null {
   if (d.length !== 10) return null;
   return `+7${d}`;
 }
+
+/** Screens of the client app a banner or a mailing can open. */
+export const APP_LINKS = [
+  'app:schedule',
+  'app:catalog',
+  'app:memberships',
+  'app:bookings',
+] as const;
+export type AppLink = (typeof APP_LINKS)[number];
+
+/** Where a banner or a mailing leads: a screen of the app or a web page. */
+export const contentLinkSchema = z
+  .string()
+  .trim()
+  .max(500)
+  .refine(
+    (v) =>
+      (APP_LINKS as readonly string[]).includes(v) ||
+      (/^https:\/\/[^\s/]+/.test(v) && z.url().safeParse(v).success),
+    'A screen of the app or an https:// link',
+  );

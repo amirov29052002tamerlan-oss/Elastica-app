@@ -12,6 +12,8 @@ import { useAudit, useStaffList } from '@/lib/staff/queries';
 import { useStaff } from '@/lib/staff/session';
 
 const ENTITIES = [
+  'campaign',
+  'report',
   'membership',
   'booking',
   'class_session',

@@ -11,6 +11,7 @@ import {
 import { LEGAL_KINDS } from '@elastica/shared';
 import { Plus } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { LinkField, linkOk } from '@/components/staff/link-field';
 import { ImageUpload } from '@/components/staff/image-upload';
 import { Button } from '@/components/ui/button';
 import { Dialog } from '@/components/ui/dialog';
@@ -141,7 +142,7 @@ function BannerDialog({
     titleRu: f.titleRu.trim(),
     titleKk: f.titleKk.trim(),
     imageUrl: f.imageUrl!,
-    link: f.link.trim() || null,
+    link: f.link || null,
     startsAt: f.startsAt ? fromLocalInput(f.startsAt, tz) : null,
     endsAt: f.endsAt ? fromLocalInput(f.endsAt, tz) : null,
     sort: Number(f.sort) || 0,
@@ -162,6 +163,7 @@ function BannerDialog({
     f.titleRu.trim() &&
     f.titleKk.trim() &&
     f.imageUrl &&
+    linkOk(f.link) &&
     (!f.startsAt || !f.endsAt || f.startsAt < f.endsAt);
   return (
     <Dialog
@@ -205,9 +207,7 @@ function BannerDialog({
             onChange={(v) => setF((p) => ({ ...p, imageUrl: v }))}
           />
         </div>
-        <Field label={t('content.link')} hint={t('common.optional')}>
-          {(id) => <Input id={id} value={f.link} onChange={txt('link')} placeholder="https://" />}
-        </Field>
+        <LinkField value={f.link} onChange={(link) => setF((p) => ({ ...p, link }))} />
         <Field label={t('nav.branch')}>
           {(id) => (
             <Select id={id} value={f.branchId} onChange={txt('branchId')}>

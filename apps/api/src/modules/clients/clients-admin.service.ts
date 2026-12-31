@@ -12,6 +12,7 @@ import { Clock } from '../../common/clock.js';
 import { isUniqueViolation, lockUser } from '../../common/db/tx.js';
 import { AppException } from '../../common/errors/app-exception.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
+import { marketingConsent } from '../auth/auth.service.js';
 import { AuditService } from '../audit/audit.service.js';
 import { toMembershipDto } from '../memberships/memberships.service.js';
 
@@ -150,6 +151,7 @@ export class ClientsAdminService {
       deletedAt: u.deletedAt?.toISOString() ?? null,
       mergedIntoId: u.mergedIntoId,
       consentPdAt: u.consentPdAt?.toISOString() ?? null,
+      marketingConsent: marketingConsent(u),
       createdAt: u.createdAt.toISOString(),
       visitsTotal,
       memberships: u.memberships.map(toMembershipDto),
@@ -406,6 +408,13 @@ export class ClientsAdminService {
           altegioId: main.altegioId ?? dup.altegioId,
           consentPdAt: main.consentPdAt ?? dup.consentPdAt,
           consentPdVer: main.consentPdVer ?? dup.consentPdVer,
+          // an answer about mailings given on the main card wins; otherwise the duplicate's
+          ...(main.marketingConsentAt || main.marketingOptOutAt
+            ? {}
+            : {
+                marketingConsentAt: dup.marketingConsentAt,
+                marketingOptOutAt: dup.marketingOptOutAt,
+              }),
         },
       });
       const result = {

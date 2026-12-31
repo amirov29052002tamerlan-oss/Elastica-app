@@ -73,6 +73,8 @@ export const ERROR_CODES = [
   'ALTEGIO_UNAVAILABLE',
   'ALTEGIO_RUN_IN_PROGRESS',
   'ALTEGIO_WRONG_MODE',
+  // mailings
+  'CAMPAIGN_LOCKED',
 ] as const;
 
 export type ErrorCode = (typeof ERROR_CODES)[number];

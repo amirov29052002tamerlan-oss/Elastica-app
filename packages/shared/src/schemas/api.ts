@@ -64,6 +64,8 @@ export const meSchema = z
     consentPdAt: isoDateTime.nullable(),
     consentPdVersion: z.string().nullable(),
     rulesAcceptedAt: isoDateTime.nullable(),
+    /** News and offers: true/false once the client answered, null when never asked. */
+    marketingConsent: z.boolean().nullable(),
     /** false until name and personal-data consent are given (first login). */
     profileComplete: z.boolean(),
   })
@@ -93,6 +95,8 @@ export const updateMeSchema = z
     /** Version of the personal-data consent text the client accepted. */
     consentPdVersion: z.string().min(1).max(40),
     rulesVersion: z.string().min(1).max(40),
+    /** News and offers by push: opt-in, withdrawn at any time. */
+    marketingConsent: z.boolean(),
   })
   .partial()
   .strict()
@@ -424,6 +428,10 @@ export const notificationSchema = z
     createdAt: isoDateTime,
   })
   .meta({ id: 'Notification' });
+
+export const unreadCountSchema = z
+  .object({ count: z.number().int() })
+  .meta({ id: 'UnreadNotifications' });
 
 // ---------- app (stage 3): public config, content, catalogs, client stats ----------
 

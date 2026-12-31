@@ -1,12 +1,20 @@
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Linking, Platform } from 'react-native';
+import { Linking, Platform, Switch, View } from 'react-native';
+import { useAuth } from '../../src/data/auth';
 import { enablePush, pushPermission } from '../../src/data/push';
-import { Button, Card, Screen, T } from '../../src/ui';
+import { useUpdateMe } from '../../src/data/queries';
+import { errorKey } from '../../src/lib/errors';
+import { Button, Card, Screen, T, useTheme } from '../../src/ui';
 
 export default function NotificationsScreen() {
   const { t } = useTranslation();
+  const c = useTheme();
+  const consent = useAuth((s) => s.user?.marketingConsent === true);
+  const update = useUpdateMe();
+  // the switch moves at once and goes back if the server did not save it
+  const marketing = update.isPending ? update.variables.marketingConsent === true : consent;
   const [status, setStatus] = useState<'granted' | 'denied' | 'undetermined'>('undetermined');
   useFocusEffect(
     useCallback(() => {
@@ -40,6 +48,25 @@ export default function NotificationsScreen() {
             onPress={() => void Linking.openSettings()}
           />
         ) : null}
+      </Card>
+      <Card>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+          <T variant="label" bold style={{ flex: 1 }}>
+            {t('profile.marketing')}
+          </T>
+          <Switch
+            testID="marketing-switch"
+            accessibilityLabel={t('profile.marketing')}
+            value={marketing}
+            disabled={update.isPending}
+            trackColor={{ true: c.accent, false: c.border }}
+            // the web build has its own prop for the thumb and a green default
+            {...(Platform.OS === 'web' ? { activeThumbColor: c.surface } : {})}
+            onValueChange={(v) => update.mutate({ marketingConsent: v })}
+          />
+        </View>
+        <T color="textMuted">{t('profile.marketingHint')}</T>
+        {update.error ? <T color="danger">{t(errorKey(update.error))}</T> : null}
       </Card>
     </Screen>
   );
