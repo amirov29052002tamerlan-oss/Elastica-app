@@ -41,7 +41,7 @@ export function SessionCard({ s, goals }: { s: Session; goals: readonly string[]
           <Avatar uri={s.trainer.photoUrl} name={trainer} size={24} />
           <T variant="caption" color="textMuted" numberOfLines={1} style={{ flex: 1 }}>
             {trainer} · {s.room.name}
-            {s.level ? ` · ${s.level}` : ''}
+            {s.level ? ` · ${t(`level.${s.level}`, { defaultValue: s.level })}` : ''}
           </T>
         </View>
         <View style={[styles.row, { flexWrap: 'wrap' }]}>

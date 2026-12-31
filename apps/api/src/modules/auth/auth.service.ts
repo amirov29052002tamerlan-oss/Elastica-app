@@ -45,8 +45,8 @@ export class AuthService {
     @Inject(Clock) private readonly clock: Clock,
   ) {}
 
-  requestCode(phone: string) {
-    return this.otp.request(phone);
+  requestCode(phone: string, ip?: string) {
+    return this.otp.request(phone, ip);
   }
 
   /**

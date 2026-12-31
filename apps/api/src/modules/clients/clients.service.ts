@@ -2,8 +2,10 @@ import { HttpStatus, Inject, Injectable, Logger } from '@nestjs/common';
 import type { VisitStats } from '@elastica/shared';
 import { Clock } from '../../common/clock.js';
 import { AppException } from '../../common/errors/app-exception.js';
+import { Prisma } from '../../generated/prisma/client.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import { AuditService } from '../audit/audit.service.js';
+import { OtpService } from '../auth/otp.service.js';
 import { BookingsService } from '../bookings/bookings.service.js';
 import { SettingsService } from '../settings/settings.service.js';
 import { visitStreaks } from './visit-stats.js';
@@ -18,6 +20,7 @@ export class ClientsService {
     @Inject(PrismaService) private readonly prisma: PrismaService,
     @Inject(SettingsService) private readonly settings: SettingsService,
     @Inject(BookingsService) private readonly bookings: BookingsService,
+    @Inject(OtpService) private readonly otp: OtpService,
     @Inject(AuditService) private readonly audit: AuditService,
     @Inject(Clock) private readonly clock: Clock,
   ) {}
@@ -68,6 +71,13 @@ export class ClientsService {
     };
   }
 
+  /** The web page of account deletion: whoever holds the phone may delete its account. */
+  async deleteAccountByCode(phone: string, code: string): Promise<void> {
+    await this.otp.verify(phone, code);
+    const user = await this.prisma.user.findUnique({ where: { phone }, select: { id: true } });
+    if (user) await this.deleteAccount(user.id); // no account: nothing to delete, same answer
+  }
+
   /**
    * Account deletion (required by App Store and Google Play). Personal data is anonymized;
    * bookings, memberships, orders and the ledger stay for financial reports. Future bookings
@@ -106,6 +116,18 @@ export class ClientsService {
       });
       await tx.userGoal.deleteMany({ where: { userId } });
       if (user.phone) await tx.otpCode.deleteMany({ where: { phone: user.phone } });
+      // Free text about her and old names and phones in the audit log: who did what stays,
+      // the personal data does not.
+      await tx.clientNote.deleteMany({ where: { clientId: userId } });
+      await tx.auditLog.updateMany({
+        where: {
+          OR: [
+            { entity: 'user', entityId: userId },
+            { entity: 'client_note', before: { path: ['clientId'], equals: userId } },
+          ],
+        },
+        data: { before: Prisma.DbNull, after: Prisma.DbNull },
+      });
       await tx.user.update({
         where: { id: userId },
         data: {

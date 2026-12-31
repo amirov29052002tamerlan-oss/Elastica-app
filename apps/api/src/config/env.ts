@@ -1,4 +1,5 @@
 import { existsSync } from 'node:fs';
+import { phoneSchema } from '@elastica/shared';
 import { z } from 'zod';
 
 const envSchema = z
@@ -24,6 +25,24 @@ const envSchema = z
       .enum(['true', 'false'])
       .default('false')
       .transform((v) => v === 'true'),
+    // SMS gateway of OTP_PROVIDER=sms: Mobizon (https://mobizon.kz/help/api-docs/message).
+    MOBIZON_API_KEY: z.string().optional(),
+    // Registered sender name; empty = the account's default (shared) name.
+    MOBIZON_FROM: z.string().optional(),
+    MOBIZON_BASE_URL: z.string().url().default('https://api.mobizon.kz'),
+    // Sign-in for App Store / Google Play reviewers, who cannot get an SMS: this one number always
+    // gets this code. Works for a client account only. Leave both empty to turn it off.
+    REVIEW_LOGIN_PHONE: phoneSchema.optional().or(z.literal('').transform(() => undefined)),
+    REVIEW_LOGIN_CODE: z
+      .string()
+      .regex(/^\d{6}$/, 'Must be 6 digits')
+      .optional()
+      .or(z.literal('').transform(() => undefined)),
+    // Swagger at /docs. Off in production unless switched on.
+    API_DOCS_ENABLED: z
+      .enum(['true', 'false'])
+      .optional()
+      .transform((v) => (v === undefined ? undefined : v === 'true')),
     // Push notifications: `mock` only logs them, `expo` sends through the Expo push service.
     PUSH_PROVIDER: z.enum(['mock', 'expo']).default('mock'),
     // Needed when «Enhanced Security for Push Notifications» is on in the Expo dashboard.
@@ -81,6 +100,20 @@ const envSchema = z
       .or(z.literal('').transform(() => undefined)),
   })
   .superRefine((env, ctx) => {
+    if (env.OTP_PROVIDER === 'sms' && !env.MOBIZON_API_KEY) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['MOBIZON_API_KEY'],
+        message: 'required with OTP_PROVIDER=sms',
+      });
+    }
+    if (!env.REVIEW_LOGIN_PHONE !== !env.REVIEW_LOGIN_CODE) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['REVIEW_LOGIN_CODE'],
+        message: 'set REVIEW_LOGIN_PHONE and REVIEW_LOGIN_CODE together',
+      });
+    }
     if (
       env.PAYMENT_PROVIDER === 'mock' &&
       env.NODE_ENV === 'production' &&

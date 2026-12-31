@@ -230,8 +230,36 @@ describe('DELETE /me', () => {
       data: { userId: u.id, token: `ExponentPushToken[${u.id}]`, platform: 'ios' },
     });
 
+    // what staff wrote about her, and her old phone in the audit log
+    const admin = await makeUser(t.prisma, ['client', 'admin']);
+    await t.prisma.clientNote.create({
+      data: { clientId: u.id, authorId: admin.id, body: 'note' },
+    });
+    await t.prisma.auditLog.createMany({
+      data: [
+        {
+          actorId: admin.id,
+          entity: 'user',
+          entityId: u.id,
+          action: 'update',
+          before: { phone: u.phone },
+        },
+        {
+          actorId: admin.id,
+          entity: 'client_note',
+          entityId: 'x',
+          action: 'delete',
+          before: { clientId: u.id, body: 'old' },
+        },
+      ],
+    });
+
     await http().delete('/me').set('Authorization', `Bearer ${token}`).expect(204);
 
+    expect(await t.prisma.clientNote.count({ where: { clientId: u.id } })).toBe(0);
+    const audit = await t.prisma.auditLog.findMany({ where: { actorId: admin.id } });
+    expect(audit).toHaveLength(2);
+    expect(audit.every((a) => a.before === null)).toBe(true);
     const after = await t.prisma.user.findUniqueOrThrow({ where: { id: u.id } });
     expect(after).toMatchObject({ phone: null, firstName: null, lastName: null, birthDate: null });
     expect(after.deletedAt).not.toBeNull();

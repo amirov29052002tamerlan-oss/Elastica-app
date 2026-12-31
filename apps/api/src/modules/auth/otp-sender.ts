@@ -1,7 +1,9 @@
 import { Injectable, Logger } from '@nestjs/common';
 
-/** Delivers a one-time code by SMS or WhatsApp. Real gateways are chosen with the studio. */
+/** Delivers a one-time code by SMS or WhatsApp. SMS goes through Mobizon. */
 export abstract class OtpSender {
+  /** Each message costs money: the per-address and daily caps apply. */
+  readonly paid: boolean = true;
   abstract send(phone: string, code: string): Promise<void>;
 }
 
@@ -12,6 +14,7 @@ export abstract class OtpSender {
 @Injectable()
 export class MockOtpSender extends OtpSender {
   private readonly logger = new Logger('MockOtp');
+  override readonly paid = false;
   private readonly last = new Map<string, string>();
 
   async send(phone: string, code: string) {

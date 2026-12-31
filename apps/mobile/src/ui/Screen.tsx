@@ -57,7 +57,7 @@ export function Screen({
               variant={back ? 'title' : 'h1'}
               accessibilityRole="header"
               style={{ flex: 1 }}
-              numberOfLines={1}
+              numberOfLines={back ? 1 : 2}
             >
               {title}
             </T>

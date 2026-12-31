@@ -14,6 +14,7 @@ import {
   sessionsForDay,
   suitsGoals,
 } from './schedule';
+import { isOutdated } from './version';
 import { dayMonth, dayStrip, formatDate, formatTime, formatUntil } from './time';
 
 const TZ = 'Asia/Almaty';
@@ -243,5 +244,19 @@ describe('payment order screen', () => {
     expect(pushRoute({ type: 'payment_paid', orderId: 'o1', membershipId: 'm1' })).toBe(
       '/order/o1',
     );
+  });
+});
+
+describe('minimum app version', () => {
+  it('compares numbers, not text', () => {
+    expect(isOutdated('1.9.0', '1.10.0')).toBe(true);
+    expect(isOutdated('1.10.0', '1.9.0')).toBe(false);
+    expect(isOutdated('1.0.0', '1.0.0')).toBe(false);
+    expect(isOutdated('1.2.3', '2.0.0')).toBe(true);
+  });
+  it('never blocks without a limit or with an unreadable version', () => {
+    expect(isOutdated('1.0.0', null)).toBe(false);
+    expect(isOutdated('1.0.0', undefined)).toBe(false);
+    expect(isOutdated('dev', '1.0.0')).toBe(false);
   });
 });

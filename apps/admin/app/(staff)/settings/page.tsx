@@ -13,6 +13,8 @@ import { qk, useSettings } from '@/lib/staff/queries';
 import { useStaff } from '@/lib/staff/session';
 
 // Keys grouped the way the studio thinks about them. Every key of `settingsSchema` is here once.
+// geo_check_enabled and geo_radius_m are not shown: version 1.0 of the app does not ask for the
+// location (stage 8), so switching the check on would refuse every check-in.
 const GROUPS: Array<{ key: string; keys: SettingKey[] }> = [
   {
     key: 'booking',
@@ -39,8 +41,6 @@ const GROUPS: Array<{ key: string; keys: SettingKey[] }> = [
       'checkin_rate_limit_per_min',
       'qr_rotate_sec',
       'qr_token_ttl_sec',
-      'geo_check_enabled',
-      'geo_radius_m',
     ],
   },
   { key: 'memberships', keys: ['auto_activate_days'] },
@@ -59,7 +59,18 @@ const GROUPS: Array<{ key: string; keys: SettingKey[] }> = [
       'marketing_max_per_week',
     ],
   },
-  { key: 'login', keys: ['otp_ttl_sec', 'otp_max_attempts', 'otp_resend_sec', 'otp_max_per_hour'] },
+  {
+    key: 'login',
+    keys: [
+      'otp_ttl_sec',
+      'otp_max_attempts',
+      'otp_resend_sec',
+      'otp_max_per_hour',
+      'otp_max_per_hour_ip',
+      'otp_max_per_day_total',
+    ],
+  },
+  { key: 'app', keys: ['min_app_version', 'app_store_url', 'google_play_url'] },
   { key: 'studio', keys: ['timezone', 'studio_contacts'] },
   {
     key: 'altegio',
@@ -78,7 +89,12 @@ const ENUMS: Partial<Record<SettingKey, readonly string[]>> = {
 };
 
 /** Text settings that may be empty: stored as null. */
-const NULLABLE_TEXT = new Set<SettingKey>(['kaspi_manual_url']);
+const NULLABLE_TEXT = new Set<SettingKey>([
+  'kaspi_manual_url',
+  'min_app_version',
+  'app_store_url',
+  'google_play_url',
+]);
 
 const CONTACTS = ['phone', 'whatsapp', 'instagram', 'two_gis_url'] as const;
 

@@ -1,0 +1,122 @@
+# Production on one server in Kazakhstan (docs/release.md):
+#   cd infra/production && cp .env.example .env && chmod 600 .env   # fill it in
+#   docker compose up -d --build
+# Only Caddy is reachable from outside. Files (photos, banners) and backups are in the hoster's S3.
+
+name: elastica-prod
+
+x-logging: &logging
+  logging:
+    driver: json-file
+    options: { max-size: '20m', max-file: '5' }
+
+services:
+  postgres:
+    <<: *logging
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: elastica
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set it in .env}
+      POSTGRES_DB: elastica
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ../postgres/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U elastica -d elastica']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    <<: *logging
+    image: redis:7-alpine
+    restart: unless-stopped
+    # noeviction: the job queue lives here
+    command: ['redis-server', '--appendonly', 'yes', '--maxmemory-policy', 'noeviction']
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  api:
+    <<: *logging
+    build:
+      context: ../..
+      dockerfile: apps/api/Dockerfile
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgresql://elastica:${POSTGRES_PASSWORD}@postgres:5432/elastica?schema=public
+      REDIS_URL: redis://redis:6379
+      PUBLIC_API_URL: https://${API_DOMAIN:?set it in .env}
+      # the kiosk page and the account deletion page call the API from the browser
+      CORS_ORIGINS: https://${ADMIN_DOMAIN:?set it in .env},https://${SITE_DOMAIN:?set it in .env}
+      # no test sign-in or test payments here, whatever .env says
+      OTP_ALLOW_MOCK_IN_PRODUCTION: 'false'
+      PAYMENT_ALLOW_MOCK_IN_PRODUCTION: 'false'
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    healthcheck:
+      test: ['CMD', 'wget', '-q', '-O', '/dev/null', 'http://127.0.0.1:3000/health']
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
+
+  admin:
+    <<: *logging
+    build:
+      context: ../..
+      dockerfile: apps/admin/Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: https://${API_DOMAIN}
+    restart: unless-stopped
+    environment:
+      API_INTERNAL_URL: http://api:3000
+    depends_on:
+      api: { condition: service_healthy }
+
+  caddy:
+    <<: *logging
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports: ['80:80', '443:443', '443:443/udp']
+    environment:
+      API_DOMAIN: ${API_DOMAIN}
+      ADMIN_DOMAIN: ${ADMIN_DOMAIN}
+      SITE_DOMAIN: ${SITE_DOMAIN}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddydata:/data
+    depends_on: [api, admin]
+
+  # every night: encrypted dump of the database to S3, copies older than 30 days are deleted
+  backup:
+    <<: *logging
+    build: ../backup
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql://elastica:${POSTGRES_PASSWORD}@postgres:5432/elastica
+      BACKUP_PASSPHRASE: ${BACKUP_PASSPHRASE:?set it in .env}
+      BACKUP_AT: ${BACKUP_AT:-04:00}
+      BACKUP_KEEP_DAYS: ${BACKUP_KEEP_DAYS:-30}
+      BACKUP_S3_BUCKET: ${BACKUP_S3_BUCKET:?set it in .env}
+      BACKUP_PING_URL: ${BACKUP_PING_URL:-}
+      S3_ENDPOINT: ${S3_ENDPOINT}
+      S3_REGION: ${S3_REGION}
+      AWS_ACCESS_KEY_ID: ${BACKUP_S3_ACCESS_KEY:-${S3_ACCESS_KEY}}
+      AWS_SECRET_ACCESS_KEY: ${BACKUP_S3_SECRET_KEY:-${S3_SECRET_KEY}}
+      TZ: Asia/Almaty
+    depends_on:
+      postgres: { condition: service_healthy }
+
+volumes:
+  pgdata:
+  redisdata:
+  caddydata:

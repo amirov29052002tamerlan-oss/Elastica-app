@@ -1,0 +1,9 @@
+{
+  "ios": {
+    "CFBundleDisplayName": "Elastica",
+    "NSCameraUsageDescription": "Камера нужна, чтобы отсканировать QR-код на стойке студии и отметить посещение.",
+    "NSCalendarsUsageDescription": "Чтобы добавить занятие в ваш календарь, когда вы нажимаете «Добавить в календарь».",
+    "NSMicrophoneUsageDescription": "Elastica не записывает звук: камера нужна только для QR-кода.",
+    "NSRemindersUsageDescription": "Elastica не использует список напоминаний."
+  }
+}

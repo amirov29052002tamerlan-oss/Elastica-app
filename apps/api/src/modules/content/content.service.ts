@@ -54,6 +54,9 @@ export class ContentService {
         instagram: s.studio_contacts.instagram,
         twoGisUrl: s.studio_contacts.two_gis_url,
       },
+      minAppVersion: s.min_app_version,
+      appStoreUrl: s.app_store_url,
+      googlePlayUrl: s.google_play_url,
       branches: branches.map((b) => ({
         id: b.id,
         name: b.name,

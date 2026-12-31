@@ -30,6 +30,12 @@ export const otpRequestResultSchema = z
   })
   .meta({ id: 'OtpRequestResult' });
 
+/** Account deletion from the web page, without the app (Google Play requires one). */
+export const deleteAccountByCodeSchema = z
+  .object({ phone: phoneSchema, code: z.string().regex(/^\d{6}$/) })
+  .meta({ id: 'DeleteAccountByCode' });
+export type DeleteAccountByCode = z.infer<typeof deleteAccountByCodeSchema>;
+
 export const otpVerifySchema = z
   .object({
     phone: phoneSchema,
@@ -477,6 +483,10 @@ export const appConfigSchema = z
     /** Manual Kaspi mode: the studio confirms each payment by hand. */
     paymentManual: z.boolean(),
     contacts: studioContactsSchema,
+    /** Versions below this one must update; null = no limit. */
+    minAppVersion: z.string().nullable(),
+    appStoreUrl: z.string().nullable(),
+    googlePlayUrl: z.string().nullable(),
     branches: z.array(appBranchSchema),
     /** Current published version of each legal text; consent stores the version. */
     legal: z.array(z.object({ kind: z.enum(LEGAL_KINDS), version: z.string() })),

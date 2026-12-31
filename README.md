@@ -13,7 +13,7 @@ apps/mobile     Expo SDK 58, Expo Router
 packages/shared zod schemas (API requests and responses), enums, error codes, settings defaults, i18n (ru, kk), design tokens
 packages/api-client  generated from the API's OpenAPI document (orval): typed fetch functions + TanStack Query hooks
 packages/config shared ESLint presets
-infra/          Caddy, Postgres init, local S3 (SeaweedFS) scripts
+infra/          local Caddy, Postgres init, S3 (SeaweedFS); production/ server config; backup/ copies of the database
 ```
 
 ## Requirements
@@ -153,10 +153,25 @@ A unit test fails when `openapi.json` is out of date.
   `campaigns-send` job sends in batches; one row per mailing and client makes a restart safe.
 - Push: `PUSH_PROVIDER=mock` writes to the log, `expo` sends through the Expo push service
   (`EXPO_ACCESS_TOKEN` is optional). A phone gets a token only in a build with an EAS project id (`extra.eas.projectId`)
-  and Apple / Google push keys, which belong to stage 8. The `push-receipts` job collects delivery
+  and Apple / Google push keys (docs/release.md). The `push-receipts` job collects delivery
   results and drops dead devices.
 - E2E: `apps/admin/e2e/stage7-reports-campaigns.spec.ts` (`JOBS_RUN=1` when the API runs with jobs) and
   `node apps/mobile/e2e/inbox.mjs --api-log /tmp/api.log`.
+
+## Production and the stores (stage 8)
+
+[docs/release.md](docs/release.md) is the step-by-step guide: server, first start, backups and restore, keys,
+builds, store submission. In short:
+
+- `infra/production`: compose file, Caddyfile and `.env.example` of the server. First start:
+  `node dist/cli/bootstrap-production.js` creates the owner and the studio's real data, `--check` lists
+  what is missing before the launch.
+- `infra/backup`: nightly encrypted dump to a private S3 bucket, `restore.sh` into an empty database;
+  `test.sh` (also in CI) restores a copy and compares every table.
+- `OTP_PROVIDER=sms` sends codes through Mobizon, with limits per phone, per IP and per day.
+- Public pages without sign-in, served by the admin app on the studio's domain: `/about`, `/privacy`, `/offer`,
+  `/rules`, `/consent`, `/delete-account` (`?lang=kk`).
+- Drafts of the legal texts for the studio's lawyer: [docs/legal-drafts](docs/legal-drafts).
 
 ## Checks
 

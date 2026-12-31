@@ -1,4 +1,4 @@
-import { Body, Controller, Get, HttpCode, Inject, Patch, Post } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Inject, Ip, Patch, Post } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import {
   authTokensSchema,
@@ -27,8 +27,8 @@ export class AuthController {
   @HttpCode(200)
   @ApiZodBody(otpRequestSchema)
   @ApiZodResponse(otpRequestResultSchema)
-  request(@Body(zp(otpRequestSchema)) body: OtpRequest) {
-    return this.auth.requestCode(body.phone);
+  request(@Body(zp(otpRequestSchema)) body: OtpRequest, @Ip() ip: string) {
+    return this.auth.requestCode(body.phone, ip);
   }
 
   @Public()
