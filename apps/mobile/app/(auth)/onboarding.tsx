@@ -21,6 +21,7 @@ export default function OnboardingScreen() {
   const [birth, setBirth] = useState('');
   const [pd, setPd] = useState(false);
   const [rules, setRules] = useState(false);
+  const [marketing, setMarketing] = useState(false);
   if (!user) return <Redirect href="/phone" />;
 
   const birthDate = birth.trim() ? parseBirthDate(birth) : null;
@@ -37,6 +38,7 @@ export default function OnboardingScreen() {
         ...(birthDate ? { birthDate } : {}),
         consentPdVersion: version('pd_consent'),
         rulesVersion: version('studio_rules'),
+        marketingConsent: marketing,
       },
       { onSuccess: () => router.replace({ pathname: '/goals', params: { first: '1' } }) },
     );
@@ -105,6 +107,12 @@ export default function OnboardingScreen() {
             onChange={setRules}
             label={t('onboarding.consentRules')}
             extra={read('studio_rules')}
+          />
+          <Checkbox
+            testID="consent-marketing"
+            checked={marketing}
+            onChange={setMarketing}
+            label={t('onboarding.consentMarketing')}
           />
         </View>
         {update.error ? <T color="danger">{t(errorKey(update.error))}</T> : null}

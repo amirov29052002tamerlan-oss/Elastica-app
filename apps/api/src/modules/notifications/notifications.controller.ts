@@ -9,7 +9,7 @@ import {
   Post,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
-import { notificationSchema, pushTokenSchema } from '@elastica/shared';
+import { notificationSchema, pushTokenSchema, unreadCountSchema } from '@elastica/shared';
 import type { z } from 'zod';
 import { type AuthUser, CurrentUser } from '../../common/auth/auth-user.js';
 import { ApiIdParam, ApiZodBody, ApiZodResponse, zp } from '../../common/zod/zod.js';
@@ -25,6 +25,18 @@ export class NotificationsController {
   @ApiZodResponse(notificationSchema.array())
   list(@CurrentUser() user: AuthUser) {
     return this.notifications.list(user.id);
+  }
+
+  @Get('notifications/unread-count')
+  @ApiZodResponse(unreadCountSchema)
+  async unread(@CurrentUser() user: AuthUser) {
+    return { count: await this.notifications.unreadCount(user.id) };
+  }
+
+  @Post('notifications/read-all')
+  @HttpCode(204)
+  async readAll(@CurrentUser() user: AuthUser) {
+    await this.notifications.markAllRead(user.id);
   }
 
   @Post('notifications/:id/read')

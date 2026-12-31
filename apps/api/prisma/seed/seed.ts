@@ -30,6 +30,8 @@ export const DEMO_KIOSK_TOKEN_2 = 'demo-kiosk-token-2-change-me';
 /** One-time code to pair a tablet on /kiosk in development, valid for a week after the seed. */
 export const DEMO_KIOSK_PAIRING_CODE = '000000';
 const PAST_DAYS = 7;
+/** Past classes and visits, so the owner's reports have a month to show. */
+const HISTORY_DAYS = 35;
 const AHEAD_DAYS = 14;
 
 /** Deterministic PRNG so every seed run produces the same demo picture. */
@@ -45,6 +47,9 @@ function rng(seed: number) {
 }
 
 const TABLES = [
+  'push_tickets',
+  'campaign_recipients',
+  'campaigns',
   'user_goals',
   'class_type_goals',
   'goals',
@@ -233,8 +238,8 @@ export async function seed(
     };
   }
 
-  // ---- schedule: templates + sessions from today-7 to today+13 ----
-  const validFrom = new Date(`${addDays(today, -PAST_DAYS)}T00:00:00Z`);
+  // ---- schedule: templates + sessions from today-35 to today+13 ----
+  const validFrom = new Date(`${addDays(today, -HISTORY_DAYS)}T00:00:00Z`);
   type Sess = {
     id: string;
     branchId: string;
@@ -261,7 +266,7 @@ export async function seed(
           validFrom,
         },
       });
-      for (let d = -PAST_DAYS; d < AHEAD_DAYS; d++) {
+      for (let d = -HISTORY_DAYS; d < AHEAD_DAYS; d++) {
         const date = addDays(today, d);
         if (isoWeekday(date) !== weekday) continue;
         const startsAt = zonedTimeToUtc(date, row.time, tz);
@@ -321,6 +326,97 @@ export async function seed(
     frozen: boolean;
   }> = [];
 
+  // The month before the current memberships: an expired one with visits, misses and a sale.
+  // Its own generator keeps the rest of the demo picture as it was.
+  const branchList = Object.values(branches);
+  const past = rng(7);
+  const history = async (userId: string, i: number) => {
+    const mt = mTypes[(['p8', 'p4', 'p8', 'single'] as const)[i % 4]!]!;
+    const boughtAt = new Date(now.getTime() - (HISTORY_DAYS - (i % 5)) * DAY);
+    const until = new Date(
+      Math.min(boughtAt.getTime() + mt.validityDays * DAY, now.getTime() - (PAST_DAYS + 4) * DAY),
+    );
+    const inStudio = i % 3 !== 0;
+    const refunded = i === 7;
+    const order = await prisma.order.create({
+      data: {
+        number: `E-${orderSeq++}`,
+        userId,
+        membershipTypeId: mt.id,
+        amountKzt: mt.priceKzt,
+        status: refunded ? 'refunded' : 'paid',
+        provider: inStudio
+          ? (['cash', 'kaspi_qr_pos', 'card_pos'] as const)[i % 3]!
+          : 'kaspi_manual',
+        soldById: inStudio ? staff.admin!.id : null,
+        branchId: inStudio ? branchList[i % branchList.length]!.id : null,
+        expiresAt: new Date(boughtAt.getTime() + 15 * 60000),
+        paidAt: boughtAt,
+        refundedAt: refunded ? new Date(boughtAt.getTime() + 20 * DAY) : null,
+        refundedAmountKzt: refunded ? mt.priceKzt / 2 : null,
+        refundedById: refunded ? staff.owner!.id : null,
+        createdAt: boughtAt,
+      },
+    });
+    const m = await prisma.membership.create({
+      data: {
+        userId,
+        typeId: mt.id,
+        visitsTotal: mt.visitsCount,
+        visitsLeft: 0,
+        reserved: 0,
+        startsAt: boughtAt,
+        expiresAt: until,
+        status: refunded ? 'cancelled' : 'expired',
+        orderId: order.id,
+        createdAt: boughtAt,
+      },
+    });
+    const total = mt.visitsCount ?? 0;
+    await ledger(m.id, 'purchase', total, 0, { createdAt: boughtAt });
+    let left = total;
+    const usedDays = new Set<string>();
+    for (const s of sessions) {
+      if (left === 0 || s.startsAt >= until) break;
+      if (s.startsAt < boughtAt || !mt.allowed.includes(s.classTypeId)) continue;
+      if (s.taken >= s.capacity || usedDays.has(s.date) || past() < 0.9) continue;
+      usedDays.add(s.date);
+      const roll = past();
+      const status = roll < 0.1 ? 'no_show' : roll < 0.2 ? 'late_cancel' : 'attended';
+      if (status !== 'late_cancel') s.taken++;
+      left--;
+      const b = await prisma.booking.create({
+        data: {
+          sessionId: s.id,
+          userId,
+          membershipId: m.id,
+          status,
+          source: 'app',
+          cancelledAt: status === 'late_cancel' ? new Date(s.startsAt.getTime() - 3600000) : null,
+          createdAt: new Date(s.startsAt.getTime() - DAY),
+        },
+      });
+      const at = { bookingId: b.id, createdAt: s.startsAt };
+      await ledger(m.id, 'reserve', 0, 1, { ...at, actorId: userId });
+      await ledger(m.id, 'debit', -1, -1, {
+        ...at,
+        comment: status === 'attended' ? undefined : status,
+      });
+      if (status === 'attended') {
+        await prisma.checkin.create({
+          data: {
+            bookingId: b.id,
+            userId,
+            branchId: s.branchId,
+            method: past() < 0.8 ? 'qr' : 'manual',
+            createdAt: s.startsAt,
+          },
+        });
+      }
+    }
+    if (left) await ledger(m.id, refunded ? 'cancel' : 'expire', -left, 0, { createdAt: until });
+  };
+
   for (const [i, c] of CLIENTS.entries()) {
     const user = await prisma.user.create({
       data: {
@@ -333,8 +429,12 @@ export async function seed(
         consentPdVer: 'demo',
         rulesAcceptedAt: now,
         rulesVer: 'demo',
+        // two thirds agreed to news and offers, some declined, some were never asked
+        marketingConsentAt: i % 3 !== 2 ? now : null,
+        marketingOptOutAt: i % 6 === 5 ? now : null,
       },
     });
+    await history(user.id, i);
     if (!c.membership) continue;
     const mt = mTypes[c.membership.type]!;
     const m = c.membership;
@@ -362,6 +462,7 @@ export async function seed(
         expiresAt: new Date(purchasedAt.getTime() + 15 * 60000),
         paidAt: purchasedAt,
         soldById: i % 2 === 0 ? staff.admin!.id : null,
+        branchId: i % 2 === 0 ? branchList[i % 4 === 0 ? 0 : 1]!.id : null,
         createdAt: purchasedAt,
       },
     });
@@ -523,7 +624,19 @@ export async function seed(
       titleRu: 'Первое занятие — 3 000 ₸',
       titleKk: 'Алғашқы сабақ — 3 000 ₸',
       imageUrl: 'http://s3.localhost/elastica/banners/demo.jpg',
+      link: 'app:catalog',
       sort: 1,
+    },
+  });
+  await prisma.campaign.create({
+    data: {
+      titleRu: 'Мы скучаем!',
+      titleKk: 'Сізді сағындық!',
+      bodyRu: 'Вас давно не было на занятиях. Выберите удобное время на этой неделе.',
+      bodyKk: 'Сабаққа көптен келмедіңіз. Осы аптадан өзіңізге ыңғайлы уақытты таңдаңыз.',
+      link: 'app:schedule',
+      segment: { kind: 'sleeping', days: 14 },
+      createdById: staff.admin!.id,
     },
   });
 

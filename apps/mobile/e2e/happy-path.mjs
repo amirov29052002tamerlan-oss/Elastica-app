@@ -22,7 +22,10 @@ const API = process.env.API_URL ?? 'http://localhost:3000';
 const APP = process.env.APP_URL ?? 'http://localhost:8081';
 const LOG = args['api-log'];
 const SHOTS = args.shots;
-const KIOSK_TOKEN = process.env.KIOSK_TOKEN ?? 'demo-kiosk-token-change-me'; // seed demo tablet
+// seed demo tablets, one per branch: the class may land in either, where the hall is free
+const KIOSK_TOKENS = process.env.KIOSK_TOKEN
+  ? [process.env.KIOSK_TOKEN]
+  : ['demo-kiosk-token-change-me', 'demo-kiosk-token-2-change-me'];
 const CLIENT = process.env.CLIENT_PHONE ?? '+77010000001'; // seed client with a 12-visit pass
 const OWNER = '+77000000001';
 if (!LOG) throw new Error('--api-log <file> is required (mock OTP codes are read from it)');
@@ -174,7 +177,13 @@ try {
   await shot('06-home-booked');
 
   step('scan the kiosk QR');
-  const qr = await api('/kiosk/qr', { headers: { 'X-Kiosk-Token': KIOSK_TOKEN } });
+  let kiosk;
+  for (const token of KIOSK_TOKENS) {
+    const me = await api('/kiosk/me', { headers: { 'X-Kiosk-Token': token } });
+    if (me.branchId === session.branchId) kiosk = token;
+  }
+  if (!kiosk) throw new Error('no demo tablet in the branch of the class');
+  const qr = await api('/kiosk/qr', { headers: { 'X-Kiosk-Token': kiosk } });
   await byTestId('home-checkin').click();
   await byTestId('qr-manual').waitFor();
   await byTestId('qr-manual').fill(qr.token);

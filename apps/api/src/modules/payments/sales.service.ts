@@ -57,6 +57,12 @@ export class SalesService {
         if (!type || type.isArchived) {
           throw new AppException('NOT_FOUND', 'Membership type not on sale', HttpStatus.NOT_FOUND);
         }
+        if (
+          input.branchId &&
+          !(await tx.branch.findUnique({ where: { id: input.branchId }, select: { id: true } }))
+        ) {
+          throw new AppException('NOT_FOUND', 'Branch not found', HttpStatus.NOT_FOUND);
+        }
         const now = this.clock.now();
         const order = await createOrderWithNumber((number) =>
           tx.order.create({
@@ -70,6 +76,7 @@ export class SalesService {
               expiresAt: now,
               paidAt: now,
               soldById: actorId,
+              branchId: input.branchId ?? null,
               idempotencyKey: key,
             },
           }),

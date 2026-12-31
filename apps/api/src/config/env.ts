@@ -24,6 +24,14 @@ const envSchema = z
       .enum(['true', 'false'])
       .default('false')
       .transform((v) => v === 'true'),
+    // Push notifications: `mock` only logs them, `expo` sends through the Expo push service.
+    PUSH_PROVIDER: z.enum(['mock', 'expo']).default('mock'),
+    // Needed when «Enhanced Security for Push Notifications» is on in the Expo dashboard.
+    EXPO_ACCESS_TOKEN: z
+      .string()
+      .optional()
+      .transform((v) => v || undefined),
+    EXPO_PUSH_URL: z.string().url().default('https://exp.host/--/api/v2'),
     // Repeatable background jobs (BullMQ). Off in tests, which call the jobs directly.
     JOBS_ENABLED: z
       .enum(['true', 'false'])

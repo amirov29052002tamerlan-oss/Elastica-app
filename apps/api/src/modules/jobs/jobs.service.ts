@@ -1,6 +1,8 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { BookingsService } from '../bookings/bookings.service.js';
+import { CampaignsService } from '../campaigns/campaigns.service.js';
 import { MembershipsService } from '../memberships/memberships.service.js';
+import { ReceiptsService } from '../notifications/receipts.service.js';
 import { OrdersService } from '../payments/orders.service.js';
 import { ScheduleService } from '../schedule/schedule.service.js';
 import { WaitlistService } from '../waitlist/waitlist.service.js';
@@ -22,6 +24,8 @@ export class JobsService {
     @Inject(ScheduleService) private readonly schedule: ScheduleService,
     @Inject(WaitlistService) private readonly waitlist: WaitlistService,
     @Inject(OrdersService) private readonly orders: OrdersService,
+    @Inject(CampaignsService) private readonly campaigns: CampaignsService,
+    @Inject(ReceiptsService) private readonly receipts: ReceiptsService,
   ) {}
 
   readonly jobs: Record<string, { everyMs: number; run: (now?: Date) => Promise<number> }> = {
@@ -39,6 +43,8 @@ export class JobsService {
       everyMs: 60 * MIN,
       run: (now) => this.memberships.notifyExpiring(now),
     },
+    'campaigns-send': { everyMs: MIN, run: (now) => this.campaigns.sendDue(now) },
+    'push-receipts': { everyMs: 5 * MIN, run: (now) => this.receipts.check(now) },
     'orders-expire': { everyMs: MIN, run: (now) => this.orders.expireDue(now) },
     'generate-sessions': {
       everyMs: 60 * MIN,
@@ -65,6 +71,8 @@ export class JobsService {
       'waitlist-offers',
       'reminders',
       'memberships-expiring-notice',
+      'campaigns-send',
+      'push-receipts',
       'orders-expire',
       'generate-sessions',
     ];

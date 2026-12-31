@@ -125,7 +125,12 @@ export default function ClientCardPage() {
             ? ` · ${t('clients.born', { date: fmtDate(`${c.birthDate}T12:00:00Z`, 'UTC') })}`
             : ''}{' '}
           · {t('clients.visitsTotal', { n: c.visitsTotal })} ·{' '}
-          {t('clients.since', { date: fmtDate(c.createdAt, tz) })}
+          {t('clients.since', { date: fmtDate(c.createdAt, tz) })} ·{' '}
+          {c.marketingConsent === null
+            ? t('clients.marketing.unknown')
+            : c.marketingConsent
+              ? t('clients.marketing.yes')
+              : t('clients.marketing.no')}
         </p>
       </PageHeader>
 

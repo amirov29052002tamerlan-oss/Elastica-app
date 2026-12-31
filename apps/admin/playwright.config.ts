@@ -17,6 +17,7 @@ export default defineConfig({
     locale: 'ru-RU',
     timezoneId: 'Asia/Almaty',
     viewport: { width: 1360, height: 860 },
+    deviceScaleFactor: process.env.SHOTS_DIR ? 2 : 1,
     trace: 'off',
   },
 });

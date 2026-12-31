@@ -113,6 +113,8 @@ export class ClientsService {
           firstName: null,
           lastName: null,
           birthDate: null,
+          marketingConsentAt: null,
+          marketingOptOutAt: now,
           deletedAt: now,
         },
       });

@@ -38,6 +38,8 @@ export const settingsSchema = z.object({
   notify_expiry_days: z.number().int().min(0).default(3),
   quiet_hours_start: hhmm.default('22:00'),
   quiet_hours_end: hhmm.default('09:00'),
+  /** Mailings one client can get in any 7 days; the rest are skipped. */
+  marketing_max_per_week: z.number().int().min(1).max(7).default(2),
 
   otp_ttl_sec: z.number().int().min(30).default(300),
   otp_max_attempts: z.number().int().min(1).default(5),

@@ -12,6 +12,12 @@ type UserRow = Awaited<ReturnType<PrismaService['user']['findUniqueOrThrow']>> &
   goals: Array<{ goal: { code: string } }>;
 };
 
+/** Marketing consent: true / false once answered, null when never asked. */
+export const marketingConsent = (u: {
+  marketingConsentAt: Date | null;
+  marketingOptOutAt: Date | null;
+}) => (u.marketingOptOutAt ? false : u.marketingConsentAt ? true : null);
+
 export function toMe(u: UserRow): Me {
   return {
     id: u.id,
@@ -25,6 +31,7 @@ export function toMe(u: UserRow): Me {
     consentPdAt: u.consentPdAt?.toISOString() ?? null,
     consentPdVersion: u.consentPdVer,
     rulesAcceptedAt: u.rulesAcceptedAt?.toISOString() ?? null,
+    marketingConsent: marketingConsent(u),
     profileComplete: !!(u.firstName && u.lastName && u.consentPdAt),
   };
 }
@@ -109,6 +116,12 @@ export class AuthService {
           ...(patch.consentPdVersion
             ? { consentPdAt: now, consentPdVer: patch.consentPdVersion }
             : {}),
+          // both dates are kept: when she agreed and when she declined
+          ...(patch.marketingConsent === true
+            ? { marketingConsentAt: now, marketingOptOutAt: null }
+            : patch.marketingConsent === false
+              ? { marketingOptOutAt: now }
+              : {}),
           ...(patch.rulesVersion ? { rulesAcceptedAt: now, rulesVer: patch.rulesVersion } : {}),
         },
       });

@@ -5,6 +5,7 @@ import {
   altegioAdminTasks,
   type AltegioAdminTasksParams,
   auditList,
+  campaignsList,
   type AuditListParams,
   checkinsRoster,
   clientsAdminBookings,
@@ -57,6 +58,8 @@ export const qk = {
   kiosks: ['admin', 'kiosks'] as const,
   history: (id: string) => ['admin', 'history', id] as const,
   orders: ['admin', 'orders'] as const,
+  campaigns: ['admin', 'campaigns'] as const,
+  reports: ['admin', 'reports'] as const,
   order: (id: string) => ['admin', 'orders', id] as const,
 };
 
@@ -186,4 +189,13 @@ export const useAltegioTasks = (p: AltegioAdminTasksParams) =>
     queryKey: [...qk.altegio, 'tasks', p],
     queryFn: () => unwrap(altegioAdminTasks(p)),
     placeholderData: keepPreviousData,
+  });
+
+/** Mailings; polled while one is on its way. */
+export const useCampaigns = () =>
+  useQuery({
+    queryKey: qk.campaigns,
+    queryFn: () => unwrap(campaignsList()),
+    refetchInterval: (q) =>
+      q.state.data?.some((c) => c.status === 'sending' || c.status === 'scheduled') ? 5000 : false,
   });

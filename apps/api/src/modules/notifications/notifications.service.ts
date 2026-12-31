@@ -1,8 +1,9 @@
-import { Inject, Injectable, Logger } from '@nestjs/common';
+import { Inject, Injectable, Logger, type OnApplicationShutdown } from '@nestjs/common';
 import { type Locale, resources, zonedParts } from '@elastica/shared';
 import type { Prisma } from '../../generated/prisma/client.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
-import { PushSender } from './push-sender.js';
+import { type PushMessage, PushSender } from './push-sender.js';
+import { ReceiptsService } from './receipts.service.js';
 
 export const NOTIFICATION_TYPES = [
   'booking_confirmed',
@@ -53,13 +54,21 @@ export function render(type: NotificationType, locale: Locale, params: Notice['p
 
 /** Stores notifications in the user's language and pushes them to the user's devices. */
 @Injectable()
-export class NotificationsService {
+export class NotificationsService implements OnApplicationShutdown {
   private readonly logger = new Logger(NotificationsService.name);
 
   constructor(
     @Inject(PrismaService) private readonly prisma: PrismaService,
     @Inject(PushSender) private readonly push: PushSender,
+    @Inject(ReceiptsService) private readonly receipts: ReceiptsService,
   ) {}
+
+  /** Pushes on their way to a remote service, so a shutdown can wait for them. */
+  private readonly inFlight = new Set<Promise<void>>();
+
+  async onApplicationShutdown() {
+    await Promise.all(this.inFlight);
+  }
 
   /** Never throws: a failed push must not fail the action that caused it. */
   async send(notices: readonly Notice[]) {
@@ -76,21 +85,51 @@ export class NotificationsService {
           data: { userId: n.userId, type: n.type, title, body, data: data ?? undefined },
         });
         if (user.pushTokens.length) {
-          await this.push.send({
+          const pushed = this.deliver(row.id, {
             tokens: user.pushTokens.map((t) => t.token),
             title,
             body,
             data: { ...n.data, type: n.type, notificationId: row.id },
           });
-          await this.prisma.notification.update({
-            where: { id: row.id },
-            data: { sentAt: new Date() },
-          });
+          // a booking must not wait for a slow push service
+          if (this.push.remote) this.track(pushed);
+          else await pushed;
         }
       } catch (err) {
         this.logger.error(`notification ${n.type} failed: ${(err as Error).message}`);
       }
     }
+  }
+
+  private track(p: Promise<void>) {
+    this.inFlight.add(p);
+    void p.finally(() => this.inFlight.delete(p));
+  }
+
+  private async deliver(notificationId: string, message: PushMessage) {
+    try {
+      const results = await this.push.send([message]);
+      const accepted = await this.receipts.record(results, [notificationId]);
+      if (accepted.has(0)) {
+        await this.prisma.notification.update({
+          where: { id: notificationId },
+          data: { sentAt: new Date() },
+        });
+      }
+    } catch (err) {
+      this.logger.error(`push failed: ${(err as Error).message}`);
+    }
+  }
+
+  unreadCount(userId: string) {
+    return this.prisma.notification.count({ where: { userId, readAt: null } });
+  }
+
+  async markAllRead(userId: string) {
+    await this.prisma.notification.updateMany({
+      where: { userId, readAt: null },
+      data: { readAt: new Date() },
+    });
   }
 
   list(userId: string, limit = 50) {

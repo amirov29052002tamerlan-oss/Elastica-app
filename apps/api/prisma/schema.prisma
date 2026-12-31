@@ -140,6 +140,8 @@ model Branch {
   checkins     Checkin[]
   settings     Setting[]
   banners      Banner[]
+  orders       Order[]
+  campaigns    Campaign[]
 
   @@map("branches")
 }
@@ -165,23 +167,27 @@ model Room {
 // ---------- people ----------
 
 model User {
-  id              String    @id @default(uuid()) @db.Uuid
-  phone           String?   @unique // E.164; null after anonymization
-  firstName       String?   @map("first_name")
-  lastName        String?   @map("last_name")
-  birthDate       DateTime? @map("birth_date") @db.Date
-  locale          Locale    @default(ru)
-  roles           Role[]    @default([client])
-  consentPdAt     DateTime? @map("consent_pd_at") @db.Timestamptz
-  consentPdVer    String?   @map("consent_pd_version")
-  rulesAcceptedAt DateTime? @map("rules_accepted_at") @db.Timestamptz
-  rulesVer        String?   @map("rules_version")
-  isBlocked       Boolean   @default(false) @map("is_blocked")
-  deletedAt       DateTime? @map("deleted_at") @db.Timestamptz // anonymized
-  mergedIntoId    String?   @map("merged_into_id") @db.Uuid
-  altegioId       String?   @unique @map("altegio_id") // altegio client id
-  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz
-  updatedAt       DateTime  @updatedAt @map("updated_at") @db.Timestamptz
+  id                 String    @id @default(uuid()) @db.Uuid
+  phone              String?   @unique // E.164; null after anonymization
+  firstName          String?   @map("first_name")
+  lastName           String?   @map("last_name")
+  birthDate          DateTime? @map("birth_date") @db.Date
+  locale             Locale    @default(ru)
+  roles              Role[]    @default([client])
+  consentPdAt        DateTime? @map("consent_pd_at") @db.Timestamptz
+  consentPdVer       String?   @map("consent_pd_version")
+  rulesAcceptedAt    DateTime? @map("rules_accepted_at") @db.Timestamptz
+  rulesVer           String?   @map("rules_version")
+  // Marketing pushes are opt-in: allowed only when consent is set and opt_out is null.
+  // Both null = never asked. opt_out without consent = declined.
+  marketingConsentAt DateTime? @map("marketing_consent_at") @db.Timestamptz
+  marketingOptOutAt  DateTime? @map("marketing_opt_out_at") @db.Timestamptz
+  isBlocked          Boolean   @default(false) @map("is_blocked")
+  deletedAt          DateTime? @map("deleted_at") @db.Timestamptz // anonymized
+  mergedIntoId       String?   @map("merged_into_id") @db.Uuid
+  altegioId          String?   @unique @map("altegio_id") // altegio client id
+  createdAt          DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt          DateTime  @updatedAt @map("updated_at") @db.Timestamptz
 
   trainer         Trainer?
   pushTokens      PushToken[]
@@ -190,14 +196,16 @@ model User {
   waitlistEntries WaitlistEntry[]
   memberships     Membership[]
   orders          Order[]
-  checkins        Checkin[]          @relation("CheckinUser")
-  staffCheckins   Checkin[]          @relation("CheckinStaff")
+  checkins        Checkin[]           @relation("CheckinUser")
+  staffCheckins   Checkin[]           @relation("CheckinStaff")
   ledgerActions   MembershipLedger[]
   notifications   Notification[]
   auditActions    AuditLog[]
-  notesAbout      ClientNote[]       @relation("NoteClient")
-  notesWritten    ClientNote[]       @relation("NoteAuthor")
+  notesAbout      ClientNote[]        @relation("NoteClient")
+  notesWritten    ClientNote[]        @relation("NoteAuthor")
   goals           UserGoal[]
+  campaigns       Campaign[]
+  campaignSends   CampaignRecipient[]
 
   @@index([lastName, firstName])
   @@map("users")
@@ -585,6 +593,8 @@ model Order {
   refundedAt        DateTime?           @map("refunded_at") @db.Timestamptz
   refundedById      String?             @map("refunded_by_id") @db.Uuid
   soldById          String?             @map("sold_by_id") @db.Uuid // staff for in-studio sale
+  // branch of an in-studio sale; null for online orders and sales made before stage 7
+  branchId          String?             @map("branch_id") @db.Uuid
   idempotencyKey    String?             @unique @map("idempotency_key")
   createdAt         DateTime            @default(now()) @map("created_at") @db.Timestamptz
   updatedAt         DateTime            @updatedAt @map("updated_at") @db.Timestamptz
@@ -593,11 +603,14 @@ model Order {
   membershipType MembershipType @relation(fields: [membershipTypeId], references: [id])
   membership     Membership?
   events         PaymentEvent[]
+  branch         Branch?        @relation(fields: [branchId], references: [id])
 
   @@unique([provider, providerPaymentId])
   @@index([userId, createdAt])
   @@index([status, expiresAt])
   @@index([needsReview])
+  @@index([paidAt])
+  @@index([refundedAt])
   @@map("orders")
 }
 
@@ -676,10 +689,91 @@ model Notification {
   createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz
   updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz
 
-  user User @relation(fields: [userId], references: [id])
+  user              User               @relation(fields: [userId], references: [id])
+  campaignRecipient CampaignRecipient?
 
   @@index([userId, createdAt])
   @@map("notifications")
+}
+
+enum CampaignStatus {
+  draft
+  scheduled
+  sending
+  sent
+  cancelled
+}
+
+enum CampaignRecipientStatus {
+  pending
+  sent
+  skipped
+}
+
+/// A mailing from the admin («Рассылки»): push + in-app message to a segment of clients.
+model Campaign {
+  id           String         @id @default(uuid()) @db.Uuid
+  titleRu      String         @map("title_ru")
+  titleKk      String         @map("title_kk")
+  bodyRu       String         @map("body_ru")
+  bodyKk       String         @map("body_kk")
+  link         String? // app:<screen> or https://…
+  segment      Json // { kind, days?, visits? }, packages/shared schemas/campaigns
+  branchId     String?        @map("branch_id") @db.Uuid // clients who visited it lately
+  status       CampaignStatus @default(draft)
+  scheduledAt  DateTime?      @map("scheduled_at") @db.Timestamptz
+  startedAt    DateTime?      @map("started_at") @db.Timestamptz
+  finishedAt   DateTime?      @map("finished_at") @db.Timestamptz
+  audienceSize Int?           @map("audience_size") // whole segment at the start, with or without consent
+  createdById  String         @map("created_by_id") @db.Uuid
+  createdAt    DateTime       @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt    DateTime       @updatedAt @map("updated_at") @db.Timestamptz
+
+  branch     Branch?             @relation(fields: [branchId], references: [id])
+  createdBy  User                @relation(fields: [createdById], references: [id])
+  recipients CampaignRecipient[]
+
+  @@index([status, scheduledAt])
+  @@map("campaigns")
+}
+
+/// One row per campaign and client: a restarted or parallel send cannot message anyone twice.
+model CampaignRecipient {
+  id             String                  @id @default(uuid()) @db.Uuid
+  campaignId     String                  @map("campaign_id") @db.Uuid
+  userId         String                  @map("user_id") @db.Uuid
+  status         CampaignRecipientStatus @default(pending)
+  reason         String? // why skipped: no_consent, weekly_limit, account_closed, cancelled
+  pushStatus     String?                 @map("push_status") // null = no device; queued, accepted, delivered, failed
+  notificationId String?                 @unique @map("notification_id") @db.Uuid
+  sentAt         DateTime?               @map("sent_at") @db.Timestamptz
+  createdAt      DateTime                @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt      DateTime                @updatedAt @map("updated_at") @db.Timestamptz
+
+  campaign     Campaign      @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  user         User          @relation(fields: [userId], references: [id])
+  notification Notification? @relation(fields: [notificationId], references: [id])
+
+  @@unique([campaignId, userId])
+  @@index([campaignId, status])
+  @@index([userId, sentAt])
+  @@map("campaign_recipients")
+}
+
+/// Expo push tickets waiting for a delivery receipt; removed after a week.
+model PushTicket {
+  id             String    @id @default(uuid()) @db.Uuid
+  ticketId       String    @unique @map("ticket_id")
+  token          String
+  notificationId String?   @map("notification_id") @db.Uuid
+  status         String    @default("pending") // pending, ok, error, expired
+  error          String?
+  checkedAt      DateTime? @map("checked_at") @db.Timestamptz
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt      DateTime  @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@index([status, createdAt])
+  @@map("push_tickets")
 }
 
 model Banner {

@@ -11,3 +11,5 @@ export * from './schemas/checkins.js';
 export * from './schemas/admin.js';
 export * from './schemas/payments.js';
 export * from './schemas/altegio.js';
+export * from './schemas/reports.js';
+export * from './schemas/campaigns.js';

@@ -8,7 +8,7 @@ import {
   PAYMENT_PROVIDERS,
   ROLES,
 } from '../enums.js';
-import { phoneSchema, uuidSchema } from './common.js';
+import { contentLinkSchema, phoneSchema, uuidSchema } from './common.js';
 import { LEGAL_KINDS, membershipSchema, sessionSchema } from './api.js';
 
 // Request and response shapes of the staff API (/admin/*): web admin and trainer cabinet.
@@ -147,6 +147,8 @@ export const clientDetailSchema = z
     deletedAt: isoDateTime.nullable(),
     mergedIntoId: uuidSchema.nullable(),
     consentPdAt: isoDateTime.nullable(),
+    /** News and offers: her own answer in the app, null when never asked. */
+    marketingConsent: z.boolean().nullable(),
     createdAt: isoDateTime,
     visitsTotal: z.number().int(),
     memberships: z.array(membershipSchema),
@@ -212,6 +214,8 @@ export const studioSaleSchema = z
     userId: uuidSchema,
     typeId: uuidSchema,
     method: z.enum(STUDIO_PAYMENT_METHODS),
+    /** Branch where it is sold, for the sales report. */
+    branchId: uuidSchema.optional(),
     comment: z.string().trim().max(500).optional(),
   })
   .meta({ id: 'StudioSale' });
@@ -437,7 +441,7 @@ const bannerFields = {
   titleRu: name,
   titleKk: name,
   imageUrl: z.string().url().max(500),
-  link: z.string().max(500).nullable(),
+  link: contentLinkSchema.nullable(),
   startsAt: isoDateTime.nullable(),
   endsAt: isoDateTime.nullable(),
   sort: z.number().int().min(0).max(1000),
@@ -449,7 +453,8 @@ export const bannerPatchSchema = z
   .strict()
   .meta({ id: 'BannerPatch' });
 export const adminBannerSchema = z
-  .object({ id: uuidSchema, ...bannerFields })
+  // links saved before stage 7 were free text
+  .object({ id: uuidSchema, ...bannerFields, link: z.string().nullable() })
   .meta({ id: 'AdminBanner' });
 export type AdminBanner = z.infer<typeof adminBannerSchema>;
 

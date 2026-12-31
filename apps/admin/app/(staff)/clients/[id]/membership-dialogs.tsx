@@ -38,6 +38,7 @@ export function SellDialog({
   userId: string;
 }) {
   const t = useT();
+  const { branch } = useStaff();
   const types = useTypes();
   const [typeId, setTypeId] = useState('');
   const [method, setMethod] = useState<StudioSaleMethod>('cash');
@@ -55,7 +56,7 @@ export function SellDialog({
     () =>
       unwrap(
         salesSell(
-          { userId, typeId, method, comment: comment.trim() || undefined },
+          { userId, typeId, method, branchId: branch?.id, comment: comment.trim() || undefined },
           { headers: { 'Idempotency-Key': key } },
         ),
       ),

@@ -16,6 +16,8 @@ const pairs: Array<[string, readonly string[], Record<string, string>]> = [
   ['PaymentProviderKind', shared.PAYMENT_PROVIDERS, prisma.PaymentProviderKind],
   ['CheckinMethod', shared.CHECKIN_METHODS, prisma.CheckinMethod],
   ['Platform', shared.PLATFORMS, prisma.Platform],
+  ['CampaignStatus', shared.CAMPAIGN_STATUSES, prisma.CampaignStatus],
+  ['CampaignRecipientStatus', shared.CAMPAIGN_RECIPIENT_STATUSES, prisma.CampaignRecipientStatus],
 ];
 
 describe('shared enums match Prisma', () => {

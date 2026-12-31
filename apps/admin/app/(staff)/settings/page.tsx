@@ -56,6 +56,7 @@ const GROUPS: Array<{ key: string; keys: SettingKey[] }> = [
       'notify_expiry_days',
       'quiet_hours_start',
       'quiet_hours_end',
+      'marketing_max_per_week',
     ],
   },
   { key: 'login', keys: ['otp_ttl_sec', 'otp_max_attempts', 'otp_resend_sec', 'otp_max_per_hour'] },

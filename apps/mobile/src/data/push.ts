@@ -1,9 +1,9 @@
-import { notificationsRegisterToken } from '@elastica/api-client';
+import { notificationsRead, notificationsRegisterToken } from '@elastica/api-client';
 import Constants from 'expo-constants';
 import * as Notifications from 'expo-notifications';
-import { router } from 'expo-router';
 import { Platform } from 'react-native';
 import { pushRoute } from '../lib/push-route';
+import { openTarget } from './open-target';
 
 Notifications.setNotificationHandler({
   handleNotification: async () => ({
@@ -49,8 +49,11 @@ export async function enablePush(ask: boolean): Promise<boolean> {
 export function listenToNotificationTaps(): () => void {
   if (Platform.OS === 'web') return () => undefined;
   const open = (r: Notifications.NotificationResponse | null) => {
-    const route = pushRoute(r?.notification.request.content.data);
-    if (route) router.push(route as never);
+    const data = r?.notification.request.content.data;
+    // a tapped push is read; mailings count these as «открыли»
+    if (typeof data?.notificationId === 'string')
+      void notificationsRead(data.notificationId).catch(() => undefined);
+    openTarget(pushRoute(data));
   };
   void Notifications.getLastNotificationResponseAsync().then(open);
   const sub = Notifications.addNotificationResponseReceivedListener(open);

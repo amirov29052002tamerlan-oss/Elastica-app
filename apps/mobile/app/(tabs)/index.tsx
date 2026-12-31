@@ -5,12 +5,16 @@ import { useTranslation } from 'react-i18next';
 import { Image, ScrollView, View } from 'react-native';
 import { useAuth } from '../../src/data/auth';
 import { useAppConfig, useBanners, useMyBookings, useMyMemberships } from '../../src/data/queries';
+import { openTarget } from '../../src/data/open-target';
+import { Bell } from '../../src/features/Bell';
 import { useCancelFlow } from '../../src/features/CancelBooking';
+import { MarketingCard } from '../../src/features/MarketingCard';
 import { MembershipCard } from '../../src/features/MembershipCard';
 import { PendingOrderCard } from '../../src/features/PendingOrderCard';
 import { useWhen } from '../../src/features/useDayLabel';
 import { checkinWindow, nextBooking } from '../../src/lib/booking';
 import { useLoc, useLocale, useNow, useTz } from '../../src/lib/hooks';
+import { linkTarget } from '../../src/lib/push-route';
 import { formatTime, formatUntil } from '../../src/lib/time';
 import { Button, Card, EmptyState, Screen, SkeletonCard, T } from '../../src/ui';
 
@@ -65,6 +69,7 @@ export default function HomeScreen() {
   return (
     <Screen
       title={user?.firstName ? t('home.hello', { name: user.firstName }) : t('tabs.home')}
+      right={<Bell />}
       onRefresh={() => {
         void bookings.refetch();
         void memberships.refetch();
@@ -147,6 +152,8 @@ export default function HomeScreen() {
         onPress={() => router.push('/bookings')}
       />
 
+      <MarketingCard />
+
       {/* banners from the admin */}
       {banners.data?.length ? (
         <View style={{ gap: spacing.sm }}>
@@ -159,7 +166,13 @@ export default function HomeScreen() {
             contentContainerStyle={{ gap: spacing.md }}
           >
             {banners.data.map((b) => (
-              <Card key={b.id} style={{ width: 260, padding: 0, overflow: 'hidden' }}>
+              <Card
+                key={b.id}
+                testID="banner"
+                accessibilityLabel={loc(b.titleRu, b.titleKk)}
+                onPress={linkTarget(b.link) ? () => openTarget(linkTarget(b.link)) : undefined}
+                style={{ width: 260, padding: 0, overflow: 'hidden' }}
+              >
                 <Image
                   source={{ uri: b.imageUrl }}
                   style={{

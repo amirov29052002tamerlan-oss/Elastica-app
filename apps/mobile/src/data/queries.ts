@@ -21,6 +21,9 @@ import {
   membershipsHistory,
   membershipsMine,
   membershipsUnfreeze,
+  notificationsList,
+  notificationsReadAll,
+  notificationsUnread,
   ordersCancel,
   ordersCreate,
   ordersGet,
@@ -57,6 +60,8 @@ export const qk = {
   history: (id: string) => ['me', 'memberships', id, 'history'] as const,
   catalog: ['membership-types'] as const,
   stats: ['me', 'stats'] as const,
+  notifications: ['me', 'notifications'] as const,
+  unread: ['me', 'notifications', 'unread'] as const,
   orders: ['me', 'orders'] as const,
   order: (id: string) => ['me', 'orders', id] as const,
   legal: (kind: LegalKind) => ['legal', kind] as const,
@@ -165,6 +170,33 @@ export const useStats = () =>
     queryFn: async () => (await clientsStats()).data,
     enabled: signedIn(),
   });
+
+export const useNotifications = () =>
+  useQuery({
+    queryKey: qk.notifications,
+    queryFn: async () => (await notificationsList()).data,
+    enabled: signedIn(),
+    staleTime: 0,
+  });
+
+/** The number on the bell; checked once a minute while Home is open. */
+export const useUnreadCount = () =>
+  useQuery({
+    queryKey: qk.unread,
+    queryFn: async () => (await notificationsUnread()).data.count,
+    enabled: signedIn(),
+    refetchInterval: 60_000,
+  });
+
+export function useReadAll() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async () => {
+      await notificationsReadAll();
+    },
+    onSuccess: () => qc.setQueryData(qk.unread, 0),
+  });
+}
 
 /** Everything a booking change touches: seats, my lists, balances. */
 function useInvalidateBookings() {
