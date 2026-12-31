@@ -52,7 +52,13 @@ export const isStaffUser = (roles: readonly string[]) =>
   roles.some((r) => (STAFF_ROLES as readonly string[]).includes(r));
 
 /** Request headers passed through to the API. */
-export const FORWARD_HEADERS = ['content-type', 'idempotency-key', 'accept-language'] as const;
+export const FORWARD_HEADERS = [
+  'content-type',
+  'idempotency-key',
+  'accept-language',
+  // the visitor's address set by Caddy: the API limits sign-in codes per address
+  'x-forwarded-for',
+] as const;
 
 /** Same-origin check for state-changing requests (cookies are SameSite=Strict as well). */
 export function sameOrigin(origin: string | null, host: string | null): boolean {

@@ -4,6 +4,7 @@ import { Clock } from '../../common/clock.js';
 import { AppException } from '../../common/errors/app-exception.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import { AuditService } from '../audit/audit.service.js';
+import { OtpService } from '../auth/otp.service.js';
 import { BookingsService } from '../bookings/bookings.service.js';
 import { SettingsService } from '../settings/settings.service.js';
 import { visitStreaks } from './visit-stats.js';
@@ -18,6 +19,7 @@ export class ClientsService {
     @Inject(PrismaService) private readonly prisma: PrismaService,
     @Inject(SettingsService) private readonly settings: SettingsService,
     @Inject(BookingsService) private readonly bookings: BookingsService,
+    @Inject(OtpService) private readonly otp: OtpService,
     @Inject(AuditService) private readonly audit: AuditService,
     @Inject(Clock) private readonly clock: Clock,
   ) {}
@@ -66,6 +68,13 @@ export class ClientsService {
       total: sessions.length,
       favorites,
     };
+  }
+
+  /** The web page of account deletion: whoever holds the phone may delete its account. */
+  async deleteAccountByCode(phone: string, code: string): Promise<void> {
+    await this.otp.verify(phone, code);
+    const user = await this.prisma.user.findUnique({ where: { phone }, select: { id: true } });
+    if (user) await this.deleteAccount(user.id); // no account: nothing to delete, same answer
   }
 
   /**

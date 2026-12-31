@@ -637,6 +637,36 @@
         "tags": ["auth"]
       }
     },
+    "/account/delete": {
+      "post": {
+        "operationId": "accountRemoveByCode",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional on mutating requests: a repeated request with the same key replays the first response",
+            "schema": {}
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeleteAccountByCode"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "tags": ["clients"]
+      }
+    },
     "/me/stats": {
       "get": {
         "operationId": "clientsStats",
@@ -8180,6 +8210,20 @@
         "required": ["month", "total", "streakWeeks", "bestStreakWeeks", "favorites"],
         "additionalProperties": false
       },
+      "DeleteAccountByCode": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "pattern": "^\\+7\\d{10}$"
+          },
+          "code": {
+            "type": "string",
+            "pattern": "^\\d{6}$"
+          }
+        },
+        "required": ["phone", "code"]
+      },
       "AdminBanner": {
         "type": "object",
         "properties": {
@@ -8482,6 +8526,18 @@
           "contacts": {
             "$ref": "#/components/schemas/StudioContacts"
           },
+          "minAppVersion": {
+            "nullable": true,
+            "type": "string"
+          },
+          "appStoreUrl": {
+            "nullable": true,
+            "type": "string"
+          },
+          "googlePlayUrl": {
+            "nullable": true,
+            "type": "string"
+          },
           "branches": {
             "type": "array",
             "items": {
@@ -8521,6 +8577,9 @@
           "onlineSaleEnabled",
           "paymentManual",
           "contacts",
+          "minAppVersion",
+          "appStoreUrl",
+          "googlePlayUrl",
           "branches",
           "legal"
         ],
@@ -12166,6 +12225,36 @@
             "minimum": 1,
             "maximum": 9007199254740991
           },
+          "otp_max_per_hour_ip": {
+            "default": 30,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "otp_max_per_day_total": {
+            "default": 1000,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "min_app_version": {
+            "default": null,
+            "nullable": true,
+            "type": "string",
+            "pattern": "^\\d+\\.\\d+\\.\\d+$"
+          },
+          "app_store_url": {
+            "default": null,
+            "nullable": true,
+            "type": "string",
+            "format": "uri"
+          },
+          "google_play_url": {
+            "default": null,
+            "nullable": true,
+            "type": "string",
+            "format": "uri"
+          },
           "studio_contacts": {
             "default": {
               "phone": null,
@@ -12268,6 +12357,11 @@
           "otp_max_attempts",
           "otp_resend_sec",
           "otp_max_per_hour",
+          "otp_max_per_hour_ip",
+          "otp_max_per_day_total",
+          "min_app_version",
+          "app_store_url",
+          "google_play_url",
           "studio_contacts",
           "altegio_mode",
           "altegio_import_weeks",
@@ -12451,6 +12545,36 @@
             "type": "integer",
             "minimum": 1,
             "maximum": 9007199254740991
+          },
+          "otp_max_per_hour_ip": {
+            "default": 30,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "otp_max_per_day_total": {
+            "default": 1000,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "min_app_version": {
+            "default": null,
+            "nullable": true,
+            "type": "string",
+            "pattern": "^\\d+\\.\\d+\\.\\d+$"
+          },
+          "app_store_url": {
+            "default": null,
+            "nullable": true,
+            "type": "string",
+            "format": "uri"
+          },
+          "google_play_url": {
+            "default": null,
+            "nullable": true,
+            "type": "string",
+            "format": "uri"
           },
           "studio_contacts": {
             "default": {

@@ -1,4 +1,5 @@
 import type { INestApplication } from '@nestjs/common';
+import type { NestExpressApplication } from '@nestjs/platform-express';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { RedisIoAdapter } from './common/realtime/redis-io.adapter.js';
 import { openApiComponents } from './common/zod/zod.js';
@@ -11,8 +12,12 @@ export function configureApp(app: INestApplication) {
   app.enableShutdownHooks();
   app.useWebSocketAdapter(new RedisIoAdapter(app));
 
-  const document = buildOpenApi(app);
-  SwaggerModule.setup('docs', app, document, { jsonDocumentUrl: 'docs/openapi.json' });
+  // behind Caddy (and the admin's server) in private networks: @Ip() is the visitor's address
+  (app as NestExpressApplication).set('trust proxy', ['loopback', 'linklocal', 'uniquelocal']);
+
+  if (env.API_DOCS_ENABLED ?? env.NODE_ENV !== 'production') {
+    SwaggerModule.setup('docs', app, buildOpenApi(app), { jsonDocumentUrl: 'docs/openapi.json' });
+  }
   return app;
 }
 

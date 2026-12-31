@@ -45,6 +45,25 @@ export const settingsSchema = z.object({
   otp_max_attempts: z.number().int().min(1).default(5),
   otp_resend_sec: z.number().int().min(0).default(60),
   otp_max_per_hour: z.number().int().min(1).default(5),
+  /** Every code is a paid SMS: caps for one address (the studio Wi-Fi is one) and for everybody. */
+  otp_max_per_hour_ip: z.number().int().min(1).default(30),
+  otp_max_per_day_total: z.number().int().min(1).default(1000),
+
+  /** Older versions of the app show «Обновите приложение»; null = every version works. */
+  min_app_version: z
+    .string()
+    .regex(/^\d+\.\d+\.\d+$/)
+    .nullable()
+    .default(null),
+  /** Where that screen leads. */
+  app_store_url: z
+    .url({ protocol: /^https$/ })
+    .nullable()
+    .default(null),
+  google_play_url: z
+    .url({ protocol: /^https$/ })
+    .nullable()
+    .default(null),
 
   /** Shown in the app profile («Связь со студией»). Filled in the admin. */
   studio_contacts: z

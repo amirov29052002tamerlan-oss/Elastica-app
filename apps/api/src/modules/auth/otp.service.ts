@@ -1,9 +1,12 @@
 import { createHmac, randomInt, timingSafeEqual } from 'node:crypto';
 import { HttpStatus, Inject, Injectable } from '@nestjs/common';
+import type { Redis } from 'ioredis';
 import { Clock } from '../../common/clock.js';
 import { AppException } from '../../common/errors/app-exception.js';
+import { REDIS } from '../../common/redis/redis.module.js';
 import { ENV, type Env } from '../../config/env.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
+import { enforceRateLimit } from '../../common/rate-limit/rate-limit.js';
 import { SettingsService } from '../settings/settings.service.js';
 import { OtpSender } from './otp-sender.js';
 
@@ -18,6 +21,7 @@ export class OtpService {
     @Inject(OtpSender) private readonly sender: OtpSender,
     @Inject(Clock) private readonly clock: Clock,
     @Inject(ENV) private readonly env: Env,
+    @Inject(REDIS) private readonly redis: Redis,
   ) {}
 
   private hash(phone: string, code: string) {
@@ -26,8 +30,10 @@ export class OtpService {
       .digest('hex');
   }
 
-  async request(phone: string) {
+  /** `ip` is the client's address: caps the paid messages one source can trigger. */
+  async request(phone: string, ip?: string) {
     const s = await this.settings.get();
+    const review = await this.isReviewLogin(phone);
     const now = this.clock.now();
     const recent = await this.prisma.otpCode.findMany({
       where: { phone, createdAt: { gte: new Date(now.getTime() - HOUR) } },
@@ -63,8 +69,15 @@ export class OtpService {
       );
     }
 
-    const code = String(randomInt(0, 1_000_000)).padStart(6, '0');
-    await this.prisma.otpCode.create({
+    if (!review && this.sender.paid) {
+      if (ip) await enforceRateLimit(this.redis, `otp-ip:${ip}`, s.otp_max_per_hour_ip, 3600);
+      await enforceRateLimit(this.redis, 'otp-total', s.otp_max_per_day_total, 86_400);
+    }
+
+    const code = review
+      ? this.env.REVIEW_LOGIN_CODE!
+      : String(randomInt(0, 1_000_000)).padStart(6, '0');
+    const row = await this.prisma.otpCode.create({
       data: {
         phone,
         codeHash: this.hash(phone, code),
@@ -72,8 +85,23 @@ export class OtpService {
         createdAt: now,
       },
     });
-    await this.sender.send(phone, code);
+    if (!review) {
+      try {
+        await this.sender.send(phone, code);
+      } catch (err) {
+        // nothing was delivered: she can ask again without waiting for the resend timer
+        await this.prisma.otpCode.delete({ where: { id: row.id } });
+        throw err;
+      }
+    }
     return { resendAfterSec: s.otp_resend_sec, expiresInSec: s.otp_ttl_sec };
+  }
+
+  /** The store reviewers' number: fixed code, no SMS. Never for an account with staff rights. */
+  private async isReviewLogin(phone: string): Promise<boolean> {
+    if (!this.env.REVIEW_LOGIN_CODE || phone !== this.env.REVIEW_LOGIN_PHONE) return false;
+    const user = await this.prisma.user.findUnique({ where: { phone }, select: { roles: true } });
+    return !user || user.roles.every((r) => r === 'client');
   }
 
   /** Consumes the latest code for the phone or throws OTP_INVALID / OTP_EXPIRED / OTP_TOO_MANY_ATTEMPTS. */
