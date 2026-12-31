@@ -103,9 +103,13 @@ jobs:
       - name: Start API and admin
         run: |
           set -a; . ./.env; set +a
+          # stage 6: a mock Altegio (apps/api/test/altegio-dev-server.ts) for the import e2e
+          (cd apps/api && nohup pnpm altegio:mock > /tmp/altegio-mock.log 2>&1 &)
+          export ALTEGIO_BASE_URL=http://127.0.0.1:4010 ALTEGIO_PARTNER_TOKEN=partner-test \
+            ALTEGIO_USER_TOKEN=user-test ALTEGIO_API_KEY=ag_key_test ALTEGIO_CHAIN_ID=700
           JOBS_ENABLED=false nohup node apps/api/dist/main.js > /tmp/api.log 2>&1 &
           (cd apps/admin && API_INTERNAL_URL=http://localhost:3000 nohup pnpm start > /tmp/admin.log 2>&1 &)
-          npx --yes wait-on -t 60000 http://localhost:3000/health http://localhost:3001/login
+          npx --yes wait-on -t 60000 http://localhost:3000/health http://localhost:3001/login tcp:127.0.0.1:4010
 
       - name: Playwright
         working-directory: apps/admin
@@ -114,10 +118,11 @@ jobs:
           pnpm exec playwright test --trace off
         env:
           API_LOG: /tmp/api.log
+          ALTEGIO_MOCK_URL: http://127.0.0.1:4010
 
       - name: Logs on failure
         if: failure()
-        run: tail -n 100 /tmp/api.log /tmp/admin.log
+        run: tail -n 100 /tmp/api.log /tmp/admin.log /tmp/altegio-mock.log
 
   docker:
     name: docker images build

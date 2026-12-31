@@ -144,14 +144,14 @@ export class AltegioMock {
     this.down = false;
   }
 
-  async start() {
+  async start(port = 0) {
     this.server = createServer((req, res) => {
       void this.handle(req, res).catch((e: Error) => {
         res.writeHead(500, { 'content-type': 'application/json' });
         res.end(JSON.stringify({ success: false, data: null, meta: { message: e.message } }));
       });
     });
-    await new Promise<void>((r) => this.server!.listen(0, '127.0.0.1', r));
+    await new Promise<void>((r) => this.server!.listen(port, '127.0.0.1', r));
     this.url = `http://127.0.0.1:${(this.server!.address() as AddressInfo).port}`;
     return this;
   }

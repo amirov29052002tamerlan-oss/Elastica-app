@@ -18,7 +18,8 @@
     "db:seed": "tsx prisma/seed/index.ts",
     "db:reset": "prisma migrate reset --force && tsx prisma/seed/index.ts",
     "openapi": "tsx scripts/export-openapi.ts",
-    "altegio:import": "tsx src/cli/altegio-import.ts"
+    "altegio:import": "tsx src/cli/altegio-import.ts",
+    "altegio:mock": "tsx test/altegio-dev-server.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1193.0",

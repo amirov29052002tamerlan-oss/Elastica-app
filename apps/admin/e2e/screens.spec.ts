@@ -16,6 +16,7 @@ const PAGES = [
   ['settings', '/settings'],
   ['staff', '/staff'],
   ['kiosks', '/kiosk-devices'],
+  ['altegio', '/altegio'],
 ] as const;
 
 for (const scheme of ['light', 'dark'] as const) {
