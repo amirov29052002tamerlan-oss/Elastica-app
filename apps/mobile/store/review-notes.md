@@ -29,6 +29,9 @@ The camera reads a QR code shown on a tablet at the studio's front desk. The cod
 PAYMENTS
 A membership gives access to in-person group classes at the studio. It unlocks no digital content or features in the app. Therefore it is paid for outside the app, in the Kaspi.kz payment app (App Review Guideline 3.1.3(e), goods and services outside of the app; on Google Play, a physical service such as a gym membership). We never receive card data. Please do not complete a real payment.
 
+CLASS NAMES
+One class in the schedule is called "Камасутра фитнес". It is an ordinary group class for flexibility and pelvic floor muscles, held in the studio's gym. The app contains no sexual content.
+
 ACCOUNT DELETION
 In the app: Profile → delete account (last item). On the web: https://<SITE_DOMAIN>/delete-account
 Please delete the demo account only as the last step.
