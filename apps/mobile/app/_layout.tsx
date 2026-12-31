@@ -20,6 +20,7 @@ import { auth, useAuth } from '../src/data/auth';
 import { hydratePendingOrder } from '../src/data/pending-order';
 import { listenToNotificationTaps } from '../src/data/push';
 import { AsyncStorage } from '../src/data/storage';
+import { UpdateGate } from '../src/features/UpdateGate';
 import { setLocale } from '../src/i18n';
 import { initSentry } from '../src/sentry';
 import { ToastHost, setupOnlineManager, useTheme } from '../src/ui';
@@ -94,13 +95,15 @@ export default function RootLayout() {
     >
       <SafeAreaProvider>
         <StatusBar style="auto" />
-        <Stack
-          screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.background } }}
-        >
-          <Stack.Screen name="(tabs)" />
-          <Stack.Screen name="(auth)" />
-          <Stack.Screen name="session/[id]" options={{ presentation: 'card' }} />
-        </Stack>
+        <UpdateGate>
+          <Stack
+            screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.background } }}
+          >
+            <Stack.Screen name="(tabs)" />
+            <Stack.Screen name="(auth)" />
+            <Stack.Screen name="session/[id]" options={{ presentation: 'card' }} />
+          </Stack>
+        </UpdateGate>
         <ToastHost />
       </SafeAreaProvider>
     </PersistQueryClientProvider>

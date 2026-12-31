@@ -1,0 +1,9 @@
+{
+  "ios": {
+    "CFBundleDisplayName": "Elastica",
+    "NSCameraUsageDescription": "Камера студия үстеліндегі QR-кодты сканерлеп, қатысуды белгілеу үшін қажет.",
+    "NSCalendarsUsageDescription": "«Күнтізбеге қосу» түймесін басқанда сабақты күнтізбеңізге қосу үшін.",
+    "NSMicrophoneUsageDescription": "Elastica дыбыс жазбайды: камера тек QR-код үшін қажет.",
+    "NSRemindersUsageDescription": "Elastica еске салғыштар тізімін пайдаланбайды."
+  }
+}

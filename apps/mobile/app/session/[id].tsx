@@ -1,9 +1,9 @@
 import { spacing } from '@elastica/shared';
-import * as Calendar from 'expo-calendar';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Platform, View } from 'react-native';
+import { addEventWithSystemForm } from '../../src/data/calendar';
 import { useLiveSeats } from '../../src/data/live';
 import { enablePush, pushPermission } from '../../src/data/push';
 import {
@@ -80,21 +80,19 @@ export default function SessionScreen() {
     });
 
   const addToCalendar = async () => {
-    const { status } = await Calendar.requestCalendarPermissionsAsync();
-    if (status !== 'granted') return;
-    const cal = await Calendar.getDefaultCalendarAsync().catch(() => null);
-    const cals = cal ? [cal] : await Calendar.getCalendarsAsync(Calendar.EntityTypes.EVENT);
-    const target = cals.find((x) => x.allowsModifications) ?? cals[0];
-    if (!target) return;
-    await Calendar.createEventAsync(target.id, {
-      title: `Elastica: ${name}`,
-      startDate: new Date(s.startsAt),
-      endDate: new Date(s.endsAt),
-      location: s.room.name,
-      timeZone: tz,
-      alarms: [{ relativeOffset: -120 }],
-    });
-    toast.success(t('session.addedToCalendar'));
+    try {
+      const saved = await addEventWithSystemForm({
+        title: `Elastica: ${name}`,
+        startDate: new Date(s.startsAt),
+        endDate: new Date(s.endsAt),
+        location: s.room.name,
+        timeZone: tz,
+        alarms: [{ relativeOffset: -120 }],
+      });
+      if (saved) toast.success(t('session.addedToCalendar'));
+    } catch {
+      toast.error(t('common.error'));
+    }
   };
 
   let action: React.ReactNode;

@@ -1,0 +1,37 @@
+# Three domains on one server; Caddy gets the certificates itself (ports 80 and 443 must be open
+# and the DNS records must point here first).
+
+(common) {
+	encode zstd gzip
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		-Server
+	}
+}
+
+{$API_DOMAIN} {
+	import common
+	reverse_proxy api:3000
+}
+
+{$ADMIN_DOMAIN} {
+	import common
+	header X-Frame-Options DENY
+	reverse_proxy admin:3001
+}
+
+# The studio's public pages: the same server as the admin, but only these addresses.
+{$SITE_DOMAIN} {
+	import common
+	header X-Frame-Options DENY
+	rewrite / /about
+	@public path /about /privacy /offer /rules /consent /delete-account /_next/static/*
+	handle @public {
+		reverse_proxy admin:3001
+	}
+	handle {
+		redir * / 302
+	}
+}

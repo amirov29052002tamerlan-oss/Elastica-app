@@ -13,6 +13,8 @@ import { qk, useSettings } from '@/lib/staff/queries';
 import { useStaff } from '@/lib/staff/session';
 
 // Keys grouped the way the studio thinks about them. Every key of `settingsSchema` is here once.
+// geo_check_enabled and geo_radius_m are not shown: version 1.0 of the app does not ask for the
+// location (stage 8), so switching the check on would refuse every check-in.
 const GROUPS: Array<{ key: string; keys: SettingKey[] }> = [
   {
     key: 'booking',
@@ -39,8 +41,6 @@ const GROUPS: Array<{ key: string; keys: SettingKey[] }> = [
       'checkin_rate_limit_per_min',
       'qr_rotate_sec',
       'qr_token_ttl_sec',
-      'geo_check_enabled',
-      'geo_radius_m',
     ],
   },
   { key: 'memberships', keys: ['auto_activate_days'] },

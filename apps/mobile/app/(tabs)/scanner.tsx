@@ -1,13 +1,12 @@
 import type { CheckinResult } from '@elastica/api-client';
 import { spacing } from '@elastica/shared';
 import { CameraView, useCameraPermissions } from 'expo-camera';
-import * as Location from 'expo-location';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Animated, Linking, Platform, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useAppConfig, useBook, useScan } from '../../src/data/queries';
+import { useBook, useScan } from '../../src/data/queries';
 import { parseKioskQr } from '../../src/lib/booking';
 import { errorCode, errorDetails } from '../../src/lib/errors';
 import { haptic, useLoc, useTz } from '../../src/lib/hooks';
@@ -37,7 +36,6 @@ export default function ScannerScreen() {
   const loc = useLoc();
   const tz = useTz();
   const router = useRouter();
-  const config = useAppConfig().data;
   const [permission, requestPermission] = useCameraPermissions();
   const [focused, setFocused] = useState(false);
   const [state, setState] = useState<State>({ kind: 'scanning' });
@@ -73,16 +71,7 @@ export default function ScannerScreen() {
     busy.current = true;
     setState({ kind: 'checking' });
     try {
-      let coords: { lat?: number; lng?: number } = {};
-      if (config?.geoCheckEnabled) {
-        const perm = await Location.requestForegroundPermissionsAsync();
-        if (perm.status !== 'granted') throw { code: 'OUT_OF_GEOFENCE', local: 'location' };
-        const pos = await Location.getCurrentPositionAsync({
-          accuracy: Location.Accuracy.Balanced,
-        });
-        coords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-      }
-      const result = await scan.mutateAsync({ token, ...coords });
+      const result = await scan.mutateAsync({ token });
       haptic.success();
       setState({ kind: 'success', result });
     } catch (e) {
@@ -98,7 +87,6 @@ export default function ScannerScreen() {
 
   const message = (e: unknown) => {
     const code = errorCode(e);
-    if ((e as { local?: string }).local === 'location') return t('scanner.locationNeeded');
     if (code === 'CHECKIN_TOO_EARLY') {
       const m = errorDetails<{ opensInMin?: number }>(e)?.opensInMin;
       if (m) return t('scanner.tooEarly', { minutes: t('common.minutes', { count: m }) });
