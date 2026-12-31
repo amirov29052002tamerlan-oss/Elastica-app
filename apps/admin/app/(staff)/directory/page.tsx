@@ -631,6 +631,7 @@ function Branches({ onEdit, editing, close }: TabProps<AdminBranch>) {
     timezone: cur?.timezone ?? 'Asia/Almaty',
     lat: cur?.lat?.toString() ?? '',
     lng: cur?.lng?.toString() ?? '',
+    altegioLocationId: cur?.altegioLocationId ?? '',
     isActive: cur?.isActive ?? true,
   }));
   const num = (s: string) => (s.trim() === '' ? null : Number(s));
@@ -640,6 +641,7 @@ function Branches({ onEdit, editing, close }: TabProps<AdminBranch>) {
     timezone: f.timezone.trim(),
     lat: num(f.lat),
     lng: num(f.lng),
+    altegioLocationId: nul(f.altegioLocationId),
     isActive: f.isActive,
   };
   const save = useMutate(
@@ -654,6 +656,7 @@ function Branches({ onEdit, editing, close }: TabProps<AdminBranch>) {
     { header: t('directory.name'), cell: (r) => <span className="font-medium">{r.name}</span> },
     { header: t('directory.address'), cell: (r) => r.address ?? '—' },
     { header: t('directory.timezone'), cell: (r) => r.timezone },
+    { header: t('directory.altegioLocation'), cell: (r) => r.altegioLocationId ?? '—' },
     { header: '', cell: (r) => active(t, r.isActive) },
   ];
   return (
@@ -667,7 +670,8 @@ function Branches({ onEdit, editing, close }: TabProps<AdminBranch>) {
         valid={
           !!(body.name && body.timezone) &&
           !Number.isNaN(body.lat ?? 0) &&
-          !Number.isNaN(body.lng ?? 0)
+          !Number.isNaN(body.lng ?? 0) &&
+          (body.altegioLocationId === null || /^\d{1,12}$/.test(body.altegioLocationId))
         }
         pending={save.isPending}
       >
@@ -688,6 +692,16 @@ function Branches({ onEdit, editing, close }: TabProps<AdminBranch>) {
             {(id) => <Input id={id} inputMode="decimal" value={f.lng} onChange={txt('lng')} />}
           </Field>
         </div>
+        <Field label={t('directory.altegioLocation')} hint={t('directory.altegioLocationHint')}>
+          {(id) => (
+            <Input
+              id={id}
+              inputMode="numeric"
+              value={f.altegioLocationId}
+              onChange={txt('altegioLocationId')}
+            />
+          )}
+        </Field>
         <Checkbox
           label={t('directory.activeLabel')}
           checked={f.isActive}

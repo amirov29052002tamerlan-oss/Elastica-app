@@ -1,6 +1,10 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import {
+  ALTEGIO_IMPORT_ENTITIES,
+  ALTEGIO_MISMATCH_FIELDS,
+  ALTEGIO_MODES,
+  ALTEGIO_RUN_STATUSES,
   BOOKING_STATUSES,
   DEFAULT_SETTINGS,
   LEDGER_OPS,
@@ -55,6 +59,10 @@ describe('admin i18n', () => {
       ...LEGAL_KINDS.map((s) => `legal.${s}`),
       ...STUDIO_PAYMENT_METHODS.map((s) => `provider.${s}`),
       ...Object.keys(DEFAULT_SETTINGS).map((k) => `settings.key.${k}`),
+      ...ALTEGIO_IMPORT_ENTITIES.map((e) => `altegio.entityName.${e}`),
+      ...ALTEGIO_MISMATCH_FIELDS.map((f) => `altegio.mismatch.${f}`),
+      ...ALTEGIO_RUN_STATUSES.map((s) => `altegio.runStatus.${s}`),
+      ...ALTEGIO_MODES.flatMap((m) => [`altegio.modeHint.${m}`, `settings.option.${m}`]),
       ...['adjust', 'freeze', 'unfreeze', 'extend', 'cancel', 'history'].map(
         (a) => `membership.action.${a}`,
       ),

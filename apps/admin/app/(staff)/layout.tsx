@@ -2,6 +2,7 @@
 
 import { authLogout } from '@elastica/api-client';
 import {
+  ArrowLeftRight,
   Building2,
   CalendarDays,
   ClipboardList,
@@ -73,6 +74,7 @@ const NAV: NavItem[] = [
   { href: '/content', key: 'nav.content', icon: Newspaper, show: (s) => s.isAdmin },
   { href: '/kiosk-devices', key: 'nav.kiosk', icon: Tablet, show: (s) => s.isAdmin },
   { href: '/audit', key: 'nav.audit', icon: ScrollText, show: (s) => s.isAdmin },
+  { href: '/altegio', key: 'nav.altegio', icon: ArrowLeftRight, show: (s) => s.isAdmin },
   { href: '/staff', key: 'nav.staff', icon: UserCog, show: (s) => s.isOwner },
   { href: '/settings', key: 'nav.settings', icon: Settings, show: (s) => s.isOwner },
 ];

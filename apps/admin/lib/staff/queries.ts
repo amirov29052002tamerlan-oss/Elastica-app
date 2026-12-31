@@ -1,6 +1,9 @@
 'use client';
 
 import {
+  altegioAdminStatus,
+  altegioAdminTasks,
+  type AltegioAdminTasksParams,
   auditList,
   type AuditListParams,
   checkinsRoster,
@@ -45,6 +48,7 @@ export const qk = {
   trainers: ['admin', 'trainers'] as const,
   rooms: ['admin', 'rooms'] as const,
   branches: ['admin', 'branches'] as const,
+  altegio: ['admin', 'altegio'] as const,
   staff: ['admin', 'staff'] as const,
   banners: ['admin', 'banners'] as const,
   legal: ['admin', 'legal'] as const,
@@ -168,4 +172,18 @@ export const useReviewCount = (enabled: boolean) =>
     queryFn: () => unwrap(paymentsAdminReviewCount()),
     enabled,
     refetchInterval: 60_000,
+  });
+
+/** «Altegio»: state of the integration; polled while an import or a reconciliation runs. */
+export const useAltegioStatus = () =>
+  useQuery({
+    queryKey: qk.altegio,
+    queryFn: () => unwrap(altegioAdminStatus()),
+    refetchInterval: (q) => (q.state.data?.running ? 2000 : false),
+  });
+export const useAltegioTasks = (p: AltegioAdminTasksParams) =>
+  useQuery({
+    queryKey: [...qk.altegio, 'tasks', p],
+    queryFn: () => unwrap(altegioAdminTasks(p)),
+    placeholderData: keepPreviousData,
   });
