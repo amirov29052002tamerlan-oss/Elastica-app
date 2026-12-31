@@ -1,0 +1,60 @@
+# Builds the phone app on Expo's servers (EAS) by a button: Actions → Mobile build → Run workflow.
+# Setup once (docs/release.md): secret EXPO_TOKEN and variable EAS_PROJECT_ID in the repository;
+# the server address and store keys live in the Expo project, not here.
+name: Mobile build
+
+on:
+  workflow_dispatch:
+    inputs:
+      platform:
+        description: Platform
+        type: choice
+        options: [android, ios, all]
+        default: android
+      profile:
+        description: preview = install by link, production = for the stores
+        type: choice
+        options: [preview, production]
+        default: preview
+      submit:
+        description: Upload to TestFlight / Google Play internal testing (production only)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+      EAS_PROJECT_ID: ${{ vars.EAS_PROJECT_ID }}
+    steps:
+      - name: Settings are in place
+        run: |
+          [ -n "$EXPO_TOKEN" ] || { echo "::error::Secret EXPO_TOKEN is not set"; exit 1; }
+          [ -n "$EAS_PROJECT_ID" ] || { echo "::error::Variable EAS_PROJECT_ID is not set"; exit 1; }
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Tests of the app
+        run: pnpm turbo run test typecheck --filter=@elastica/mobile
+      - name: Start the build
+        working-directory: apps/mobile
+        env:
+          PLATFORM: ${{ inputs.platform }}
+          PROFILE: ${{ inputs.profile }}
+          SUBMIT: ${{ inputs.submit }}
+        run: |
+          set -- --platform "$PLATFORM" --profile "$PROFILE" --non-interactive --no-wait
+          if [ "$SUBMIT" = true ]; then
+            [ "$PROFILE" = production ] || { echo "::error::Only production goes to the stores"; exit 1; }
+            set -- "$@" --auto-submit
+          fi
+          npx --yes eas-cli@28.5.0 build "$@"

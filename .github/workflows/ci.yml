@@ -100,6 +100,10 @@ jobs:
           pnpm db:deploy
           pnpm db:seed
 
+      # stage 8: a backup of the seeded database restores into an empty one, table by table
+      - name: Backup restores
+        run: DATABASE_URL=postgresql://elastica:elastica@localhost:5432/elastica infra/backup/test.sh
+
       - name: Start API and admin
         run: |
           set -a; . ./.env; set +a
@@ -147,3 +151,39 @@ jobs:
           push: false
           cache-from: type=gha,scope=admin
           cache-to: type=gha,mode=max,scope=admin
+
+  production:
+    name: production config
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compose file and Caddyfile are valid
+        working-directory: infra/production
+        run: |
+          sed -E 's/^([A-Z0-9_]+)=$/\1=test/' .env.example > .env
+          docker compose config --quiet
+          docker run --rm -v "$PWD/Caddyfile:/etc/caddy/Caddyfile:ro" \
+            -e API_DOMAIN=api.example.kz -e ADMIN_DOMAIN=admin.example.kz -e SITE_DOMAIN=example.kz \
+            caddy:2-alpine caddy validate --config /etc/caddy/Caddyfile
+      # the real backup image against the local S3: copy, list, restore
+      - name: Backup through S3
+        run: |
+          cp .env.example .env
+          docker compose up -d --wait postgres s3
+          docker compose up s3-init
+          docker build -t elastica-backup infra/backup
+          docker compose exec -T postgres psql -U elastica -c 'CREATE TABLE t AS SELECT generate_series(1, 1000) AS n'
+          docker compose exec -T postgres psql -U elastica -c 'CREATE DATABASE restored'
+          run() {
+            docker run --rm --network host --entrypoint "$1" \
+              -e DATABASE_URL=postgresql://elastica:elastica@localhost:5432/elastica \
+              -e RESTORE_DATABASE_URL=postgresql://elastica:elastica@localhost:5432/restored \
+              -e BACKUP_PASSPHRASE=test -e BACKUP_S3_BUCKET=elastica -e S3_ENDPOINT=http://localhost:9000 \
+              -e AWS_ACCESS_KEY_ID=elastica -e AWS_SECRET_ACCESS_KEY=elastica-s3-secret \
+              elastica-backup "${@:2}"
+          }
+          run backup.sh
+          run restore.sh list
+          run restore.sh latest
+          test "$(docker compose exec -T postgres psql -U elastica -d restored -XAtc 'SELECT count(*) FROM t')" = 1000

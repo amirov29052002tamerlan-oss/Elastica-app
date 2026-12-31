@@ -225,7 +225,9 @@ export default function SessionScreen() {
         <T variant="title">{when(s.startsAt)}</T>
         <T color="textMuted">
           {t('common.durationMin', { count: s.durationMin })} · {s.room.name}
-          {s.level ? ` · ${t('schedule.level', { level: s.level })}` : ''}
+          {s.level
+            ? ` · ${t('schedule.level', { level: t(`level.${s.level}`, { defaultValue: s.level }) })}`
+            : ''}
         </T>
         <T bold color={full ? 'danger' : 'success'} testID="seats">
           {full

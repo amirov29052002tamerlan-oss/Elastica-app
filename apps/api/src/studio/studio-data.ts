@@ -6,7 +6,7 @@ export const BRANCHES = [
   {
     key: 'nazh',
     name: 'Elastica — Нажимеденова',
-    address: 'ул. Нажимеденова (точный адрес уточнить)',
+    address: 'ул. Нажимеденова',
     timezone: 'Asia/Almaty',
   },
   {

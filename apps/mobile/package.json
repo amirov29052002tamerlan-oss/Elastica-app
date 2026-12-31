@@ -11,6 +11,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "doctor": "expo-doctor",
+    "eas-build-post-install": "pnpm --filter \"@elastica/mobile^...\" build",
     "icons": "node scripts/make-icons.mjs",
     "e2e": "node e2e/happy-path.mjs",
     "export:web": "expo export --platform web --output-dir dist"

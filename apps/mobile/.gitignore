@@ -3,3 +3,4 @@ expo-env.d.ts
 ios/
 android/
 dist/
+store/screenshots/

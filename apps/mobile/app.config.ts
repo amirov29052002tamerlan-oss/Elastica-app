@@ -1,8 +1,12 @@
 import type { ExpoConfig } from 'expo/config';
-import { palette } from '@elastica/shared';
 import { version } from './package.json';
 import kk from './locales/kk.json';
 import ru from './locales/ru.json';
+
+// The colors of packages/shared/theme (a test compares them). Not imported: EAS reads this file
+// before the workspace packages are built.
+const ACCENT = '#9C4F6B';
+const BACKGROUND = { light: '#FBF7F4', dark: '#1A1615' };
 
 const profile = process.env.EAS_BUILD_PROFILE;
 const apiUrl = process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:3000';
@@ -48,7 +52,7 @@ const config: ExpoConfig = {
     adaptiveIcon: {
       foregroundImage: './assets/adaptive-foreground.png',
       monochromeImage: './assets/adaptive-foreground.png',
-      backgroundColor: palette.light.accent,
+      backgroundColor: ACCENT,
     },
     // Firebase config for push: a file variable on EAS, never in the repository
     googleServicesFile: process.env.GOOGLE_SERVICES_JSON,
@@ -76,8 +80,8 @@ const config: ExpoConfig = {
       {
         image: './assets/splash.png',
         imageWidth: 140,
-        backgroundColor: palette.light.background,
-        dark: { image: './assets/splash-dark.png', backgroundColor: palette.dark.background },
+        backgroundColor: BACKGROUND.light,
+        dark: { image: './assets/splash-dark.png', backgroundColor: BACKGROUND.dark },
       },
     ],
     [
@@ -88,7 +92,7 @@ const config: ExpoConfig = {
         recordAudioAndroid: false,
       },
     ],
-    ['expo-notifications', { icon: './assets/notification-icon.png', color: palette.light.accent }],
+    ['expo-notifications', { icon: './assets/notification-icon.png', color: ACCENT }],
     [
       'expo-calendar',
       {
