@@ -383,14 +383,22 @@ const branchFields = {
   lng: z.number().min(-180).max(180).nullable(),
   isActive: z.boolean(),
 };
-export const branchInputSchema = z.object(branchFields).meta({ id: 'BranchInput' });
+/** Location id of the branch in Altegio (digits), set by the owner for the integration. */
+const altegioLocationId = z
+  .string()
+  .trim()
+  .regex(/^\d{1,12}$/)
+  .nullable();
+export const branchInputSchema = z
+  .object({ ...branchFields, altegioLocationId: altegioLocationId.optional() })
+  .meta({ id: 'BranchInput' });
 export const branchPatchSchema = z
-  .object(branchFields)
+  .object({ ...branchFields, altegioLocationId })
   .partial()
   .strict()
   .meta({ id: 'BranchPatch' });
 export const adminBranchSchema = z
-  .object({ id: uuidSchema, ...branchFields })
+  .object({ id: uuidSchema, ...branchFields, altegioLocationId })
   .meta({ id: 'AdminBranch' });
 export type AdminBranch = z.infer<typeof adminBranchSchema>;
 

@@ -17,7 +17,8 @@
     "db:deploy": "prisma migrate deploy",
     "db:seed": "tsx prisma/seed/index.ts",
     "db:reset": "prisma migrate reset --force && tsx prisma/seed/index.ts",
-    "openapi": "tsx scripts/export-openapi.ts"
+    "openapi": "tsx scripts/export-openapi.ts",
+    "altegio:import": "tsx src/cli/altegio-import.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1193.0",

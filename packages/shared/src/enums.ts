@@ -84,3 +84,21 @@ export type CheckinMethod = (typeof CHECKIN_METHODS)[number];
 
 export const PLATFORMS = ['ios', 'android', 'web'] as const;
 export type Platform = (typeof PLATFORMS)[number];
+
+export const ALTEGIO_MODES = ['import', 'mirror', 'off'] as const;
+export type AltegioMode = (typeof ALTEGIO_MODES)[number];
+
+export const ALTEGIO_TASK_STATUSES = [
+  'pending',
+  'processing',
+  'sent',
+  'skipped',
+  'failed',
+] as const;
+export type AltegioTaskStatus = (typeof ALTEGIO_TASK_STATUSES)[number];
+
+export const ALTEGIO_RUN_KINDS = ['import', 'reconcile'] as const;
+export type AltegioRunKind = (typeof ALTEGIO_RUN_KINDS)[number];
+
+export const ALTEGIO_RUN_STATUSES = ['running', 'done', 'failed'] as const;
+export type AltegioRunStatus = (typeof ALTEGIO_RUN_STATUSES)[number];

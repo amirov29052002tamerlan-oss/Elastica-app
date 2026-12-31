@@ -234,7 +234,11 @@
     "ONLINE_SALE_DISABLED": "Покупка в приложении временно недоступна. Оформите абонемент в студии",
     "PAYMENT_PROVIDER_NOT_CONFIGURED": "Оплата пока не настроена. Напишите в студию",
     "ORDER_NOT_PAYABLE": "Этот заказ уже оплачен или возвращён",
-    "ORDER_NOT_REFUNDABLE": "Вернуть можно только оплаченный заказ"
+    "ORDER_NOT_REFUNDABLE": "Вернуть можно только оплаченный заказ",
+    "ALTEGIO_NOT_CONFIGURED": "Altegio не подключён: нужны токены API и номер сети в настройках сервера",
+    "ALTEGIO_UNAVAILABLE": "Altegio не отвечает. Попробуйте позже",
+    "ALTEGIO_RUN_IN_PROGRESS": "Импорт или сверка уже идёт. Дождитесь окончания",
+    "ALTEGIO_WRONG_MODE": "Это действие недоступно в текущем режиме Altegio"
   },
   "notifications": {
     "booking_confirmed": {

@@ -230,7 +230,11 @@
     "ONLINE_SALE_DISABLED": "Қолданбада сатып алу уақытша қолжетімсіз. Абонементті студияда рәсімдеңіз",
     "PAYMENT_PROVIDER_NOT_CONFIGURED": "Төлем әлі бапталмаған. Студияға жазыңыз",
     "ORDER_NOT_PAYABLE": "Бұл тапсырыс төленген немесе қайтарылған",
-    "ORDER_NOT_REFUNDABLE": "Тек төленген тапсырысты қайтаруға болады"
+    "ORDER_NOT_REFUNDABLE": "Тек төленген тапсырысты қайтаруға болады",
+    "ALTEGIO_NOT_CONFIGURED": "Altegio қосылмаған: сервер баптауларында API токендері мен желі нөмірі керек",
+    "ALTEGIO_UNAVAILABLE": "Altegio жауап бермей тұр. Кейінірек қайталаңыз",
+    "ALTEGIO_RUN_IN_PROGRESS": "Импорт немесе салыстыру жүріп жатыр. Аяқталуын күтіңіз",
+    "ALTEGIO_WRONG_MODE": "Бұл әрекет Altegio-ның қазіргі режимінде қолжетімсіз"
   },
   "notifications": {
     "booking_confirmed": {

@@ -1,6 +1,6 @@
 import { randomBytes, randomInt } from 'node:crypto';
 import type { INestApplication } from '@nestjs/common';
-import { Test } from '@nestjs/testing';
+import { Test, type TestingModuleBuilder } from '@nestjs/testing';
 import type { Role, Settings } from '@elastica/shared';
 import type { Prisma } from '../src/generated/prisma/client.js';
 import { AppModule } from '../src/app.module.js';
@@ -41,13 +41,16 @@ export interface TestApp {
   close(): Promise<void>;
 }
 
-export async function bootApp(): Promise<TestApp> {
+export async function bootApp(
+  override: (b: TestingModuleBuilder) => TestingModuleBuilder = (b) => b,
+): Promise<TestApp> {
   Object.assign(process.env, testEnv());
   const clock = new FakeClock();
-  const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
-    .overrideProvider(Clock)
-    .useValue(clock)
-    .compile();
+  const moduleRef = await override(
+    Test.createTestingModule({ imports: [AppModule] })
+      .overrideProvider(Clock)
+      .useValue(clock),
+  ).compile();
   const app = configureApp(moduleRef.createNestApplication({ rawBody: true }));
   await app.init();
   return {

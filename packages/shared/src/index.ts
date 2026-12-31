@@ -10,3 +10,4 @@ export * from './schemas/api.js';
 export * from './schemas/checkins.js';
 export * from './schemas/admin.js';
 export * from './schemas/payments.js';
+export * from './schemas/altegio.js';

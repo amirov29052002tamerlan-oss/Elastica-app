@@ -54,7 +54,15 @@ export const settingsSchema = z.object({
     })
     .default({ phone: null, whatsapp: null, instagram: null, two_gis_url: null }),
 
+  // Altegio (CLAUDE.md «Интеграция с Altegio»). Tokens and chain id are in .env,
+  // the location id of each branch is on the branch.
   altegio_mode: z.enum(['import', 'mirror', 'off']).default('off'),
+  /** Import: how many weeks of the Altegio schedule to bring over. */
+  altegio_import_weeks: z.number().int().min(0).max(12).default(4),
+  /** Nightly reconciliation of balances, studio time. */
+  altegio_reconcile_time: hhmm.default('03:00'),
+  /** Mirror: attempts before a sync task is marked failed and waits for a person. */
+  altegio_sync_max_attempts: z.number().int().min(1).max(50).default(10),
 
   // Payments. The provider itself (mock / Kaspi) is chosen in .env (PAYMENT_PROVIDER): it goes
   // with the merchant keys and contract, so it is a deploy decision, not an admin switch.
