@@ -55,6 +55,10 @@ jobs:
           set -- --platform "$PLATFORM" --profile "$PROFILE" --non-interactive --no-wait
           if [ "$SUBMIT" = true ]; then
             [ "$PROFILE" = production ] || { echo "::error::Only production goes to the stores"; exit 1; }
+            if [ "$PLATFORM" != android ]; then
+              node -e "process.exit(require('./eas.json').submit.production.ios?.ascAppId ? 0 : 1)" ||
+                { echo "::error::Add submit.production.ios.ascAppId to eas.json (docs/release.md)"; exit 1; }
+            fi
             set -- "$@" --auto-submit
           fi
           npx --yes eas-cli@28.5.0 build "$@"

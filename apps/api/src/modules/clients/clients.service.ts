@@ -2,6 +2,7 @@ import { HttpStatus, Inject, Injectable, Logger } from '@nestjs/common';
 import type { VisitStats } from '@elastica/shared';
 import { Clock } from '../../common/clock.js';
 import { AppException } from '../../common/errors/app-exception.js';
+import { Prisma } from '../../generated/prisma/client.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import { AuditService } from '../audit/audit.service.js';
 import { OtpService } from '../auth/otp.service.js';
@@ -115,6 +116,18 @@ export class ClientsService {
       });
       await tx.userGoal.deleteMany({ where: { userId } });
       if (user.phone) await tx.otpCode.deleteMany({ where: { phone: user.phone } });
+      // Free text about her and old names and phones in the audit log: who did what stays,
+      // the personal data does not.
+      await tx.clientNote.deleteMany({ where: { clientId: userId } });
+      await tx.auditLog.updateMany({
+        where: {
+          OR: [
+            { entity: 'user', entityId: userId },
+            { entity: 'client_note', before: { path: ['clientId'], equals: userId } },
+          ],
+        },
+        data: { before: Prisma.DbNull, after: Prisma.DbNull },
+      });
       await tx.user.update({
         where: { id: userId },
         data: {

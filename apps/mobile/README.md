@@ -33,11 +33,17 @@ key used in the app exists in both languages. The API is called only through
 2. Set `EXPO_PUBLIC_API_URL` to an address the phone can reach (your computer's LAN IP, e.g.
    `http://192.168.1.10:3000`), then `pnpm --filter @elastica/mobile dev`.
 3. Open it in **Expo Go** (iPhone and Android): everything works except push notifications.
-   For push, make a development build: `eas init` (sets the project; put its id in
-   `EAS_PROJECT_ID`), then `eas build --profile development --platform android|ios`.
-   iOS builds need an Apple Developer account.
+   Push needs a real build: see [docs/release.md](../../docs/release.md).
 4. Demo client with a membership: `+7 701 000 00 01`. The kiosk QR is on the admin's `/kiosk`
    page (pairing code `000000` in the seed).
+
+## Store builds
+
+`eas.json` has two profiles: `preview` (installed by a link) and `production` (for the stores). Both
+are started by the GitHub action «Mobile build»; keys and addresses are described in
+[docs/release.md](../../docs/release.md). Icons and splash come from `scripts/make-icons.mjs`
+(`pnpm icons`), store texts, graphics and questionnaire answers are in [store](store/README.md).
+An app older than `min_app_version` (admin settings) shows only the «Обновите приложение» screen.
 
 ## Checks
 

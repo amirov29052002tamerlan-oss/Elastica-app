@@ -226,7 +226,7 @@ describe('account deletion from the web page', () => {
 describe('first start on production', () => {
   it('fills an empty database, and a repeat changes nothing', async () => {
     const { prisma } = t;
-    await prisma.$executeRawUnsafe('TRUNCATE TABLE users, branches, class_types, goals CASCADE');
+    await prisma.$executeRawUnsafe('TRUNCATE TABLE users, branches, class_types, membership_types, goals CASCADE');
     const opts = { qrEncKey: TEST_QR_KEY, withStudio: true };
     await expect(bootstrapStudio(prisma, { ...opts, owner: null })).rejects.toThrow(
       '--owner-phone',
